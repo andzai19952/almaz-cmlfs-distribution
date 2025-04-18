@@ -1,0 +1,12 @@
+# llvmtools: libatomic-chimera
+# Build and install as almaz
+
+# Build
+CC=${ALMAZ_TARGET}-gcc  \
+CXX=${ALMAZ_TARGET}-g++ \
+AR=${ALMAZ_TARGET}-ar \
+RANLIB=${ALMAZ_TARGET}-ranlib \
+make PREFIX="/llvmtools"
+
+# Install to llvmtools
+make PREFIX="/llvmtools" install

@@ -12,6 +12,7 @@ mv -v mpc-1.3.1 mpc
 # Apply patches [from Alpine-linux]
 #for p in ../patches/gcc-14.2.0-alpine/*.patch ; do patch -Np1 -i $p ; done
 #bash ../patches/gcc-11.2.0-alpine/apply_patches_ct.sh
+for i in ../patches/gcc-14.2.0-alpine/*.patch; do patch -Np1 -i $i ; done
 patch -Np0 -i ../patches/glacius/0001-pure64-for-x86-64.patch 
 
 # Configure in a dedicated build directory
