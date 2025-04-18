@@ -1,0 +1,78 @@
+# cgnutools: Musl libc
+# Build as almaz
+
+# Create patches for musl libc, due to it has not been fixed by developers:
+cat > ../patches/patch-libc-1.2.5-iconv.patch << EOF
+diff --git a/src/locale/iconv.c b/src/locale/iconv.c
+index 9605c8e9..008c93f0 100644
+--- a/src/locale/iconv.c
++++ b/src/locale/iconv.c
+@@ -502,7 +502,7 @@ size_t iconv(iconv_t cd, char **restrict in, size_t *restrict inb, char **restri
+ 			if (c >= 93 || d >= 94) {
+ 				c += (0xa1-0x81);
+ 				d += 0xa1;
+-				if (c >= 93 || c>=0xc6-0x81 && d>0x52)
++				if (c > 0xc6-0x81 || c==0xc6-0x81 && d>0x52)
+ 					goto ilseq;
+ 				if (d-'A'<26) d = d-'A';
+ 				else if (d-'a'<26) d = d-'a'+26;
+-- 
+2.21.0
+EOF
+
+cat > ../patches/patch-libc-1.2.5-iconv2.patch << EOF
+diff --git a/src/locale/iconv.c b/src/locale/iconv.c
+index 008c93f0..52178950 100644
+--- a/src/locale/iconv.c
++++ b/src/locale/iconv.c
+@@ -545,6 +545,10 @@ size_t iconv(iconv_t cd, char **restrict in, size_t *restrict inb, char **restri
+ 				if (*outb < k) goto toobig;
+ 				memcpy(*out, tmp, k);
+ 			} else k = wctomb_utf8(*out, c);
++			/* This failure condition should be unreachable, but
++			 * is included to prevent decoder bugs from translating
++			 * into advancement outside the output buffer range. */
++			if (k>4) goto ilseq;
+ 			*out += k;
+ 			*outb -= k;
+ 			break;
+-- 
+2.21.0
+EOF
+
+patch  -Np1 -i ../patches/patch-libc-1.2.5-iconv.patch
+patch  -Np1 -i ../patches/patch-libc-1.2.5-iconv2.patch
+
+# Configure with freshly built GCC
+./configure \
+  CROSS_COMPILE=${ALMAZ_TARGET}- \
+  --prefix=/ \
+  --target=${ALMAZ_TARGET}
+
+# Buid and install
+make && make DESTDIR=/cgnutools install
+
+# GCC will look for system headers in /cgnutools/usr/include. 
+# Create directory and symlink:
+mkdir -pv /cgnutools/usr
+ln -sv ../include /cgnutools/usr/include
+
+# Fix a symlink
+rm -v /cgnutools/lib/ld-musl-$(uname -m).so.1
+ln -sv libc.so /cgnutools/lib/ld-musl-$(uname -m).so.1
+
+# Create a symlink that can be used to print
+# the required shared objects of a program or 
+# shared object
+mkdir /cgnutools/etc
+ln -sv ../lib/libc.so /cgnutools/bin/ldd
+
+# Configure the dynamic linker
+cat > /cgnutools/etc/ld-musl-$(uname -m).path <<EOF
+/cgnutools/lib
+/cgnutools/${ALMAZ_TARGET}/lib
+/usr/lib64
+/lib64
+/usr/lib
+/lib
+EOF

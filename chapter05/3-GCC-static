@@ -1,0 +1,52 @@
+# cgnutools: GCC STATIC
+# Build and install as almaz
+
+# GCC now requires the GMP, MPFR and MPC packages to build.
+# Unpack them in-tree.
+tar xvf ../mpfr-4.2.2.tar.xz
+mv -v mpfr-4.2.2 mpfr
+tar xvf ../gmp-6.3.0.tar.xz
+mv -v gmp-6.3.0 gmp
+tar xvf ../mpc-1.3.1.tar.gz
+mv -v mpc-1.3.1 mpc
+
+# The GCC documentation recommends building GCC in 
+# a dedicated build directory
+mkdir -v build && cd  build
+
+# Set the configure flags
+export  CARGS="--prefix=/cgnutools "
+export CARGS+="--build=${ALMAZ_HOST} "
+export CARGS+="--host=${ALMAZ_HOST} "
+export CARGS+="--target=${ALMAZ_TARGET} "
+export CARGS+="--with-sysroot=/cgnutools/${ALMAZ_TARGET} "
+export CARGS+="--with-arch=${ALMAZ_CPU} "
+export CARGS+="--with-newlib "
+export CARGS+="--disable-nls "
+export CARGS+="--disable-libvtv "
+export CARGS+="--disable-libitm "
+export CARGS+="--disable-libssp "
+export CARGS+="--disable-shared "
+export CARGS+="--disable-libgomp "
+export CARGS+="--without-headers "
+export CARGS+="--disable-threads "
+export CARGS+="--disable-multilib "
+export CARGS+="--disable-libatomic "
+export CARGS+="--disable-libstdcxx "
+export CARGS+="--disable-libquadmath "
+export CARGS+="--disable-libsanitizer "
+export CARGS+="--disable-decimal-float "
+export CARGS+="--enable-clocale=generic "
+export CARGS+="--enable-languages=c "
+
+# Configure source 
+CFLAGS='-g0 -O0' \
+CXXFLAGS=$CFLAGS \
+../configure ${CARGS}
+
+# Build only the mininum 
+make all-gcc all-target-libgcc
+
+# Install
+make install-gcc install-target-libgcc && unset CARGS
+
