@@ -7,8 +7,8 @@
 
 for i in ../patches/llvm20-chimera/*.patch; do patch -Np1 -i $i ; done
 
-export SPECFILE=`dirname $(${ALMAZ_TARGET}-gcc -print-libgcc-file-name)`/specs
-${ALMAZ_TARGET}-gcc -dumpspecs > specs
+export SPECFILE=`dirname $(${TARGET_TUPLE}-gcc -print-libgcc-file-name)`/specs
+${TARGET_TUPLE}-gcc -dumpspecs > specs
 sed -i 's/\/lib\/ld-musl-x86_64.so.1/\/cgnutools\/lib\/ld-musl-x86_64.so.1/g' specs
 
 # Check specs file
@@ -23,12 +23,12 @@ export CXXFLAGS=$CFLAGS
 
 # Set the compiler and linker flags...
 export LINKERFLAGS="-Wl,-rpath=/cgnutools/lib "
-export  CT="-DCMAKE_C_COMPILER=${ALMAZ_TARGET}-gcc "
-export CT+="-DCMAKE_CXX_COMPILER=${ALMAZ_TARGET}-g++ "
-export CT+="-DCMAKE_AR=/cgnutools/bin/${ALMAZ_TARGET}-ar "
-export CT+="-DCMAKE_LD=/cgnutools/bin/${ALMAZ_TARGET}-ld "
-export CT+="-DCMAKE_NM=/cgnutools/bin/${ALMAZ_TARGET}-nm "
-export CT+="-DCMAKE_RANLIB=/cgnutools/bin/${ALMAZ_TARGET}-ranlib "
+export CF="-DCMAKE_C_COMPILER=/cgnutools/bin/${TARGET_TUPLE}-gcc " \
+export CF+="-DCMAKE_CXX_COMPILER=/cgnutools/bin/${TARGET_TUPLE}-g++ " \
+export CF+="-DCMAKE_AR=/cgnutools/bin/${TARGET_TUPLE}-ar " \
+export CF+="-DCMAKE_LD=/cgnutools/bin/${TARGET_TUPLE}-ld " \
+export CF+="-DCMAKE_NM=/cgnutools/bin/${TARGET_TUPLE}-nm " \
+export CF+="-DCMAKE_RANLIB=/cgnutools/bin/${TARGET_TUPLE}-ranlib " \
 
 # Configure source in a build directory
 cmake -G Ninja -B build -S libunwind -Wno-dev \
@@ -40,8 +40,10 @@ cmake -G Ninja -B build -S libunwind -Wno-dev \
       -DLIBUNWIND_INSTALL_HEADERS=ON \
       -DLIBUNWIND_ENABLE_CROSS_UNWINDING=ON \
       -DLIBUNWIND_ENABLE_STATIC=OFF \
-      -DLIBUNWIND_HIDE_SYMBOLS=ON $CT
+      -DLIBUNWIND_HIDE_SYMBOLS=ON \
+      $CF
 # fix -nostdlib++ including
+sed -i 's/LINK_FLAGS = -Wl,-rpath=\/cgnutools\/lib  -nostdlib++ -fno-lto -ftrivial-auto-var-init=uninitialized/LINK_FLAGS = -Wl,-rpath=\/cgnutools\/lib -fno-lto -ftrivial-auto-var-init=uninitialized/g' build/build.ninja
 ninja -C build unwind
 ninja -C build install-unwind-stripped
 
@@ -49,15 +51,3 @@ ninja -C build install-unwind-stripped
 # Do not remove source tree as it will be used later
 rm -rf build
 unset CXXFLAGS CFLAGS CT LINKERFLAGS
-
-# Set the cross-gcc spec to set the dynamic loader as
-# /llvmtools/lib/ld-musl-${MCA}.so.1
-
-export SPECFILE=`dirname $(${ALMAZ_TARGET}-gcc -print-libgcc-file-name)`/specs
-${ALMAZ_TARGET}-gcc -dumpspecs > specs
-sed -i 's/\/lib\/ld-musl-x86_64.so.1/\/llvmtools\/lib\/ld-musl-x86_64.so.1/g' specs
-
-grep "/llvmtools/lib/ld-musl-x86_64.so.1" specs  --color=auto
-
-mv -v specs $SPECFILE
-unset SPECFILE

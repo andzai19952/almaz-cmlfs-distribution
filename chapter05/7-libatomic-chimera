@@ -6,7 +6,7 @@ CC=${ALMAZ_TARGET}-gcc  \
 CXX=${ALMAZ_TARGET}-g++ \
 AR=${ALMAZ_TARGET}-ar \
 RANLIB=${ALMAZ_TARGET}-ranlib \
-make PREFIX="/llvmtools"
+make PREFIX="/cgnutools"
 
 # Install to llvmtools
-make PREFIX="/llvmtools" install
+make PREFIX="/cgnutools" install

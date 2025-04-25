@@ -2,7 +2,8 @@
 # Build as almaz
 
 # Create patches for musl libc, due to it has not been fixed by developers:
-cat > ../patches/patch-libc-1.2.5-iconv.patch << EOF
+mkdir ../patches/musl-almaz -pv
+cat > ../patches/musl-almaz/patch-libc-1.2.5-iconv.patch << EOF
 diff --git a/src/locale/iconv.c b/src/locale/iconv.c
 index 9605c8e9..008c93f0 100644
 --- a/src/locale/iconv.c
@@ -20,7 +21,7 @@ index 9605c8e9..008c93f0 100644
 2.21.0
 EOF
 
-cat > ../patches/patch-libc-1.2.5-iconv2.patch << EOF
+cat > ../patches/musl-almaz/patch-libc-1.2.5-iconv2.patch << EOF
 diff --git a/src/locale/iconv.c b/src/locale/iconv.c
 index 008c93f0..52178950 100644
 --- a/src/locale/iconv.c
@@ -40,8 +41,8 @@ index 008c93f0..52178950 100644
 2.21.0
 EOF
 
-patch  -Np1 -i ../patches/patch-libc-1.2.5-iconv.patch
-patch  -Np1 -i ../patches/patch-libc-1.2.5-iconv2.patch
+patch  -Np1 -i ../patches/musl-almaz/patch-libc-1.2.5-iconv.patch
+patch  -Np1 -i ../patches/musl-almaz/patch-libc-1.2.5-iconv2.patch
 
 # Configure with freshly built GCC
 ./configure \

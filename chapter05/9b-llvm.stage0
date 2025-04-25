@@ -1,0 +1,212 @@
+# cgnutools: Stage0 Clang ( with compiler-rt,libcxx,libcxxabi,libunwind,lld)
+# Build as cmlfs
+#
+# o Reuse llvm-project source tree from before
+# o stage 0 Clang will depend on libgcc_s. It will build stage1 w/o libgcc_s
+# o Stage0 wll install in cgnutools, but Sysroot will be llvmtools. This will
+#   avoid duplicate building of packages.
+
+for i in ../patches/llvm20-chimera/*.patch; do patch -Np1 -i $i ; done
+
+export SPECFILE=`dirname $(${ALMAZ_TARGET}-gcc -print-libgcc-file-name)`/specs
+${ALMAZ_TARGET}-gcc -dumpspecs > specs
+sed -i 's/\/lib\/ld-musl-x86_64.so.1/\/cgnutools\/lib\/ld-musl-x86_64.so.1/g' specs
+
+# Check specs file
+grep "/cgnutools/lib/ld-musl-x86_64.so.1" specs  --color=auto
+
+# Install specs file
+mv -v specs $SPECFILE
+unset SPECFILE
+
+CFLAGS=' -g -g1 -Wl,--as-needed -lexecinfo'
+CXXFLAGS=$CFLAGS
+export CFLAGS CXXFLAGS
+
+# Set the compiler and linker flags...
+export LINKERFLAGS="-Wl,-dynamic-linker /cgnutools/lib/ld-musl-x86_64.so.1"
+export  CT="-DCMAKE_C_COMPILER=${ALMAZ_TARGET}-gcc "
+export CT+="-DCMAKE_CXX_COMPILER=${ALMAZ_TARGET}-g++ "
+export CT+="-DCMAKE_AR=/cgnutools/bin/${ALMAZ_TARGET}-ar "
+export CT+="-DCMAKE_NM=/cgnutools/bin/${ALMAZ_TARGET}-nm "
+export CT+="-DCMAKE_RANLIB=/cgnutools/bin/${ALMAZ_TARGET}-ranlib "
+export CT+="-DCLANG_DEFAULT_LINKER=/cgnutools/bin/ld.lld "
+export CT+="-DGNU_LD_EXECUTABLE=/cgnutools/bin/${ALMAZ_TARGET}-ld.bfd "
+
+cp /usr/include/stdc-predef.h /cgnutools/include/stdc-predef.h
+
+export  CTG="-DLLVM_DEFAULT_TARGET_TRIPLE=${ALMAZ_TARGET} "
+export CTG+="-DLLVM_HOST_TRIPLE=${ALMAZ_TARGET} "
+export CTG+="-DCOMPILER_RT_DEFAULT_TARGET_TRIPLE=${ALMAZ_TARGET} "
+export CTG+="-DLLVM_TARGETS_TO_BUILD=host "
+export CTG+="-DLLVM_TARGET_ARCH=host "
+export CTG+="-DLLVM_TARGETS_TO_BUILD=Native;host "
+
+
+
+export  CPATHS="-DCMAKE_INSTALL_PREFIX=/cgnutools "
+export CPATHS+="-DDEFAULT_SYSROOT=/cgnutools "
+export CPATHS+="-DLIBUNWIND_INSTALL_LIBRARY_DIR=/cgnutools/lib "
+export CPATHS+="-DCMAKE_INSTALL_OLDINCLUDEDIR=/cgnutools/include "
+export CPATHS+="-DLIBCXXABI_INSTALL_INCLUDE_DIR=/cgnutools/include/${ALMAZ_TARGET}/c++/v1 "
+export CPATHS+="-DLIBCXX_INSTALL_INCLUDE_DIR=/cgnutools/include/${ALMAZ_TARGET}/c++/v1 "
+export CPATHS+="-DBacktrace_INCLUDE_DIR=/cgnutools/include "
+
+
+export  CBSTRAP="-DBOOTSTRAP_CMAKE_BUILD_TYPE=Release "
+export CBSTRAP+="-DCLANG_ENABLE_BOOTSTRAP=ON "
+export CBSTRAP+="-DBOOTSTRAP_CLANG_DEFAULT_CXX_STDLIB=libc++ "
+export CBSTRAP+="-DBOOTSTRAP_CLANG_DEFAULT_RTLIB=compiler-rt "
+export CBSTRAP+="-DBOOTSTRAP_LIBCXX_USE_COMPILER_RT=ON "       
+export CBSTRAP+="-DBOOTSTRAP_LIBCXXABI_USE_COMPILER_RT=ON "    
+export CBSTRAP+="-DBOOTSTRAP_LIBCXXABI_USE_LLVM_UNWINDER=ON " 
+export CBSTRAP+="-DBOOTSTRAP_LLVM_USE_LINKER=lld "
+export CBSTRAP+="-DBOOTSTRAP_LIBUNWIND_USE_COMPILER_RT=ON "
+
+export  COPTS="-DCLANG_DEFAULT_CXX_STDLIB=libc++ "
+
+# Set the runtime library that clang will use to compiler-rt:
+export COPTS+="-DCLANG_DEFAULT_RTLIB=compiler-rt "
+
+# Enable musl support in libc++
+export COPTS+="-DLIBCXX_HAS_MUSL_LIBC=ON "
+
+# Libc++ has been patched to force localization support:
+export COPTS+="-DLIBCXX_ENABLE_LOCALIZATION=ON "
+
+# Set libc++abi & libc++ to use compiler-rt instead of gcc's runtime:
+export COPTS+="-DLIBCXX_USE_COMPILER_RT=ON " 
+export COPTS+="-DLIBCXXABI_USE_COMPILER_RT=ON "
+
+# Set libc++abi to use libunwind to avoid dependace on GCC:
+export COPTS+="-DLIBCXXABI_USE_LLVM_UNWINDER=ON "
+
+# Make sure to install libunwind headers
+export COPTS+="-DLIBUNWIND_INSTALL_HEADERS=ON "
+
+# Enable Exception Handling:
+export COPTS+="-DLLVM_ENABLE_EH=ON "
+
+# Exception handling requires Runtime Type Info
+export COPTS+="-DLLVM_ENABLE_RTTI=ON "
+
+# Stage 1 clang's compiler-rt will require new delete definitions in libc++
+export COPTS+="-DLIBCXX_ENABLE_NEW_DELETE_DEFINITIONS=ON "
+
+# Enable atomics to avoid using atomics from GCC:
+export COPTS+="-DCOMPILER_RT_BUILD_STANDALONE_LIBATOMIC=OFF "
+export COPTS+="-DCOMPILER_RT_EXCLUDE_ATOMIC_BUILTIN=OFF "
+
+# Turn off features that cause compiler-rt to NOT reference backtrace symbols from libexecinfo
+export  BOFF="-DCOMPILER_RT_BUILD_GWP_ASAN=OFF "
+export BOFF+="-DCOMPILER_RT_BUILD_LIBFUZZER=OFF "
+export BOFF+="-DCOMPILER_RT_BUILD_ORC=OFF "
+
+# Turn off features ...
+export BOFF+="-DLLVM_ENABLE_LIBXML2=OFF  -DLLVM_INCLUDE_TESTS=OFF  "
+export BOFF+="-DLLVM_ENABLE_ZLIB=OFF     -DCOMPILER_RT_BUILD_XRAY=OFF  "
+export BOFF+="-DLLVM_ENABLE_ZSTD=OFF     -DLIBUNWIND_INCLUDE_TESTS=OFF "
+export BOFF+="-DLLVM_ENABLE_LIBEDIT=OFF  -DLIBUNWIND_INCLUDE_DOCS=OFF "
+export BOFF+="-DLLVM_INCLUDE_DOCS=OFF    -DLLVM_INCLUDE_EXAMPLES=OFF "
+
+# Turn off more clang features not needed:
+export BOFF+="-DCLANG_ENABLE_ARCMT=OFF      -DCLANG_ENABLE_STATIC_ANALYZER=OFF "
+export BOFF+="-DCLANG_INSTALL_SCANBUILD=OFF -DCLANG_INSTALL_SCANVIEW=OFF "
+export BOFF+="-DCLANG_TOOL_APINOTES_TEST_BUILD=OFF -DCLANG_TOOL_ARCMT_TEST_BUILD=OFF "
+export BOFF+="-DCLANG_TOOL_CLANG_CHECK_BUILD=OFF   -DCLANG_TOOL_CLANG_DIFF_BUILD=OFF "
+export BOFF+="-DCLANG_TOOL_CLANG_EXTDEF_MAPPING_BUILD=OFF -DCLANG_TOOL_CLANG_FORMAT_BUILD=OFF "
+export BOFF+="-DCLANG_TOOL_CLANG_FORMAT_VS_BUILD=OFF -DCLANG_TOOL_CLANG_FUZZER_BUILD=OFF "
+export BOFF+="-DCLANG_TOOL_CLANG_IMPORT_TEST_BUILD=OFF -DCLANG_TOOL_CLANG_NVLINK_WRAPPER_BUILD=OFF "
+export BOFF+="-DCLANG_TOOL_CLANG_OFFLOAD_BUNDLER_BUILD=OFF -DCLANG_TOOL_CLANG_OFFLOAD_PACKAGER_BUILD=OFF "
+export BOFF+="-DCLANG_TOOL_CLANG_OFFLOAD_WRAPPER_BUILD=OFF -DCLANG_TOOL_CLANG_REFACTOR_BUILD=OFF "
+export BOFF+="-DCLANG_TOOL_CLANG_RENAME_BUILD=OFF -DCLANG_TOOL_CLANG_REPL_BUILD=OFF "
+export BOFF+="-DCLANG_TOOL_CLANG_SCAN_DEPS_BUILD=OFF -DCLANG_TOOL_CLANG_SHLIB_BUILD=OFF"
+export BOFF+="-DCLANG_TOOL_C_ARCMT_TEST_BUILD=OFF -DCLANG_TOOL_C_INDEX_TEST_BUILD=OFF "
+export BOFF+="-DCLANG_TOOL_DIAGTOOL_BUILD=OFF -DCLANG_TOOL_DICTIONARY_BUILD=OFF "
+export BOFF+="-DCLANG_TOOL_HANDLE_CXX_BUILD=OFF -DCLANG_TOOL_HANDLE_LLVM_BUILD=OFF "
+export BOFF+="-DCLANG_TOOL_SCAN_BUILD_BUILD=OFF -DCLANG_TOOL_SCAN_BUILD_PY_BUILD=OFF "
+export BOFF+="-DCLANG_TOOL_SCAN_VIEW_BUILD=OFF -DCLANG_TOOL_AMDGPU_ARCH_BUILD=OFF "
+
+# Turn off CUDA features:
+export BOFF+="-DCUDA_64_BIT_DEVICE_CODE=OFF   -DCUDA_ATTACH_VS_BUILD_RULE_TO_CUDA_FILE=OFF "
+export BOFF+="-DCUDA_HOST_COMPILATION_CPP=OFF -DCUDA_PROPAGATE_HOST_FLAGS=OFF "
+
+cmake -B build -G Ninja -Wno-dev -S llvm \
+      -DCMAKE_BUILD_TYPE=Release \
+      -DLLVM_ENABLE_RUNTIMES="compiler-rt;libunwind;libcxx;libcxxabi" \
+      -DLLVM_ENABLE_PROJECTS="clang;lld" \
+      -DCLANG_VENDOR="Almaz CMLFS Distrubution 1.0.0-build1" -DLLD_VENDOR="Almaz CMLFS Distrubution 1.0.0-build1" \
+      -DCMAKE_EXE_LINKER_FLAGS="${LINKERFLAGS}" \
+      -DCMAKE_SHARED_LINKER_FLAGS="${LINKERFLAGS}  -Wl,--as-needed -lexecinfo" \
+      ${CT} ${CTG} ${CPATHS} ${CBSTRAP} ${COPTS}  ${BOFF}
+
+# install to cgnutools
+cmake --install build --strip
+
+# Make LLD the default linker
+rm -v      /cgnutools/bin/ld
+ln -sv lld /cgnutools/bin/ld
+
+ln -sv clang-20   /cgnutools/bin/${ALMAZ_TARGET}-clang
+ln -sv clang-20   /cgnutools/bin/${ALMAZ_TARGET}-clang++
+
+cat > /cgnutools/bin/${ALMAZ_TARGET}.cfg << "EOF"
+-Wl,-dynamic-linker /llvmtools/lib/ld-musl-x86_64.so.1
+EOF
+
+mkdir -v /llvmtools/lib
+ln -sv /cgnutools/lib/libc.so /llvmtools/lib/ld-musl-$(uname -m).so.1
+
+export PATH=/cgnutools/bin:/llvmtools/bin:/bin:/usr/bin
+
+echo "int main(){}" > dummy.c
+${ALMAZ_TARGET}-gcc dummy.c -v -Wl,--verbose &> dummy.log
+readelf -l a.out | grep ': /llvmtools'
+
+${ALMAZ_TARGET}-clang dummy.c -v -Wl,--verbose &> dummy.log
+readelf -l a.out | grep ': /llvmtools'
+
+# Check if the correct start files are used
+grep  'crt[1in]' dummy.log | grep ld.lld:
+# Should output:
+# /cgnutools/lib/Scrt1.o succeeded
+# /cgnutools/lib/crti.o succeeded
+# /cgnutools/lib/crtn.o succeeded
+
+# Make sure no libraries are loaded from the host:
+grep ld.lld:  dummy.log 
+
+# Should output:
+# ld.lld: /cgnutools/lib/Scrt1.o
+# ld.lld: /cgnutools/lib/crti.o
+# ld.lld: /mnt/cmlfs/cgnutools/lib/clang/15.0.5/lib/x86_64-cmlfs-linux-musl/clang_rt.crtbegin.o
+# ld.lld: /tmp/dummy-0ef0e1.o
+# ld.lld: /mnt/cmlfs/cgnutools/lib/clang/15.0.5/lib/x86_64-cmlfs-linux-musl/libclang_rt.builtins.a
+# ld.lld: /cgnutools/lib/libc.so
+# ld.lld: /mnt/cmlfs/cgnutools/lib/clang/15.0.5/lib/x86_64-cmlfs-linux-musl/libclang_rt.builtins.a
+# ld.lld: /mnt/cmlfs/cgnutools/lib/clang/15.0.5/lib/x86_64-cmlfs-linux-musl/clang_rt.crtend.o
+# ld.lld: /cgnutools/lib/crtn.o
+
+# Check if clang++ has atomics. Usually atomics are provided by gcc.
+# Building LLVM for llvmtools requires clang++ to support std::atomic
+cat > atomics-test.cpp << "EOF"
+#include <atomic>
+std::atomic<int> x;
+std::atomic<short> y;
+std::atomic<char> z;
+int main() {
+  ++z;
+    ++y;
+      return ++x;
+      }
+EOF
+
+${ALMAZ_TARGET}-clang++ atomics-test.cpp  -v -Wl,--verbose &> atomics-test.log
+
+# Check for errors during compile or link:
+grep error:  atomics-test.log 
+
+# Should return nothing if there are no errors.
+
+# If all is good, clean up:
+rm -v dummy.log dummy.c a.out atomics-test.cpp atomics-test.log

@@ -8,7 +8,7 @@ make mrproper
 ARCH=${ALMAZ_ARCH} make headers
 
 # Install the headers
-find usr/include \( -name .install -o -name ..install.cmd \) -exec rm -vf {} \;
+find usr/include \( -name ".*" \) -exec rm -vf {} \;
 mkdir -pv /cgnutools/${ALMAZ_TARGET}/include
 cp -rv usr/include/* /cgnutools/${ALMAZ_TARGET}/include/
 rm -v /cgnutools/${ALMAZ_TARGET}/include/Makefile
