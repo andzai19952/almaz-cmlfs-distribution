@@ -1,0 +1,21 @@
+# Toolchain: Gettext-tiny
+# Source: http://ftp.barfooze.de/pub/sabotage/tarballs/gettext-tiny-0.3.2.tar.xz
+# Build and install as cmlfs
+
+# Build with clang
+CC=x86_64-pc-linux-musl-clang \
+CXX=x86_64-pc-linux-musl-clang++ \
+AR=llvm-ar \
+AS=llvm-as \
+RANLIB=llvm-ranlib \
+LD=ld.lld \
+STRIP=llvm-strip \
+make LIBINTL=MUSL prefix=/llvmtools
+
+# Install the msgfmt, msgmerge and xgettext programs to toolchain
+cp -v autopoint msgfmt msgmerge xgettext /llvmtools/bin
+
+# Create a shared library
+clang -O0 -fPIC -c -o libintl-musl.o libintl/libintl-musl.c
+clang -shared -o libintl.so libintl-musl.o
+cp -v libintl.so /llvmtools/lib/

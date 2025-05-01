@@ -1,0 +1,23 @@
+# Stage1: cpio
+# Build and install as cmlfs
+# Required by elftoolchain
+
+
+# Configure source
+CC=clang \
+CXX=clang++ \
+AR=llvm-ar \
+AS=llvm-as \
+RANLIB=llvm-ranlib \
+LD=ld.lld \
+STRIP=llvm-strip \
+./configure --prefix=/llvmtools \
+            --enable-mt   \
+            --with-rmt=/llvmtools/libexec/rmt &&
+make &&
+make install &&
+install -v -m755 -d /llvmtools/share/doc/cpio-2.15/html &&
+install -v -m644    doc/html/* \
+                    /llvmtools/share/doc/cpio-2.15/html &&
+install -v -m644    doc/cpio.{html,txt} \
+                    /llvmtools/share/doc/cpio-2.15

@@ -1,0 +1,17 @@
+# M4 
+# Build and install as almaz
+
+# Configure source with clang
+CC=clang \
+CXX=clang++ \
+AR=llvm-ar \
+AS=llvm-as \
+RANLIB=llvm-ranlib \
+LD=ld.lld \
+STRIP=llvm-strip \
+./configure --prefix=/llvmtools \
+            --build=${ALMAZ_HOST} \
+            --host=${TARGET_TUPLE} 
+
+# Build and install to toolchain
+make && make install
