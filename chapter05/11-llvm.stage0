@@ -6,97 +6,85 @@
 # o Stage0 wll install in cgnutools, but Sysroot will be llvmtools. This will
 #   avoid duplicate building of packages.
 
-for i in ../patches/llvm20-chimera/*.patch; do patch -Np1 -i $i ; done
+#patch -Np1 -i ../patches/llvm-cmlfs/modify-toolchain-dynamic-loader.llvmtools.patch 
+#patch -Np1 -i ../patches/llvm-cmlfs/modify-test-dynamic-loader.llvmtools.patch 
 
-export SPECFILE=`dirname $(${ALMAZ_TARGET}-gcc -print-libgcc-file-name)`/specs
-${ALMAZ_TARGET}-gcc -dumpspecs > specs
-sed -i 's/\/lib\/ld-musl-x86_64.so.1/\/cgnutools\/lib\/ld-musl-x86_64.so.1/g' specs
-
-# Check specs file
-grep "/cgnutools/lib/ld-musl-x86_64.so.1" specs  --color=auto
-
-# Install specs file
-mv -v specs $SPECFILE
-unset SPECFILE
-
-CFLAGS=' -g -g1 -Wl,--as-needed -lexecinfo'
-CXXFLAGS=$CFLAGS
-export CFLAGS CXXFLAGS
+# Built llvm-tblgen will need libstdc++.so.6 & libgcc_s.so.1.
+# Set the rpath
+export  CFLAGS='-fPIC -I/cgnutools/include -Wl,-rpath=/cgnutools/lib '
+export CXXFLAGS=$CFLAGS
 
 # Set the compiler and linker flags...
-export LINKERFLAGS="-Wl,-dynamic-linker /cgnutools/lib/ld-musl-x86_64.so.1"
-export  CT="-DCMAKE_C_COMPILER=${ALMAZ_TARGET}-gcc "
-export CT+="-DCMAKE_CXX_COMPILER=${ALMAZ_TARGET}-g++ "
-export CT+="-DCMAKE_AR=/cgnutools/bin/${ALMAZ_TARGET}-ar "
-export CT+="-DCMAKE_NM=/cgnutools/bin/${ALMAZ_TARGET}-nm "
-export CT+="-DCMAKE_RANLIB=/cgnutools/bin/${ALMAZ_TARGET}-ranlib "
+export  CT="-DCMAKE_C_COMPILER=${TARGET_TUPLE}-gcc "
+export CT+="-DCMAKE_CXX_COMPILER=${TARGET_TUPLE}-g++ "
+export CT+="-DCMAKE_AR=/cgnutools/bin/${TARGET_TUPLE}-ar "
+export CT+="-DCMAKE_NM=/cgnutools/bin/${TARGET_TUPLE}-nm "
+export CT+="-DCMAKE_RANLIB=/cgnutools/bin/${TARGET_TUPLE}-ranlib "
 export CT+="-DCLANG_DEFAULT_LINKER=/cgnutools/bin/ld.lld "
-export CT+="-DGNU_LD_EXECUTABLE=/cgnutools/bin/${ALMAZ_TARGET}-ld.bfd "
+export CT+="-DGNU_LD_EXECUTABLE=/cgnutools/bin/${TARGET_TUPLE}-ld.bfd "
 
-cp /usr/include/stdc-predef.h /cgnutools/include/stdc-predef.h
-
-export  CTG="-DLLVM_DEFAULT_TARGET_TRIPLE=${ALMAZ_TARGET} "
-export CTG+="-DLLVM_HOST_TRIPLE=${ALMAZ_TARGET} "
-export CTG+="-DCOMPILER_RT_DEFAULT_TARGET_TRIPLE=${ALMAZ_TARGET} "
+# Set the tuples & build target ...
+export  CTG="-DLLVM_DEFAULT_TARGET_TRIPLE=${TARGET_TUPLE} "
+export CTG+="-DLLVM_HOST_TRIPLE=${TARGET_TUPLE} "
+export CTG+="-DCOMPILER_RT_DEFAULT_TARGET_TRIPLE=${TARGET_TUPLE} "
 export CTG+="-DLLVM_TARGETS_TO_BUILD=host "
 export CTG+="-DLLVM_TARGET_ARCH=host "
 export CTG+="-DLLVM_TARGETS_TO_BUILD=Native;host "
 
+# Set the paths ...
+export  CP="-DCMAKE_INSTALL_PREFIX=/cgnutools "
+export CP+="-DDEFAULT_SYSROOT=/llvmtools "
 
+# Set options for compiler-rt
+# + avoid all the optional runtimes:
+export  CRT="-DCOMPILER_RT_BUILD_SANITIZERS=OFF "
+export CRT+="-DCOMPILER_RT_BUILD_XRAY=OFF "
+export CRT+="-DCOMPILER_RT_BUILD_LIBFUZZER=OFF "
+export CRT+="-DCOMPILER_RT_BUILD_PROFILE=OFF "
+export CRT+="-DCOMPILER_RT_BUILD_MEMPROF=OFF "
+export CRT+="-DCOMPILER_RT_BUILD_CTX_PROFILE=OFF "
+# + Avoid need for libexecinfo:
+export CRT+="-DCOMPILER_RT_BUILD_GWP_ASAN=OFF "
+export CRT+="-DCOMPILER_RT_USE_LLVM_UNWINDER=ON "
+export CRT+="-DCOMPILER_RT_USE_BUILTINS_LIBRARY=OFF "
 
-export  CPATHS="-DCMAKE_INSTALL_PREFIX=/cgnutools "
-export CPATHS+="-DDEFAULT_SYSROOT=/cgnutools "
-export CPATHS+="-DLIBUNWIND_INSTALL_LIBRARY_DIR=/cgnutools/lib "
-export CPATHS+="-DCMAKE_INSTALL_OLDINCLUDEDIR=/cgnutools/include "
-export CPATHS+="-DLIBCXXABI_INSTALL_INCLUDE_DIR=/cgnutools/include/${ALMAZ_TARGET}/c++/v1 "
-export CPATHS+="-DLIBCXX_INSTALL_INCLUDE_DIR=/cgnutools/include/${ALMAZ_TARGET}/c++/v1 "
-export CPATHS+="-DBacktrace_INCLUDE_DIR=/cgnutools/include "
+# Set options for clang
+# + Set the standard C++ library that clang will use to LLVM's libc++
+# + Set compiler-rt as default runtime
+export  CLG="-DCLANG_DEFAULT_CXX_STDLIB=libc++ "
+export CLG+="-DCLANG_DEFAULT_RTLIB=compiler-rt "
+export CLG+="-DCLANG_DEFAULT_UNWINDLIB=libunwind "
+export CLG+="-DCLANG_DEFAULT_CXX_STDLIB=libc++ "
 
+# Set options for libc++
+export  CLCPP="-DLIBCXX_HAS_MUSL_LIBC=ON "
+export CLCPP+="-DLIBCXX_ENABLE_LOCALIZATION=ON "
+export CLCPP+="-DLIBCXX_ENABLE_NEW_DELETE_DEFINITIONS=ON "
+export CLCPP+="-DLIBCXX_CXX_ABI=libcxxabi "
+export CLCPP+="-DLIBCXX_USE_COMPILER_RT=OFF "
+export CLCPP+="-DLIBCXX_ENABLE_STATIC_ABI_LIBRARY=ON "
+export CLCPP+="-DLIBCXX_ENABLE_ASSERTIONS=ON "
 
-export  CBSTRAP="-DBOOTSTRAP_CMAKE_BUILD_TYPE=Release "
-export CBSTRAP+="-DCLANG_ENABLE_BOOTSTRAP=ON "
-export CBSTRAP+="-DBOOTSTRAP_CLANG_DEFAULT_CXX_STDLIB=libc++ "
-export CBSTRAP+="-DBOOTSTRAP_CLANG_DEFAULT_RTLIB=compiler-rt "
-export CBSTRAP+="-DBOOTSTRAP_LIBCXX_USE_COMPILER_RT=ON "       
-export CBSTRAP+="-DBOOTSTRAP_LIBCXXABI_USE_COMPILER_RT=ON "    
-export CBSTRAP+="-DBOOTSTRAP_LIBCXXABI_USE_LLVM_UNWINDER=ON " 
-export CBSTRAP+="-DBOOTSTRAP_LLVM_USE_LINKER=lld "
-export CBSTRAP+="-DBOOTSTRAP_LIBUNWIND_USE_COMPILER_RT=ON "
+# Set options fo libc++abi
+export  CLCPPA="-DLIBCXXABI_USE_LLVM_UNWINDER=ON "
+export CLCPPA+="-DLIBCXXABI_ENABLE_STATIC_UNWINDER=ON "
+export CLCPPA+="-DLIBCXXABI_USE_COMPILER_RT=OFF "
 
-export  COPTS="-DCLANG_DEFAULT_CXX_STDLIB=libc++ "
+# Set options for libunwind
+export  CUW="-DLIBUNWIND_INSTALL_HEADERS=ON "
+#export CUW+="-DLIBUNWIND_USE_COMPILER_RT=ON "
 
-# Set the runtime library that clang will use to compiler-rt:
-export COPTS+="-DCLANG_DEFAULT_RTLIB=compiler-rt "
-
-# Enable musl support in libc++
-export COPTS+="-DLIBCXX_HAS_MUSL_LIBC=ON "
-
-# Libc++ has been patched to force localization support:
-export COPTS+="-DLIBCXX_ENABLE_LOCALIZATION=ON "
-
-# Set libc++abi & libc++ to use compiler-rt instead of gcc's runtime:
-export COPTS+="-DLIBCXX_USE_COMPILER_RT=ON " 
-export COPTS+="-DLIBCXXABI_USE_COMPILER_RT=ON "
-
-# Set libc++abi to use libunwind to avoid dependace on GCC:
-export COPTS+="-DLIBCXXABI_USE_LLVM_UNWINDER=ON "
-
-# Make sure to install libunwind headers
-export COPTS+="-DLIBUNWIND_INSTALL_HEADERS=ON "
-
-# Enable Exception Handling:
-export COPTS+="-DLLVM_ENABLE_EH=ON "
-
-# Exception handling requires Runtime Type Info
-export COPTS+="-DLLVM_ENABLE_RTTI=ON "
-
-# Stage 1 clang's compiler-rt will require new delete definitions in libc++
-export COPTS+="-DLIBCXX_ENABLE_NEW_DELETE_DEFINITIONS=ON "
-
-# Enable atomics to avoid using atomics from GCC:
-export COPTS+="-DCOMPILER_RT_BUILD_STANDALONE_LIBATOMIC=OFF "
-export COPTS+="-DCOMPILER_RT_EXCLUDE_ATOMIC_BUILTIN=OFF "
-
+# Set LLVM options
+# + Enable Exception handling and Runtime Type Info
+export  CLLVM="-DLLVM_ENABLE_EH=ON -DLLVM_ENABLE_RTTI=ON "
+export CLLVM+="-DLLVM_ENABLE_ZLIB=ON "
+export CLLVM+="-DLLVM_INSTALL_UTILS=ON "
+export CLLVM+="-DLLVM_BUILD_LLVM_DYLIB=ON "
+export CLLVM+="-DLLVM_LINK_LLVM_DYLIB=ON "
+export CLLVM+="-DENABLE_LINKER_BUILD_ID=ON "
+export CLLVM+="-DLLVM_ENABLE_PER_TARGET_RUNTIME_DIR=ON "
+#export CLLVM+="-DLLVM_ENABLE_LIBCXX=ON "
+#export CLLVM+="-DLLVM_ENABLE_LLD=ON "
 # Turn off features that cause compiler-rt to NOT reference backtrace symbols from libexecinfo
 export  BOFF="-DCOMPILER_RT_BUILD_GWP_ASAN=OFF "
 export BOFF+="-DCOMPILER_RT_BUILD_LIBFUZZER=OFF "
@@ -136,9 +124,7 @@ cmake -B build -G Ninja -Wno-dev -S llvm \
       -DLLVM_ENABLE_RUNTIMES="compiler-rt;libunwind;libcxx;libcxxabi" \
       -DLLVM_ENABLE_PROJECTS="clang;lld" \
       -DCLANG_VENDOR="Almaz CMLFS Distrubution 1.0.0-build1" -DLLD_VENDOR="Almaz CMLFS Distrubution 1.0.0-build1" \
-      -DCMAKE_EXE_LINKER_FLAGS="${LINKERFLAGS}" \
-      -DCMAKE_SHARED_LINKER_FLAGS="${LINKERFLAGS}  -Wl,--as-needed -lexecinfo" \
-      ${CT} ${CTG} ${CPATHS} ${CBSTRAP} ${COPTS}  ${BOFF}
+      $CT $CTG $CP $CRT $CLG $CLCPP $CLCPPA $CUW $CLLVM ${BOFF} -DLLVM_ENABLE_PER_TARGET_RUNTIME_DIR
 
 # install to cgnutools
 cmake --install build --strip
@@ -147,10 +133,10 @@ cmake --install build --strip
 rm -v      /cgnutools/bin/ld
 ln -sv lld /cgnutools/bin/ld
 
-ln -sv clang-20   /cgnutools/bin/${ALMAZ_TARGET}-clang
-ln -sv clang-20   /cgnutools/bin/${ALMAZ_TARGET}-clang++
+ln -sv clang-20   /cgnutools/bin/${TARGET_TUPLE}-clang
+ln -sv clang-20   /cgnutools/bin/${TARGET_TUPLE}-clang++
 
-cat > /cgnutools/bin/${ALMAZ_TARGET}.cfg << "EOF"
+cat > /cgnutools/bin/${TARGET_TUPLE}.cfg << "EOF"
 -Wl,-dynamic-linker /llvmtools/lib/ld-musl-x86_64.so.1
 EOF
 
@@ -160,10 +146,10 @@ ln -sv /cgnutools/lib/libc.so /llvmtools/lib/ld-musl-$(uname -m).so.1
 export PATH=/cgnutools/bin:/llvmtools/bin:/bin:/usr/bin
 
 echo "int main(){}" > dummy.c
-${ALMAZ_TARGET}-gcc dummy.c -v -Wl,--verbose &> dummy.log
+${TARGET_TUPLE}-gcc dummy.c -v -Wl,--verbose &> dummy.log
 readelf -l a.out | grep ': /llvmtools'
 
-${ALMAZ_TARGET}-clang dummy.c -v -Wl,--verbose &> dummy.log
+${TARGET_TUPLE}-clang dummy.c -v -Wl,--verbose &> dummy.log
 readelf -l a.out | grep ': /llvmtools'
 
 # Check if the correct start files are used
@@ -201,12 +187,17 @@ int main() {
       }
 EOF
 
-${ALMAZ_TARGET}-clang++ atomics-test.cpp  -v -Wl,--verbose &> atomics-test.log
+${TARGET_TUPLE}-clang++ atomics-test.cpp  -v -Wl,--verbose &> atomics-test.log
 
 # Check for errors during compile or link:
 grep error:  atomics-test.log 
 
 # Should return nothing if there are no errors.
+
+# Due to update of structure of includes in LLVM, add link to correct location of includes:
+mkdir -pv /cgnutools/include/c++
+cd /cgnutools/include/c++
+ln -svf ../${TARGET_TUPLE}/c++/v1 v1
 
 # If all is good, clean up:
 rm -v dummy.log dummy.c a.out atomics-test.cpp atomics-test.log

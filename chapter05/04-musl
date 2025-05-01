@@ -46,9 +46,9 @@ patch  -Np1 -i ../patches/musl-almaz/patch-libc-1.2.5-iconv2.patch
 
 # Configure with freshly built GCC
 ./configure \
-  CROSS_COMPILE=${ALMAZ_TARGET}- \
+  CROSS_COMPILE=${TARGET_TUPLE}- \
   --prefix=/ \
-  --target=${ALMAZ_TARGET}
+  --target=${TARGET_TUPLE}
 
 # Buid and install
 make && make DESTDIR=/cgnutools install
@@ -71,7 +71,7 @@ ln -sv ../lib/libc.so /cgnutools/bin/ldd
 # Configure the dynamic linker
 cat > /cgnutools/etc/ld-musl-$(uname -m).path <<EOF
 /cgnutools/lib
-/cgnutools/${ALMAZ_TARGET}/lib
+/cgnutools/${TARGET_TUPLE}/lib
 /usr/lib64
 /lib64
 /usr/lib

@@ -7,8 +7,8 @@ make mrproper
 # Build the headers
 ARCH=${ALMAZ_ARCH} make headers
 
-# Install the headers
+# Install the headers for stage 0 clang
 find usr/include \( -name ".*" \) -exec rm -vf {} \;
-mkdir -pv /cgnutools/${ALMAZ_TARGET}/include
-cp -rv usr/include/* /cgnutools/${ALMAZ_TARGET}/include/
-rm -v /cgnutools/${ALMAZ_TARGET}/include/Makefile
+mkdir -pv /llvmtools/include
+cp -rv usr/include/* /llvmtools/include/
+rm -v /llvmtools/include/Makefile

@@ -1,0 +1,21 @@
+# LLVM.CLang Stage 1 Part 1 - LLVM Standard Libraries
+
+mkdir build
+cd build
+cmake -G Ninja \
+     -DCMAKE_BUILD_TYPE=Release \
+     -DCMAKE_INSTALL_PREFIX=/llvmtools \
+     -DCMAKE_C_COMPILER=/cgnutools/bin/x86_64-pc-linux-musl-clang \     
+     -DCMAKE_CXX_COMPILER=/cgnutools/bin/x86_64-pc-linux-musl-clang++ \
+     -DLLVM_ENABLE_RUNTIMES="libcxx;libcxxabi;libunwind" \
+     -DLLVM_ENABLE_PIC=ON \
+     -DLIBCXX_INSTALL_MODULES=ON \
+     -DLIBCXXABI_USE_LLVM_UNWINDER=ON  ../runtimes
+
+ninja unwind cxx cxxabi
+
+ninja -C . install-cxxabi
+ninja -C . install-cxxabi-headers
+ninja -C . install-cxx
+ninja -C . install-cxx-headers
+ninja -C . install-unwind

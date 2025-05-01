@@ -22,7 +22,7 @@ mkdir build && cd  build
 export  CARGS="--prefix=/cgnutools "
 export CARGS+="--build=${ALMAZ_HOST} "
 export CARGS+="--host=${ALMAZ_HOST} "
-export CARGS+="--target=${ALMAZ_TARGET} "
+export CARGS+="--target=${TARGET_TUPLE} "
 export CARGS+="--enable-shared "
 export CARGS+="--enable-threads=posix "
 export CARGS+="--enable-libstdcxx-time "
@@ -44,15 +44,15 @@ AR=ar LDFLAGS="-Wl,-rpath,/cgnutools/lib" \
 ../configure ${CARGS}
 
 # Build
-make AS_FOR_TARGET="${ALMAZ_TARGET}-as" \
-    LD_FOR_TARGET="${ALMAZ_TARGET}-ld"
+make AS_FOR_TARGET="${TARGET_TUPLE}-as" \
+    LD_FOR_TARGET="${TARGET_TUPLE}-ld"
 
 # Install
 make install
 
 # Now adjust GCC to produce programs and libraries that will use musl libc in /cgnutools...
-export SPECFILE=`dirname $(${ALMAZ_TARGET}-gcc -print-libgcc-file-name)`/specs
-${ALMAZ_TARGET}-gcc -dumpspecs > specs
+export SPECFILE=`dirname $(${TARGET_TUPLE}-gcc -print-libgcc-file-name)`/specs
+${TARGET_TUPLE}-gcc -dumpspecs > specs
 sed -i 's/\/lib\/ld-musl-x86_64.so.1/\/cgnutools\/lib\/ld-musl-x86_64.so.1/g' specs
 
 # Check specs file
@@ -64,7 +64,7 @@ unset SPECFILE
 
 # Check if GCC compiles as intended:
 echo "int main(){}" > dummy.c
-${ALMAZ_TARGET}-gcc dummy.c
+${TARGET_TUPLE}-gcc dummy.c
 readelf -l a.out | grep Requesting
 # Should output:
 # [Requesting program interpreter: /cgnutools/lib/ld-musl-x86_64.so.1]

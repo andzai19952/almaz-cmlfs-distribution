@@ -7,8 +7,8 @@ mkdir -v build && cd build
 
 # Set the congiure flags
 export  CARGS="--prefix=/cgnutools "
-export CARGS+="--target=${ALMAZ_TARGET} "
-export CARGS+="--with-sysroot=/cgnutools/${ALMAZ_TARGET} "
+export CARGS+="--target=${TARGET_TUPLE} "
+export CARGS+="--with-sysroot=/cgnutools/${TARGET_TUPLE} "
 export CARGS+="--disable-compressed-debug-sections "
 export CARGS+="--enable-deterministic-archives "
 export CARGS+="--disable-multilib "

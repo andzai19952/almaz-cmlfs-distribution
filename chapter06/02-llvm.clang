@@ -1,0 +1,129 @@
+# LLVM.Clang Stage 1 Part 2 - LLVM + Clang + LLD
+
+# Update host/target triple detection
+cp -v ../files/config.guess-musl cmake/config.guess
+
+# Remember to use the configured stage0 clang.
+# Make sure to use LLVM's binary tools from cgnutools.
+export CONFIG_TOOLS="-DCMAKE_CXX_COMPILER_AR=/cgnutools/bin/llvm-ar "
+export CONFIG_TOOLS+="-DCMAKE_C_COMPILER_AR=/cgnutools/bin/llvm-ar "
+export CONFIG_TOOLS+="-DCMAKE_CXX_COMPILER_RANLIB=/cgnutools/bin/llvm-ranlib "
+export CONFIG_TOOLS+="-DCMAKE_C_COMPILER_RANLIB=/cgnutools/bin/llvm-ranlib "
+export CONFIG_TOOLS+="-DCMAKE_LINKER=/cgnutools/bin/ld.lld "
+export CONFIG_TOOLS+="-DCMAKE_NM=/cgnutools/bin/llvm-nm "
+export CONFIG_TOOLS+="-DCMAKE_OBJCOPY=/cgnutools/bin/llvm-objcopy "
+export CONFIG_TOOLS+="-DCMAKE_READELF=/cgnutools/bin/llvm-readelf "
+export CONFIG_TOOLS+="-DCMAKE_STRIP=/cgnutools/bin/llvm-strip "
+# Set the truples...
+export CONFIG_TRUPLES="-DLLVM_DEFAULT_TARGET_TRIPLE=x86_64-pc-linux-musl "
+export CONFIG_TRUPLES+="-DLLVM_HOST_TRIPLE=x86_64-pc-linux-musl "
+export CONFIG_TRUPLES+="-DCOMPILER_RT_DEFAULT_TARGET_TRIPLE=x86_64-pc-linux-musl "
+
+# Set the flags for clang:
+export CONFIG_CLANG="-DCLANG_DEFAULT_CXX_STDLIB=libc++ "
+export CONFIG_CLANG+="-DCLANG_DEFAULT_UNWINDLIB=libunwind "
+export CONFIG_CLANG+="-DCLANG_DEFAULT_RTLIB=compiler-rt "
+export CONFIG_CLANG+="-DCLANG_DEFAULT_LINKER=/llvmtools/bin/ld.lld "
+
+# Turn off unwanted features, docs and tests
+export BUILD_OFF="-DLLVM_BUILD_TESTS=OFF "
+export BUILD_OFF+="-DLLVM_ENABLE_LIBEDIT=OFF "
+export BUILD_OFF+="-DLLVM_ENABLE_LIBXML2=OFF "
+export BUILD_OFF+="-DLLVM_INCLUDE_GO_TESTS=OFF "
+export BUILD_OFF+="-DLLVM_INCLUDE_TESTS=OFF "
+export BUILD_OFF+="-DLLVM_INCLUDE_DOCS=OFF "
+export BUILD_OFF+="-DLLVM_INCLUDE_EXAMPLES=OFF "
+export BUILD_OFF+="-DLLVM_INCLUDE_BENCHMARKS=OFF "
+export BUILD_OFF+="-DLLVM_ENABLE_ZLIB=OFF "
+
+# Turn on features for LLVM...
+export CONFIG_LLVM="-DLLVM_LINK_LLVM_DYLIB=ON "
+export CONFIG_LLVM+="-DLLVM_BUILD_LLVM_DYLIB=ON "
+export CONFIG_LLVM+="-DLLVM_ENABLE_LIBCXX=ON "
+export CONFIG_LLVM+="-DLLVM_ENABLE_LLD=ON "
+export CONFIG_LLVM+="-DLLVM_ENABLE_RTTI=ON "
+# Set paths...
+export CONFIG_PATHS="-DCMAKE_INSTALL_OLDINCLUDEDIR=/llvmtools/include "
+export CONFIG_PATHS+="-DBacktrace_INCLUDE_DIR=/llvmtools/include "
+export CONFIG_PATHS+="-DBacktrace_LIBRARY=/llvmtools/lib/libexecinfo.so "
+export CONFIG_PATHS+="-DICONV_LIBRARY_PATH=/llvmtools/lib/libc.so "
+
+sed -i 's/set(COMPILER_RT_HAS_SANITIZER_COMMON TRUE)/set(COMPILER_RT_HAS_SANITIZER_COMMON FALSE)/' compiler-rt/cmake/config-ix.cmake
+
+export CFLAGS=" -g -g1"
+export CXXFLAGS=" -g -g1" 
+
+CC=x86_64-pc-linux-musl-clang    \
+CXX=x86_64-pc-linux-musl-clang++ \
+cmake -B build -G Ninja \
+      -DCMAKE_BUILD_TYPE=MinSizeRel \
+      -DCMAKE_INSTALL_PREFIX=/llvmtools \
+      -DLLVM_INSTALL_TOOLCHAIN_ONLY=ON \
+      -DLLVM_LINK_LLVM_DYLIB=ON \
+      -DLLVM_BUILD_LLVM_DYLIB=ON \
+      -DLLVM_BUILD_TESTS=OFF \
+      -DLLVM_ENABLE_LIBEDIT=OFF \
+      -DLLVM_ENABLE_LIBXML2=OFF \
+      -DLLVM_ENABLE_LIBCXX=ON \
+      -DLLVM_INCLUDE_GO_TESTS=OFF \
+      -DLLVM_INCLUDE_TESTS=OFF \
+      -DLLVM_INCLUDE_DOCS=OFF \
+      -DLLVM_INCLUDE_EXAMPLES=OFF \
+      -DLLVM_INCLUDE_BENCHMARKS=OFF \
+      -DLLVM_DEFAULT_TARGET_TRIPLE=x86_64-pc-linux-musl \
+      -DLLVM_HOST_TRIPLE="x86_64-pc-linux-musl" \
+      -DLLVM_TARGET_ARCH="X86" \
+      -DLLVM_TARGETS_TO_BUILD="X86" \
+      -DCOMPILER_RT_DEFAULT_TARGET_TRIPLE="x86_64-pc-linux-musl" \
+      -DCOMPILER_RT_BUILD_SANITIZERS=OFF \
+      -DCOMPILER_RT_BUILD_XRAY=OFF \
+      -DCOMPILER_RT_BUILD_PROFILE=OFF \
+      -DCOMPILER_RT_BUILD_LIBFUZZER=OFF \
+      -DCOMPILER_RT_USE_BUILTINS_LIBRARY=ON \
+      -DCLANG_DEFAULT_CXX_STDLIB=libc++ \ 
+      -DCLANG_DEFAULT_UNWINDLIB=libunwind \
+      -DCLANG_DEFAULT_RTLIB=compiler-rt \
+      -DCLANG_DEFAULT_LINKER="/llvmtools/bin/ld.lld" \
+      -DDEFAULT_SYSROOT="/llvmtools" \
+      -DLLVM_ENABLE_LLD=ON \
+      -DLLVM_ENABLE_RTTI=ON \
+      -DLLVM_ENABLE_ZLIB=OFF \
+      -DBacktrace_INCLUDE_DIR="/llvmtools/include" \
+      -DBacktrace_LIBRARY="/llvmtools/lib/libexecinfo.so" \
+      -DCMAKE_CXX_COMPILER_AR="/cgnutools/bin/llvm-ar" \
+      -DCMAKE_C_COMPILER_AR="/cgnutools/bin/llvm-ar" \
+      -DCMAKE_CXX_COMPILER_RANLIB="/cgnutools/bin/llvm-ranlib" \
+      -DCMAKE_C_COMPILER_RANLIB="/cgnutools/bin/llvm-ranlib" \
+      -DCMAKE_INSTALL_OLDINCLUDEDIR="/llvmtools/include" \
+      -DCMAKE_LINKER="/cgnutools/bin/ld.lld" \
+      -DCMAKE_NM="/cgnutools/bin/llvm-nm" \
+      -DCMAKE_OBJCOPY="/cgnutools/bin/llvm-objcopy" \
+      -DCMAKE_READELF="/cgnutools/bin/llvm-readelf" \
+      -DCMAKE_STRIP="/cgnutools/bin/llvm-strip" \
+      -DICONV_LIBRARY_PATH="/llvmtools/lib/libc.so" \
+      -DLLVM_ENABLE_PROJECTS="clang;lld" \
+      -DCLANG_VENDOR="Almaz CMLFS Distrubution 1.0.0-build1" -DLLD_VENDOR="Almaz CMLFS Distrubution 1.0.0-build1" -S llvm
+
+# Some binaries were not installed
+cp -v build/bin/llvm-as       /llvmtools/bin/
+cp -v build/bin/llvm-readobj  /llvmtools/bin/
+ln -sv llvm-readobj /llvmtools/bin/llvm-readelf
+
+# Since binutils will not be used, create the symlinks to the
+# llvm counterparts
+for t in as ar ranlib readelf nm objcopy objdump size strip
+do
+  ln -sv llvm-$t /llvmtools/bin/$t
+done
+
+# Make lld as default linker
+ln -sv lld /llvmtools/bin/ld
+
+# Configure stage1 clang to build binaries with /llvmtools/lib/ld-musl-x86_64.so.1 instead
+# of /lib/ld-musl-x86_64.so.1. This is similar in Musl-LFS/LFS when gcc specs 
+# file is modified to use the  dynamic linker in /tools instead of host's /lib
+ln -sv clang-20   /llvmtools/bin/x86_64-pc-linux-musl-clang
+ln -sv clang-20   /llvmtools/bin/x86_64-pc-linux-musl-clang++
+cat > /llvmtools/bin/x86_64-pc-linux-musl.cfg << "EOF"
+-Wl,-dynamic-linker /llvmtools/lib/ld-musl-x86_64.so.1
+EOF
