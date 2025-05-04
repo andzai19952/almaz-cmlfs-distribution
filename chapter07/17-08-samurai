@@ -1,0 +1,19 @@
+# Stage1: Samurai
+# Build and install under chroot
+
+# Build with clang
+CC=clang \
+CXX=clang++ \
+AR=llvm-ar \
+AS=llvm-as \
+RANLIB=llvm-ranlib \
+LD=ld.lld \
+STRIP=llvm-strip \
+make PREFIX=/llvmtools
+
+# Install
+make PREFIX=/llvmtools install
+
+# If choosing samurai over ninja,
+# create a compatibility link:
+ln -sv samu /llvmtools/bin/ninja

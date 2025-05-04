@@ -1,0 +1,29 @@
+# Toolchain: Nano 8.4
+# Source: https://www.nano-editor.org/dist/v7/nano-8.4.tar.xz
+# Build in chroot
+# Optional package: Text editor for convenience or trouble shooting
+
+# Set flags, so ncurses header can be found in /tools/include
+export LDFLAGS="-L/llvmtools/lib -lncursesw "
+export CPPFLAGS="-I/llvmtools/include"
+
+# Build will fail since libtinfo cannot be found. Link it
+ln -sv libncursesw.so.6.5 /llvmtools/lib/libtinfow.so
+
+# Configure source with clang
+CC=x86_64-pc-linux-musl-clang \
+CXX=x86_64-pc-linux-musl-clang++ \
+AR=llvm-ar \
+AS=llvm-as \
+RANLIB=llvm-ranlib \
+LD=ld.lld \
+STRIP=llvm-strip \
+./configure --build=${TUPLE} \
+            --host=${TUPLE} \
+            --prefix=/llvmtools \
+            --enable-tiny
+
+# Build and install to toolchain
+make && make install
+
+unset LDFLAGS CPPFLAGS

@@ -1,0 +1,6 @@
+# Final System: Libtool 2.5.4
+# Source: http://ftp.gnu.org/gnu/libtool/libtool-2.5.4.tar.xz
+# This section is done in Chroot environment
+
+lt_cv_shlibpath_overrides_runpath=yes CC=clang CXX=clang++ \
+./configure --prefix=/llvmtools && make && make install

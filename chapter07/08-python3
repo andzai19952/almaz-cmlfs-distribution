@@ -1,0 +1,31 @@
+# Stage1: Python3
+# Build under chroot
+
+# Apply fixes to build under musl
+patch -Np0 -i ../patches/python-alpine/musl-find_library.patch 
+
+# If adding optional python-based tools to toolchain, like
+# meson, make sure pip3 is built
+export PI="--with-ensurepip=yes "
+# Otherwise:
+export PI="--without-ensurepip "
+
+# Configure source with clang
+CC=clang \
+CXX=clang++ \
+AR=llvm-ar \
+AS=llvm-as \
+RANLIB=llvm-ranlib \
+LD=ld.lld \
+STRIP=llvm-strip \
+./configure --build=${TUPLE} \
+            --host=${TUPLE}  \
+            --prefix=/llvmtools      \
+            --enable-shared $PI
+
+# Build and install to toolchain
+make && make install
+chmod -v 755 /llvmtools/lib/libpython3.13.so &&
+chmod -v 755 /llvmtools/lib/libpython3.so 
+
+unset PI 

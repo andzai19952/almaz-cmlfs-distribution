@@ -1,0 +1,5 @@
+# Stage1: Samurai
+# Build and install under chroot
+
+cp meson.py /llvmtools/bin/meson
+cp -rv mesonbuild /llvmtools/bin

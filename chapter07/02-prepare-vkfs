@@ -1,0 +1,19 @@
+# Prepare Virtual Kernel Filesystems for chroot
+# This section is done by root
+
+export ALMAZ=/mnt/almaz
+
+# Create directories and nodes
+mkdir -pv $ALMAZ/{dev,proc,sys,run}
+mknod -m 600 $ALMAZ/dev/console c 5 1
+mknod -m 666 $ALMAZ/dev/null c 1 3
+
+# Mount virtual filesystems
+mount -v --bind /dev $ALMAZ/dev
+mount -vt devpts devpts $ALMAZ/dev/pts -o gid=5,mode=620
+mount -vt proc proc $ALMAZ/proc
+mount -vt sysfs sysfs $ALMAZ/sys
+mount -vt tmpfs tmpfs $ALMAZ/run
+if [ -h $ALMAZ/dev/shm ]; then
+  mkdir -pv $ALMAZ/$(readlink $ALMAZ/dev/shm)
+fi

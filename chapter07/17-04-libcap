@@ -1,0 +1,6 @@
+
+
+sed -i '/install -m.*STA/d' libcap/Makefile
+ln -sv clang /llvmtools/bin/gcc
+make prefix=/llvmtools lib=lib
+make lib=lib prefix=/llvmtools install

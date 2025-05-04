@@ -1,0 +1,26 @@
+# llvmtools: Texinfo
+# Build and install as cmlfs
+
+# Configure source with clang
+CC=x86_64-pc-linux-musl-clang \
+CXX=x86_64-pc-linux-musl-clang++ \
+AR=llvm-ar \
+AS=llvm-as \
+RANLIB=llvm-ranlib \
+LD=ld.lld \
+STRIP=llvm-strip \
+./config --prefix=/llvmtools \
+         --openssldir=/llvmtools/etc/ssl \
+         --libdir=lib          \
+         shared                \
+         zlib-dynamic no-ssl3-method -Wa,--noexecstack
+
+# Compile
+make
+
+# Install to /opt
+sed -i '/INSTALL_LIBS/s/libcrypto.a libssl.a//' Makefile
+make MANSUFFIX=ssl install
+
+ln -sv /usr/lib/libcrypto.so.3 /llvmtools/lib/libcrypto.so
+ln -sv /usr/lib/libssl.so.3 /llvmtools/lib/libssl.so

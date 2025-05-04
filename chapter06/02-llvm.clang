@@ -53,8 +53,8 @@ sed -i 's/set(COMPILER_RT_HAS_SANITIZER_COMMON TRUE)/set(COMPILER_RT_HAS_SANITIZ
 export CFLAGS=" -g -g1"
 export CXXFLAGS=" -g -g1" 
 
-CC=x86_64-pc-linux-musl-clang    \
-CXX=x86_64-pc-linux-musl-clang++ \
+CC=/cgnutools/bin/x86_64-pc-linux-musl-clang    \
+CXX=/cgnutools/bin/x86_64-pc-linux-musl-clang++ \
 cmake -B build -G Ninja \
       -DCMAKE_BUILD_TYPE=MinSizeRel \
       -DCMAKE_INSTALL_PREFIX=/llvmtools \
@@ -80,7 +80,7 @@ cmake -B build -G Ninja \
       -DCOMPILER_RT_BUILD_PROFILE=OFF \
       -DCOMPILER_RT_BUILD_LIBFUZZER=OFF \
       -DCOMPILER_RT_USE_BUILTINS_LIBRARY=ON \
-      -DCLANG_DEFAULT_CXX_STDLIB=libc++ \ 
+      -DCLANG_DEFAULT_CXX_STDLIB=libc++ \
       -DCLANG_DEFAULT_UNWINDLIB=libunwind \
       -DCLANG_DEFAULT_RTLIB=compiler-rt \
       -DCLANG_DEFAULT_LINKER="/llvmtools/bin/ld.lld" \
@@ -102,7 +102,10 @@ cmake -B build -G Ninja \
       -DCMAKE_STRIP="/cgnutools/bin/llvm-strip" \
       -DICONV_LIBRARY_PATH="/llvmtools/lib/libc.so" \
       -DLLVM_ENABLE_PROJECTS="clang;lld" \
-      -DCLANG_VENDOR="Almaz CMLFS Distrubution 1.0.0-build1" -DLLD_VENDOR="Almaz CMLFS Distrubution 1.0.0-build1" -S llvm
+      -DCLANG_VENDOR="Almaz CMLFS Distrubution 1.0.0-build1 LLVMTOOLS" -DLLD_VENDOR="Almaz CMLFS Distrubution 1.0.0-build1 LLVMTOOLS" -DLLVM_ENABLE_PIC=ON -S llvm
+
+ninja -C build
+cmake --install build --strip
 
 # Some binaries were not installed
 cp -v build/bin/llvm-as       /llvmtools/bin/

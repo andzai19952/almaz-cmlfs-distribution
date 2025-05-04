@@ -1,0 +1,38 @@
+# Stage1: Perl
+# Build and install under chroot
+
+# Set to build bundled zlib as perl may
+# not build with zlib-ng
+export BUILD_ZLIB=True
+
+# Set to avoid compiling a bundled bzip2.
+# Use the bzip2 installed in llvmtools
+export BUILD_BZIP2=0
+
+# Set additional flags
+export  CFLAGS=" -DNO_POSIX_2008_LOCALE"
+export CFLAGS+=" -D_GNU_SOURCE"
+
+# Make sure the bundled bzip2 is not compiled
+rm -rf cpan/Compress-Raw-Bzip2/bzip2-src
+sed -i '/\(bzip2\|zzz\)-src/d' MANIFEST
+
+# Configure source to use clang, llvm-{ar,nm}, and 
+# set libc at /llvmtools/lib/libc.so
+sh Configure -des -Dprefix=/llvmtools \
+    -Dlibs=-lm -Uloclibpth -Ulocincpth \
+    -Dcc=clang \
+    -Dar="/llvmtools/bin/llvm-ar" \
+    -Dnm="/llvmtools/bin/llvm-nm"  \
+    -Dlibc="/llvmtools/lib/libc.so" \
+    -Dcccdlflags='-fPIC' -Dccdlflags='-rdynamic'
+
+# compile
+make
+
+# Only a few of the utilities and libraries need to be installed to toolchain
+cp -v perl cpan/podlators/scripts/pod2man /llvmtools/bin
+mkdir -pv    /llvmtools/lib/perl5/5.40.1
+cp -Rv lib/* /llvmtools/lib/perl5/5.40.1
+
+unset BUILD_ZLIB BUILD_BZIP2 CFLAGS

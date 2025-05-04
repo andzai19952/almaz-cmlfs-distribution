@@ -1,16 +1,32 @@
 # LLVM.CLang Stage 1 Part 1 - LLVM Standard Libraries
 
+export  CLCPP="-DLIBCXX_HAS_MUSL_LIBC=ON "
+export CLCPP+="-DLIBCXX_ENABLE_LOCALIZATION=ON "
+export CLCPP+="-DLIBCXX_ENABLE_NEW_DELETE_DEFINITIONS=ON "
+export CLCPP+="-DLIBCXX_CXX_ABI=libcxxabi "
+export CLCPP+="-DLIBCXX_USE_COMPILER_RT=ON "
+export CLCPP+="-DLIBCXX_ENABLE_STATIC_ABI_LIBRARY=ON "
+
+
+# Set options fo libc++abi
+export  CLCPPA="-DLIBCXXABI_USE_LLVM_UNWINDER=ON "
+export CLCPPA+="-DLIBCXXABI_ENABLE_STATIC_UNWINDER=ON "
+export CLCPPA+="-DLIBCXXABI_USE_COMPILER_RT=ON "
+
+export  CUW="-DLIBUNWIND_INSTALL_HEADERS=ON "
+export CUW+="-DLIBUNWIND_USE_COMPILER_RT=ON "
+
 mkdir build
 cd build
 cmake -G Ninja \
      -DCMAKE_BUILD_TYPE=Release \
      -DCMAKE_INSTALL_PREFIX=/llvmtools \
-     -DCMAKE_C_COMPILER=/cgnutools/bin/x86_64-pc-linux-musl-clang \     
+     -DCMAKE_C_COMPILER=/cgnutools/bin/x86_64-pc-linux-musl-clang \
      -DCMAKE_CXX_COMPILER=/cgnutools/bin/x86_64-pc-linux-musl-clang++ \
      -DLLVM_ENABLE_RUNTIMES="libcxx;libcxxabi;libunwind" \
      -DLLVM_ENABLE_PIC=ON \
      -DLIBCXX_INSTALL_MODULES=ON \
-     -DLIBCXXABI_USE_LLVM_UNWINDER=ON  ../runtimes
+     $CLCPP $CLCPPA $CUW ../runtimes
 
 ninja unwind cxx cxxabi
 

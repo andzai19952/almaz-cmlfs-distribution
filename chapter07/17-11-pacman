@@ -1,0 +1,26 @@
+
+
+mkdir build
+cd build
+meson --prefix=/llvmtools                        \
+      -Dcrypto=openssl                     \
+      -Ddoc=disabled                       \
+      -Dgpgme=disabled
+ninja
+ninja install
+sed -e 's/\([^!]\)strip/\1!strip/' \
+    -e 's/\([^!]\)libtool/\1!libtool/' \
+    -e 's/\([^!]\)zipman/\1!zipman/' \
+    -i /etc/makepkg.conf
+cat >> /etc/makepkg.conf << EOF
+BUILDDIR=/sources
+PKGDEST=/var/lib/packages
+PACKAGER="Pierre Labastie <lnimbus@club-internet.fr>"
+EOF
+cat >> /etc/pacman.conf << EOF
+DBPath   = /var/lib/pacman/
+CacheDir = /var/cache/pacman/pkg/
+LogFile  = /var/log/pacman.log
+SigLevel = Never
+# Repository: do not add one now: repo-add needs openssl.
+EOF

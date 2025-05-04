@@ -1,0 +1,29 @@
+
+case $(uname -m) in
+ x86_64) export ARCH="x86-64"
+         ;;
+ i686)   export ARCH="i686"
+         ;;
+ armv7l) export ARCH="armv7-a"
+         ;;
+ armv6l) export ARCH="armv6"
+         ;;
+ aarch64) export ARCH="armv8-a"
+         ;;
+esac
+
+CC=clang CXX=clang++         \
+./configure --prefix=/llvmtools    \
+            --disable-static \
+            --includedir=/llvmtools/include    \
+            --disable-multi-os-directory \
+            --with-pic --with-gcc-arch=$ARCH \
+            --build=$TUPLE \
+            --enable-pax_emutramp \
+            --enable-portable-binary \
+            --disable-exec-static-tramp
+
+unset ARCH
+
+# Build and install
+make && make install
