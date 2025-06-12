@@ -1,0 +1,27 @@
+pkgname=flex
+pkgver=2.6.4
+pkgrel=1
+pkgdesc="A tool for generating text-scanning programs"
+arch=('x86_64')
+url="https://github.com/westes/flex"
+license=('custom')
+source=(${pkgname}-${pkgver}.tar.gz)
+
+build() {
+    cd "${pkgname}-${pkgver}"
+
+    HELP2MAN=/llvmtools/bin/true CC=clang CXX=clang++ \
+        ./configure --prefix=/usr --disable-static --docdir=/usr/share/doc/flex-${pkgver}
+    make
+}
+
+check() {
+    cd "${pkgname}-${pkgver}"
+    make check 2>&1 | tee ${pkgname}-${pkgver}-check-log
+}
+
+package() {
+    cd "${pkgname}-${pkgver}"
+    make DESTDIR=${pkgdir} install
+    ln -sv flex ${pkgdir}/usr/bin/lex
+}

@@ -1,0 +1,40 @@
+pkgname=bmake
+pkgver=20250414
+pkgrel=1
+pkgdesc="Portable version of the NetBSD make build tool"
+arch=('x86_64')
+url="http://www.gnu.org/software/make"
+license=('GPL3')
+backup=()
+source=(${pkgname}-${pkgver}.tar.gz
+	build.patch
+	tests.patch)
+
+prepare() {
+    cd "${pkgname}"
+    patch -Np1 -i $srcdir/build.patch
+    patch -Np1 -i $srcdir/tests.patch
+}
+
+build() {
+    mkdir "$srcdir/build-bmake"
+    cd build-bmake
+    CC=clang CXX=clang++ \
+    AR=llvm-ar \
+    AS=llvm-as \
+    RANLIB=llvm-ranlib \
+    LD=ld.lld \
+    STRIP=llvm-strip \
+    ../bmake/boot-strap --prefix=/usr op=build
+}
+
+package() {
+    cd "$srcdir/build-bmake"
+    CC=clang CXX=clang++ \
+    AR=llvm-ar \
+    AS=llvm-as \
+    RANLIB=llvm-ranlib \
+    LD=ld.lld \
+    STRIP=llvm-strip \
+    ../bmake/boot-strap --install-destdir="$pkgdir" --prefix=/usr op=install
+}

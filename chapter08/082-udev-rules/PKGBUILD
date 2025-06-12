@@ -1,0 +1,14 @@
+pkgname=udev-rules
+pkgver=20220325
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(udev-mlfs-$pkgver.tar.xz)
+
+
+package() {
+    make -f udev-mlfs-20220325/Makefile.mlfs DESTDIR=$pkgdir install
+}

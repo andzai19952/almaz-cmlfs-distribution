@@ -1,0 +1,104 @@
+pkgname=musl-libc
+_pkgname=musl
+pkgver=1.2.5
+pkgrel=2
+pkgdesc="Musl C Library"
+_miver=2.1.7
+arch=('x86_64')
+url="https://musl.libc.org"
+license=('MIT')
+provides=(ldconfig)
+backup=(etc/ld-musl-${CARCH}.path)
+source=(${_pkgname}-${pkgver}.tar.gz
+	v${_miver}.tar.gz
+	fix-utmp-wtmp-paths.patch
+	patch-iconv.patch
+	0001-implement-necessary-bits-for-musl-integration.patch
+	0001-plumb-in-support-for-externally-provided-allocator-l.patch
+	default-locpath.patch
+	fix-bind-textdomain-codeset.patch
+	libcc-compiler-rt.patch
+	llvm18.patch
+	loongarch-tlsdesc.patch
+	lto.patch
+	memcpy.patch
+	mimalloc-errno.patch
+	mimalloc-tweak-options.patch
+	mimalloc-verify-syms.sh
+	mimalloc.c
+	plt.patch
+	ppc-alt.patch
+	riscv-hwprobe.patch 
+	ld-musl-${CARCH}.path
+	ldconfig
+	cdefs.h
+	queue.h
+	tree.h
+	error.h
+	getent.c
+	getconf.c
+	iconv.c
+	__stack_chk_fail_local.c)
+
+prepare() {
+    cd "${_pkgname}-${pkgver}"
+    mv ../mimalloc-${_miver} ./mimalloc
+    cp ../mimalloc-verify-syms.sh .
+    cp ../mimalloc.c ./mimalloc/src/
+    patch -Np1 -i ../fix-utmp-wtmp-paths.patch
+    patch -Np1 -i ../patch-iconv.patch
+    patch -Np1 -i ../0001-implement-necessary-bits-for-musl-integration.patch
+    patch -Np1 -i ../0001-plumb-in-support-for-externally-provided-allocator-l.patch
+    patch -Np1 -i ../default-locpath.patch
+    patch -Np1 -i ../fix-bind-textdomain-codeset.patch
+    patch -Np1 -i ../libcc-compiler-rt.patch
+    patch -Np1 -i ../llvm18.patch
+    patch -Np1 -i ../loongarch-tlsdesc.patch
+    patch -Np1 -i ../lto.patch
+    patch -Np1 -i ../memcpy.patch
+    patch -Np1 -i ../mimalloc-errno.patch
+    patch -Np1 -i ../mimalloc-tweak-options.patch
+    patch -Np1 -i ../plt.patch
+    patch -Np1 -i ../ppc-alt.patch
+    patch -Np1 -i ../riscv-hwprobe.patch
+    rm -v src/string/x86_64/memcpy.s
+}
+
+build() {
+    cd "${_pkgname}-${pkgver}"
+    mkdir build
+    cd build
+
+    CC=clang CXX=clang++ LD=ld.lld AR=llvm-ar RANLIB=llvm-ranlib LDFLAGS="$LDFLAGS -Wl,-soname,libc.musl-${CARCH}.so.1 " LIBCC_LDFLAGS="--rtlib=compiler-rt " ../configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --disable-gcc-wrapper --with-malloc=external
+
+    EXTRA_OBJ="${srcdir}/${_pkgname}-${pkgver}/src/malloc/external/mimalloc.o" make
+
+    clang -fpie -Wno-implicit-int -c ${srcdir}/__stack_chk_fail_local.c -o ${srcdir}/__stack_chk_fail_local.o
+    llvm-ar r ${srcdir}/libssp_nonshared.a ${srcdir}/__stack_chk_fail_local.o
+    clang -c ${srcdir}/getent.c -o ${srcdir}/getent
+    clang -c ${srcdir}/getconf.c -o ${srcdir}/getconf
+    clang -c ${srcdir}/iconv.c -o ${srcdir}/iconv
+}
+
+package() {
+    cd "${_pkgname}-${pkgver}"/build
+    make DESTDIR=${pkgdir} install    
+    
+    mkdir -pv ${pkgdir}/etc
+    install -v -m644 ${srcdir}/ld-musl-${CARCH}.path ${pkgdir}/etc/ld-musl-${CARCH}.path
+
+    mkdir -pv ${pkgdir}/{usr/bin,bin}
+    ln -sv /usr/lib/libc.so ${pkgdir}/bin/ldd
+    install -v -m755 ${srcdir}/ldconfig ${pkgdir}/usr/bin/ldconfig
+
+    mkdir -pv ${pkgdir}/usr/include/sys
+    for h in cdefs queue tree error
+    do
+        install -v -m644 ${srcdir}/$h.h ${pkgdir}/usr/include/sys
+    done
+
+    install -v -m644 ${srcdir}/libssp_nonshared.a ${pkgdir}/usr/lib/libssp_nonshared.a
+    install -v -m755 ${srcdir}/getent ${pkgdir}/usr/bin/getent
+    install -v -m755 ${srcdir}/getconf ${pkgdir}/usr/bin/getconf
+    install -v -m755 ${srcdir}/iconv ${pkgdir}/usr/bin/iconv
+}

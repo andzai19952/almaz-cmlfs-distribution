@@ -1,0 +1,42 @@
+pkgname=gettext
+pkgver=0.23.1
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=($pkgname-$pkgver.tar.gz
+	atol.patch
+	cwd.patch
+	libintl.c
+	musl-realpath.patch
+	skip-tests-musl.patch)
+
+prepare() {
+    cd $pkgname-$pkgver
+    cp $srcdir/libintl.c .
+    patch -Np1 -i $srcdir/atol.patch
+    patch -Np1 -i $srcdir/cwd.patch
+    patch -Np1 -i $srcdir/musl-realpath.patch
+    patch -Np1 -i $srcdir/skip-tests-musl.patch
+}
+
+build() {
+    cd $pkgname-$pkgver
+    CC=clang CXX=clang++ ./configure --prefix=/usr     \
+            --disable-java \
+   	    --disable-csharp \
+    	    --disable-libasprintf \
+    	    --enable-threads=posix 
+    make -j1
+    clang -O0 -fPIC -c -o libintl-musl.o libintl.c
+    clang -shared -o libintl.so libintl-musl.o
+    make DESTDIR=$(pwd)/almaz-pkg install
+}
+
+package() {
+    cd $pkgname-$pkgver
+    cp -Rfv $(pwd)/almaz-pkg/* $pkgdir/
+    cp -v libintl.so ${pkgdir}/usr/lib/    
+}

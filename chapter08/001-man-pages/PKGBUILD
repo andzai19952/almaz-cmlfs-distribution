@@ -1,0 +1,28 @@
+pkgname=man-pages
+pkgver=6.13
+pkgrel=1
+pkgdesc="Linux man pages"
+arch=('x86_64')
+url="http://man7.org/linux/man-pages/index.html"
+license=('GPL')
+source=(${pkgname}-${pkgver}.tar.xz)
+
+prepare() {
+  cd "${srcdir}"/$pkgname-$pkgver
+
+  # included in shadow
+  rm man5/passwd.5
+  rm man3/getspnam.3
+  # included in tzdata
+  rm man5/tzfile.5 man8/{tzselect,zdump,zic}.8
+  # included in libxcrypt
+  rm man3/crypt*.3
+  # nscd is dead
+  rm man5/nscd.conf.5 man8/nscd.8
+}
+
+
+package() {
+    cd "${pkgname}-${pkgver}"
+    make prefix=/usr DESTDIR=${pkgdir} install -R
+}

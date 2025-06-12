@@ -1,0 +1,69 @@
+pkgname=libelf
+_elfname=elfutils
+pkgver=0.193
+pkgrel=1
+pkgdesc="ELF executable format library"
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(${_elfname}-${pkgver}.tar.bz2
+	elfutils-musl-clang.patch
+	error.h
+	fix-aarch64_fregs.patch
+	fix-uninitialized.patch
+	musl-asm-ptrace-h.patch
+	musl-macros.patch
+	no-libdw-srclang-test.patch
+	no-stack-conflict.patch
+	sed.patch
+	stacktrace.patch
+	tests.patch)
+
+prepare() {
+    cd ${srcdir}/${_elfname}-${pkgver}
+    cp -vr ${srcdir}/error.h ${srcdir}/${_elfname}-${pkgver}/lib/
+    cp -vr ${srcdir}/error.h ${srcdir}/${_elfname}-${pkgver}/src/
+    patch -Np1 -i ${srcdir}/fix-aarch64_fregs.patch
+    patch -Np1 -i ${srcdir}/fix-uninitialized.patch  
+    patch -Np1 -i ${srcdir}/musl-asm-ptrace-h.patch  
+    patch -Np1 -i ${srcdir}/musl-macros.patch  
+    patch -Np1 -i ${srcdir}/no-libdw-srclang-test.patch  
+    patch -Np1 -i ${srcdir}/no-stack-conflict.patch  
+    patch -Np1 -i ${srcdir}/sed.patch  
+    patch -Np1 -i ${srcdir}/stacktrace.patch  
+    patch -Np1 -i ${srcdir}/tests.patch  
+
+ #   autoreconf -ifv
+}
+
+build() {
+    cd ${srcdir}/${_elfname}-${pkgver}
+    CFLAGS="-Wno-error -Wno-null-dereference -DFNM_EXTMATCH=0" \
+    CXXFLAGS="-Wno-error -Wl,-z,stack-size=2097152" \
+    ./configure --prefix=/usr \
+                --disable-debuginfod \
+                --disable-libdebuginfod
+   make -C lib
+   make -C libelf
+ #   CC=clang CXX=clang++ ./configure --prefix=/usr \
+ #	--disable-nls \
+ #   --disable-werror \
+ #   --enable-debuginfod \
+ #   --enable-deterministic-archives \
+ #   --enable-libdebuginfod \
+ #   --with-zstd \
+ #   --program-prefix=eu-
+
+ #   make
+    make -C libelf DESTDIR=$(pwd)/almaz-pkg install
+
+}
+
+package() {
+    cd ${srcdir}/${_elfname}-${pkgver}
+    cp -Rfv $(pwd)/almaz-pkg/* $pkgdir/
+    mkdir -pv ${pkgdir}/usr/lib/pkgconfig
+    install -vm644 config/libelf.pc ${pkgdir}/usr/lib/pkgconfig/
+}
+

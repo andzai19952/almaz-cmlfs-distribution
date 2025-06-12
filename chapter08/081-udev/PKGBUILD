@@ -1,0 +1,160 @@
+pkgname=systemd-udevd
+_pkgname=systemd
+pkgver=256.11
+_tag=256
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(0001-src-boot-efi-meson.build-ensure-VERSION_TAG-exists-i.patch
+    0004-missing_type.h-add-comparison_fn_t.patch
+    0005-add-fallback-parse_printf_format-implementation.patch
+    0006-don-t-fail-if-GLOB_BRACE-and-GLOB_ALTDIRFUNC-is-not-.patch
+    0007-add-missing-FTW_-macros-for-musl.patch
+    0008-Use-uintmax_t-for-handling-rlim_t.patch
+    0009-don-t-pass-AT_SYMLINK_NOFOLLOW-flag-to-faccessat.patch
+    0010-Define-glibc-compatible-basename-for-non-glibc-syste.patch
+    0011-Do-not-disable-buffering-when-writing-to-oom_score_a.patch
+    0012-distinguish-XSI-compliant-strerror_r-from-GNU-specif.patch
+    0013-avoid-redefinition-of-prctl_mm_map-structure.patch
+    0014-do-not-disable-buffer-in-writing-files.patch
+    0015-Handle-__cpu_mask-usage.patch
+    0016-Handle-missing-gshadow.patch
+    0017-missing_syscall.h-Define-MIPS-ABI-defines-for-musl.patch
+    0018-pass-correct-parameters-to-getdents64.patch
+    0019-Adjust-for-musl-headers.patch
+    0020-test-bus-error-strerror-is-assumed-to-be-GNU-specifi.patch
+    0021-errno-util-Make-STRERROR-portable-for-musl.patch
+    0022-sd-event-Make-malloc_trim-conditional-on-glibc.patch
+    0023-shared-Do-not-use-malloc_info-on-musl.patch
+    0024-avoid-missing-LOCK_EX-declaration.patch
+    0025-include-signal.h-to-avoid-the-undeclared-error.patch
+    0026-undef-stdin-for-references-using-stdin-as-a-struct-m.patch
+    0027-adjust-header-inclusion-order-to-avoid-redeclaration.patch
+    0028-build-path.c-avoid-boot-time-segfault-for-musl.patch
+    systemd-256.11.tar.gz
+#    systemd-man-pages-256.11.tar.xz
+    uinput.patch
+    ukify-zstd-001.patch
+    ukify-zstd-002.patch
+    ukify.patch
+    xxx-chimera-hacks.patch
+    xxx-udev-dynbuf.patch
+    meson.build
+    udev-mlfs-20220325.tar.xz)
+
+prepare() {
+    cd ${_pkgname}-${_tag}
+    patch -Np1 -i $srcdir/0001-src-boot-efi-meson.build-ensure-VERSION_TAG-exists-i.patch
+    patch -Np1 -i $srcdir/0004-missing_type.h-add-comparison_fn_t.patch
+    patch -Np1 -i $srcdir/0005-add-fallback-parse_printf_format-implementation.patch
+    patch -Np1 -i $srcdir/0006-don-t-fail-if-GLOB_BRACE-and-GLOB_ALTDIRFUNC-is-not-.patch
+    patch -Np1 -i $srcdir/0007-add-missing-FTW_-macros-for-musl.patch
+    patch -Np1 -i $srcdir/0008-Use-uintmax_t-for-handling-rlim_t.patch
+    patch -Np1 -i $srcdir/0009-don-t-pass-AT_SYMLINK_NOFOLLOW-flag-to-faccessat.patch
+    patch -Np1 -i $srcdir/0010-Define-glibc-compatible-basename-for-non-glibc-syste.patch
+    patch -Np1 -i $srcdir/0011-Do-not-disable-buffering-when-writing-to-oom_score_a.patch
+    patch -Np1 -i $srcdir/0012-distinguish-XSI-compliant-strerror_r-from-GNU-specif.patch
+    patch -Np1 -i $srcdir/0013-avoid-redefinition-of-prctl_mm_map-structure.patch
+    patch -Np1 -i $srcdir/0014-do-not-disable-buffer-in-writing-files.patch
+    patch -Np1 -i $srcdir/0015-Handle-__cpu_mask-usage.patch
+    patch -Np1 -i $srcdir/0016-Handle-missing-gshadow.patch
+    patch -Np1 -i $srcdir/0017-missing_syscall.h-Define-MIPS-ABI-defines-for-musl.patch
+    patch -Np1 -i $srcdir/0018-pass-correct-parameters-to-getdents64.patch
+    patch -Np1 -i $srcdir/0019-Adjust-for-musl-headers.patch
+    patch -Np1 -i $srcdir/0020-test-bus-error-strerror-is-assumed-to-be-GNU-specifi.patch
+    patch -Np1 -i $srcdir/0021-errno-util-Make-STRERROR-portable-for-musl.patch
+    patch -Np1 -i $srcdir/0022-sd-event-Make-malloc_trim-conditional-on-glibc.patch
+    patch -Np1 -i $srcdir/0023-shared-Do-not-use-malloc_info-on-musl.patch
+    patch -Np1 -i $srcdir/0024-avoid-missing-LOCK_EX-declaration.patch
+    patch -Np1 -i $srcdir/0025-include-signal.h-to-avoid-the-undeclared-error.patch
+    patch -Np1 -i $srcdir/0026-undef-stdin-for-references-using-stdin-as-a-struct-m.patch
+    patch -Np1 -i $srcdir/0027-adjust-header-inclusion-order-to-avoid-redeclaration.patch
+    patch -Np1 -i $srcdir/0028-build-path.c-avoid-boot-time-segfault-for-musl.patch
+    patch -Np1 -i $srcdir/uinput.patch
+    patch -Np1 -i $srcdir/ukify-zstd-001.patch
+    patch -Np1 -i $srcdir/ukify-zstd-002.patch
+    patch -Np1 -i $srcdir/ukify.patch
+    patch -Np1 -i $srcdir/xxx-chimera-hacks.patch && continue
+    patch -Np1 -i $srcdir/xxx-udev-dynbuf.patch
+
+    sed -i -e 's/GROUP="render"/GROUP="video"/' \
+       -e 's/GROUP="sgx", //' rules.d/50-udev-default.rules.in
+    sed '/systemd-sysctl/s/^/#/' -i rules.d/99-systemd.rules.in
+    sed '/NETWORK_DIRS/s/systemd/udev/' -i src/basic/path-lookup.h
+    cp $srcdir/meson.build .
+}
+
+build() {
+    cd ${_pkgname}-${_tag}
+    mkdir -p build
+    cd       build
+
+    export  MARGS="-Dadm-group=false -Dapparmor=false -Danalyze=false  "
+export MARGS+="-Daudit=false -Dbacklight=false -Dbpf-framework=false "
+
+
+    meson setup .. \
+        --prefix=/usr --buildtype=release \
+        -Dmode=release -Ddev-kvm-mode=0660 \
+        -Dstandalone-binaries=true \
+        -Dadm-group=false -Dapparmor=false -Danalyze=false \
+        -Daudit=false -Dbacklight=false -Dbpf-framework=false \
+        -Dbinfmt=false -Dbzip2=false -Dcoredump=false \
+        -Defi=false -Ddbus=false -Delfutils=false \
+        -Denvironment-d=false -Dgcrypt=false -Dfdisk=false \
+        -Dglib=false -Dgshadow=false -Dhibernate=false \
+        -Dgnutls=false -Dtmpfiles=true -Dhostnamed=false \
+        -Dima=false -Didn=false -Dinitrd=false \
+        -Dfirstboot=false -Dldconfig=false -Dkernel-install=false \
+        -Dlibcryptsetup=false -Dlibcurl=false -Dlibidn=false \
+        -Dlibfido2=false -Dlibidn2=false -Dlibiptc=false \
+        -Dlogind=false -Dlocaled=false -Dlz4=false \
+        -Dmachined=false -Dnetworkd=false -Dmicrohttpd=false \
+        -Dnscd=false -Dnss-myhostname=false -Dnss-systemd=false \
+        -Dnss-resolve=false -Doomd=false -Dopenssl=false \
+        -Dpam=false -Dp11kit=false -Dpcre2=false -Dpolkit=false \
+        -Dpstore=false -Dportabled=false -Dpwquality=false \
+        -Drandomseed=false -Drfkill=false -Dresolve=false \
+        -Dseccomp=false -Dselinux=false -Dsysext=false \
+        -Dsmack=false -Dsysusers=false -Dtimedated=false \
+        -Dtpm=false -Dtimesyncd=false -Dqrencode=false \
+        -Dquotacheck=false -Dutmp=false -Duserdb=false \
+        -Dvconsole=false -Dwheel-group=false -Dxkbcommon=false \
+        -Dxz=false -Dzlib=false -Dhwdb=true -Dzstd=false -Dman=false \
+        -Dtests=false -Dlink-journalctl-shared=false \
+        -Dlink-boot-shared=false -Dlink-networkd-shared=false \
+        -Dlink-systemctl-shared=false -Dlink-udev-shared=false \
+        -Dlink-timesyncd-shared=false -Dsplit-usr=false \
+        -Dsplit-bin=false -Drpmmacrosdir=no -Dsysvinit-path= -Dpamconfdir=no \
+        -Dstatic-libudev=true
+    ninja udevadm udev-hwdb $(grep -o -E "^build (src/libudev|src/udev|rules.d|hwdb.d)[^:]*" build.ninja | awk '{ print $2 }') $(realpath libudev.so --relative-to .)
+}
+
+package() {
+    cd ${_pkgname}-${_tag}/build
+
+    install -vm755 -d $pkgdir/{/usr/lib,/etc}/udev/{hwdb.d,rules.d,network}
+    install -vm755 -d $pkgdir/usr/{lib,share}/pkgconfig
+    install -vm755 -d $pkgdir/usr/{bin,sbin,include}
+    install -vm755 -d $pkgdir/usr/lib/udev/network
+    install -vm755 udevadm                             $pkgdir/usr/bin/
+    install -vm755 udev-hwdb                           $pkgdir/usr/bin/
+    ln      -svfn  ../bin/udevadm                      $pkgdir/usr/sbin/udevd
+    cp      -av    libudev.so{,*[0-9]}                 $pkgdir/usr/lib/
+    install -vm644 ../src/libudev/libudev.h            $pkgdir/usr/include/
+    install -vm644 src/libudev/*.pc                    $pkgdir/usr/lib/pkgconfig/
+    install -vm644 src/udev/*.pc                       $pkgdir/usr/share/pkgconfig/
+    install -vm644 ../src/udev/udev.conf               $pkgdir/etc/udev/
+
+    install -vm644 rules.d/* ../rules.d/README         $pkgdir/usr/lib/udev/rules.d/
+    install -vm644 $(find ../rules.d/*.rules -not -name '*power-switch*') $pkgdir/usr/lib/udev/rules.d/
+    install -vm644 hwdb.d/*  ../hwdb.d/{*.hwdb,README} $pkgdir/usr/lib/udev/hwdb.d/
+    install -vm755 $(find src/udev -type f -not -name '*.*')    $pkgdir/usr/lib/udev && continue
+    install -vm644 ../network/99-default.link          $pkgdir/usr/lib/udev/network
+    rm -v $pkgdir/usr/lib/udev/rules.d/90-vconsole.rules
+    cd $srcdir/udev-mlfs-20220325
+    make Makefile.mlfs DESTDIR=$pkgdir install
+}

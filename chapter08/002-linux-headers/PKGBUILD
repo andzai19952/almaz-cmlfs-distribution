@@ -1,0 +1,26 @@
+pkgname=linux-headers
+pkgver=6.14.2
+pkgrel=1
+pkgdesc="Kernel headers sanitized for use in userspace"
+arch=('x86_64')
+url="https://www.kernel.org"
+license=('GPL2')
+source=(linux-${pkgver}.tar.xz)
+
+prepare() {
+    cd "linux-${pkgver}"
+}
+
+build() {
+    cd "linux-${pkgver}"
+    LLVM=1 LLVM_IAS=1 make mrproper
+    LLVM=1 LLVM_IAS=1 make CC=clang HOSTCC=clang headers
+    find usr/include -name '.*' -delete
+}
+
+package() {
+    cd "linux-${pkgver}"
+    install -vdm755 ${pkgdir}/usr/include
+    cp -rv usr/include/* ${pkgdir}/usr/include
+    rm ${pkgdir}/usr/include/Makefile
+}

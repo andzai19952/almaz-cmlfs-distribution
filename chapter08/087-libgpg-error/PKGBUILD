@@ -1,0 +1,28 @@
+pkgname=libgpg-error
+pkgver=1.51
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=("$pkgname-$pkgver.tar.bz2"
+	regen.patch
+	tests.patch)
+prepare(){
+    cd $pkgname-$pkgver
+    patch -Np1 -i $srcdir/regen.patch
+    patch -Np1 -i $srcdir/tests.patch
+}
+
+build() {
+    cd $pkgname-$pkgver
+    CC=clang CXX=clang++ ./configure --prefix=/usr
+    make
+}
+
+package() {
+    cd $pkgname-$pkgver
+    make DESTDIR=$pkgdir install
+    install -v -m644 -D README $pkgdir/usr/share/doc/$pkgname-$pkgver/README
+}

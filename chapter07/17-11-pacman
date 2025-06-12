@@ -1,4 +1,4 @@
-
+## Pacman
 
 mkdir build
 cd build
@@ -15,7 +15,7 @@ sed -e 's/\([^!]\)strip/\1!strip/' \
 cat >> /etc/makepkg.conf << EOF
 BUILDDIR=/sources
 PKGDEST=/var/lib/packages
-PACKAGER="Pierre Labastie <lnimbus@club-internet.fr>"
+PACKAGER="Andrei Zaikin <andzai1995@gmail.com>"
 EOF
 cat >> /etc/pacman.conf << EOF
 DBPath   = /var/lib/pacman/

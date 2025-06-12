@@ -1,0 +1,47 @@
+pkgname=inetutils
+pkgver=2.6
+pkgrel=1
+pkgdesc="A collection of common network programs"
+arch=('x86_64')
+url="http://www.gnu.org/software/inetutils/"
+license=('GPL3')
+source=(${pkgname}-${pkgver}.tar.xz
+	logwtmp.patch)
+
+prepare() {
+    cd "${pkgname}-${pkgver}"
+    patch -Np1 -i ${srcdir}/logwtmp.patch
+    sed -i 's|_GL_WARN_ON_USE (gets|//_GL_WARN_ON_USE (gets|' lib/stdio.in.h
+    echo '#define PATH_PROCNET_DEV "/proc/net/dev"' >> ifconfig/system/linux.h
+    sed -i 's|port : "whois"|port : "nicname"|' whois/whois.c
+    sed -i 's/def HAVE_TERMCAP_TGETENT/ 1/' telnet/telnet.c
+}
+
+build() {
+    cd "${pkgname}-${pkgver}"
+    CC=clang CXX=clang ./configure --prefix=/usr        \
+		--localstatedir=/var \
+		--disable-logger     \
+		--disable-whois      \
+		--disable-rcp        \
+		--disable-rexec      \
+		--disable-rlogin     \
+		--disable-rsh        \
+		--disable-servers
+    make
+}
+
+check() {
+    cd "${pkgname}-${pkgver}"
+    make check 2>&1 | tee ${pkgname}-${pkgver}-check-log
+}
+
+package() {
+    cd "${pkgname}-${pkgver}"
+    make DESTDIR=${pkgdir} install
+
+    install -vdm755 ${pkgdir}/bin
+    install -vdm755 ${pkgdir}/sbin
+    mv -v ${pkgdir}/usr/bin/{hostname,ping,ping6,traceroute} ${pkgdir}/bin
+    mv -v ${pkgdir}/usr/bin/ifconfig ${pkgdir}/sbin
+}

@@ -1,0 +1,18 @@
+pkgname=lz4
+pkgver=1.10.0
+pkgrel=1
+pkgdesc="Lz4 is a lossless compression algorithm, providing compression speed greater than 500 MB/s per core."
+arch=('x86_64')
+url="http://man7.org/linux/man-pages/index.html"
+license=('GPL')
+source=(${pkgname}-${pkgver}.tar.gz)
+
+build() {
+    cd "${srcdir}"/$pkgname-$pkgver
+    make BUILD_STATIC=no PREFIX=/usr  
+}
+
+package() {
+    cd "${pkgname}-${pkgver}"
+    make BUILD_STATIC=no PREFIX=/usr DESTDIR=$pkgdir install
+}

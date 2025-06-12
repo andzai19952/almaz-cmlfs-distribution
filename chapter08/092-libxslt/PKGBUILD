@@ -1,0 +1,23 @@
+pkgname=libxslt
+pkgver=1.1.43
+pkgrel=1
+pkgdesc="GNOME XSLT parser library"
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=($pkgname-$pkgver.tar.xz)
+
+build() {
+    cd $pkgname-$pkgver
+    CC=clang CXX=clang++ ./configure --prefix=/usr --with-python=yes \
+	--docdir=/usr/share/doc/libxslt-1.1.43
+    make
+    make DESTDIR=$(pwd)/almaz-pkg install
+}
+
+package() {
+    cd $pkgname-$pkgver
+    cp -Rfv $(pwd)/almaz-pkg/* $pkgdir/ 
+    rm -vf $pkgdir/usr/lib/libexslt.la    
+}

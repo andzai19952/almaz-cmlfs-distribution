@@ -1,36 +1,79 @@
-# PATCH [ 2 of 2 ] : Remove the need for name mangling for locale.h for musl builds
-#
---- llvm-project-15.0.5.src.orig/llvm/utils/gn/secondary/libcxx/include/BUILD.gn	2022-11-16 00:28:29.000000000 -0600
-+++ llvm-project-15.0.5.src/llvm/utils/gn/secondary/libcxx/include/BUILD.gn	2022-12-23 15:40:12.621515898 -0600
-@@ -554,7 +554,6 @@
-       "__support/ibm/locale_mgmt_zos.h",
-       "__support/ibm/nanosleep.h",
-       "__support/ibm/xlocale.h",
--      "__support/musl/xlocale.h",
-       "__support/newlib/xlocale.h",
-       "__support/openbsd/xlocale.h",
-       "__support/solaris/floatingpoint.h",
---- llvm-project-15.0.5.src.orig/libcxx/include/__locale	2022-11-16 00:28:29.000000000 -0600
-+++ llvm-project-15.0.5.src/libcxx/include/__locale	2022-12-23 15:39:35.080517981 -0600
-@@ -37,11 +37,6 @@
- # include <xlocale.h>
+diff -ruN llvm-project-20.1.3.src.orig/libcxx/include/CMakeLists.txt llvm-project-20.1.3.src/libcxx/include/CMakeLists.txt
+--- llvm-project-20.1.3.src.orig/libcxx/include/CMakeLists.txt	2025-04-16 03:23:49.000000000 +0300
++++ llvm-project-20.1.3.src/libcxx/include/CMakeLists.txt	2025-05-04 06:31:04.985194101 +0300
+@@ -504,7 +504,6 @@
+   __locale_dir/locale_base_api/android.h
+   __locale_dir/locale_base_api/bsd_locale_fallbacks.h
+   __locale_dir/locale_base_api/ibm.h
+-  __locale_dir/locale_base_api/musl.h
+   __locale_dir/locale_base_api/openbsd.h
+   __locale_dir/pad_and_output.h
+   __locale_dir/support/apple.h
+@@ -1552,7 +1551,6 @@
+   __cxx03/__locale_dir/locale_base_api/fuchsia.h
+   __cxx03/__locale_dir/locale_base_api/ibm.h
+   __cxx03/__locale_dir/locale_base_api/locale_guard.h
+-  __cxx03/__locale_dir/locale_base_api/musl.h
+   __cxx03/__locale_dir/locale_base_api/newlib.h
+   __cxx03/__locale_dir/locale_base_api/openbsd.h
+   __cxx03/__locale_dir/locale_base_api/win32.h
+diff -ruN llvm-project-20.1.3.src.orig/libcxx/include/__cxx03/__locale_dir/locale_base_api.h llvm-project-20.1.3.src/libcxx/include/__cxx03/__locale_dir/locale_base_api.h
+--- llvm-project-20.1.3.src.orig/libcxx/include/__cxx03/__locale_dir/locale_base_api.h	2025-04-16 03:23:49.000000000 +0300
++++ llvm-project-20.1.3.src/libcxx/include/__cxx03/__locale_dir/locale_base_api.h	2025-05-04 14:48:49.980777305 +0300
+@@ -23,8 +23,6 @@
+ #  include <__cxx03/__locale_dir/locale_base_api/openbsd.h>
  #elif defined(__Fuchsia__)
- # include <__support/fuchsia/xlocale.h>
--#elif defined(__wasi__)
--// WASI libc uses musl's locales support.
--# include <__support/musl/xlocale.h>
--#elif defined(_LIBCPP_HAS_MUSL_LIBC)
--# include <__support/musl/xlocale.h>
+ #  include <__cxx03/__locale_dir/locale_base_api/fuchsia.h>
+-#elif defined(__wasi__) || defined(_LIBCPP_HAS_MUSL_LIBC)
+-#  include <__cxx03/__locale_dir/locale_base_api/musl.h>
+ #elif defined(__APPLE__) || defined(__FreeBSD__)
+ #  include <__cxx03/xlocale.h>
  #endif
+diff -ruN llvm-project-20.1.3.src.orig/libcxx/include/__locale_dir/locale_base_api.h llvm-project-20.1.3.src/libcxx/include/__locale_dir/locale_base_api.h
+--- llvm-project-20.1.3.src.orig/libcxx/include/__locale_dir/locale_base_api.h	2025-04-16 03:23:49.000000000 +0300
++++ llvm-project-20.1.3.src/libcxx/include/__locale_dir/locale_base_api.h	2025-05-04 14:40:21.841540864 +0300
+@@ -133,8 +133,6 @@
+ #      include <__locale_dir/locale_base_api/android.h>
+ #    elif defined(__OpenBSD__)
+ #      include <__locale_dir/locale_base_api/openbsd.h>
+-#    elif defined(__wasi__) || _LIBCPP_HAS_MUSL_LIBC
+-#      include <__locale_dir/locale_base_api/musl.h>
+ #    endif
  
- #if !defined(_LIBCPP_HAS_NO_PRAGMA_SYSTEM_HEADER)
---- llvm-project-15.0.5.src.orig/libcxx/include/CMakeLists.txt	2022-11-16 00:28:29.000000000 -0600
-+++ llvm-project-15.0.5.src/libcxx/include/CMakeLists.txt	2022-12-23 15:38:28.631521670 -0600
-@@ -492,7 +492,6 @@
-   __support/ibm/locale_mgmt_zos.h
-   __support/ibm/nanosleep.h
-   __support/ibm/xlocale.h
--  __support/musl/xlocale.h
-   __support/newlib/xlocale.h
-   __support/openbsd/xlocale.h
-   __support/solaris/floatingpoint.h
+ #    include <__locale_dir/locale_base_api/bsd_locale_fallbacks.h>
+@@ -195,12 +193,12 @@
+ }
+ 
+ inline _LIBCPP_HIDE_FROM_ABI long long __strtoll(const char* __nptr, char** __endptr, int __base, __locale_t __loc) {
+-  return strtoll_l(__nptr, __endptr, __base, __loc);
++  return strtoll(__nptr, __endptr, __base);
+ }
+ 
+ inline _LIBCPP_HIDE_FROM_ABI unsigned long long
+ __strtoull(const char* __nptr, char** __endptr, int __base, __locale_t __loc) {
+-  return strtoull_l(__nptr, __endptr, __base, __loc);
++  return strtoull(__nptr, __endptr, __base);
+ }
+ 
+ //
+Binary files llvm-project-20.1.3.src.orig/libcxx/utils/libcxx/__pycache__/__init__.cpython-312.pyc and llvm-project-20.1.3.src/libcxx/utils/libcxx/__pycache__/__init__.cpython-312.pyc differ
+Binary files llvm-project-20.1.3.src.orig/libcxx/utils/libcxx/__pycache__/header_information.cpython-312.pyc and llvm-project-20.1.3.src/libcxx/utils/libcxx/__pycache__/header_information.cpython-312.pyc differ
+diff -ruN llvm-project-20.1.3.src.orig/llvm/utils/gn/secondary/libcxx/include/BUILD.gn llvm-project-20.1.3.src/llvm/utils/gn/secondary/libcxx/include/BUILD.gn
+--- llvm-project-20.1.3.src.orig/llvm/utils/gn/secondary/libcxx/include/BUILD.gn	2025-04-16 03:23:49.000000000 +0300
++++ llvm-project-20.1.3.src/llvm/utils/gn/secondary/libcxx/include/BUILD.gn	2025-05-04 06:31:04.986194094 +0300
+@@ -890,7 +890,6 @@
+       "__cxx03/__locale_dir/locale_base_api/fuchsia.h",
+       "__cxx03/__locale_dir/locale_base_api/ibm.h",
+       "__cxx03/__locale_dir/locale_base_api/locale_guard.h",
+-      "__cxx03/__locale_dir/locale_base_api/musl.h",
+       "__cxx03/__locale_dir/locale_base_api/newlib.h",
+       "__cxx03/__locale_dir/locale_base_api/openbsd.h",
+       "__cxx03/__locale_dir/locale_base_api/win32.h",
+@@ -1467,7 +1466,6 @@
+       "__locale_dir/locale_base_api/android.h",
+       "__locale_dir/locale_base_api/bsd_locale_fallbacks.h",
+       "__locale_dir/locale_base_api/ibm.h",
+-      "__locale_dir/locale_base_api/musl.h",
+       "__locale_dir/locale_base_api/openbsd.h",
+       "__locale_dir/pad_and_output.h",
+       "__locale_dir/support/apple.h",

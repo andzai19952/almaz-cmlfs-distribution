@@ -1,0 +1,36 @@
+pkgname=m4
+pkgver=1.4.19
+pkgrel=1
+pkgdesc="The GNU macro processor"
+arch=('x86_64')
+url="http://www.gnu.org/software/m4"
+license=('GPL3')
+source=(${pkgname}-${pkgver}.tar.xz
+	0001-test-execute-main.c-set-default-handler-for-SIGPIPE-.patch
+	fix-sysval-test.patch
+	musl-realpath.patch
+	test-posix_spawn_file_actions_addclose.patch)
+
+prepare() {
+    cd $srcdir/"${pkgname}-${pkgver}"
+    patch -Np1 -i $srcdir/0001-test-execute-main.c-set-default-handler-for-SIGPIPE-.patch
+    patch -Np1 -i $srcdir/fix-sysval-test.patch
+    patch -Np1 -i $srcdir/musl-realpath.patch
+    patch -Np1 -i $srcdir/test-posix_spawn_file_actions_addclose.patch
+}
+
+build() {
+    cd "${pkgname}-${pkgver}"
+    ./configure --prefix=/usr
+    make
+}
+
+check() {
+    cd "${pkgname}-${pkgver}"
+    make check 2>&1 | tee ${pkgname}-${pkgver}-check-log
+}
+
+package() {
+    cd "${pkgname}-${pkgver}"
+    make prefix=${pkgdir}/usr install
+}

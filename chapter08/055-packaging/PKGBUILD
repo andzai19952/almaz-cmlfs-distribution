@@ -1,0 +1,20 @@
+pkgname=python-packaging
+_pkgname=packaging
+pkgver=25.0
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=($_pkgname-$pkgver.tar.gz)
+
+build() {
+    cd $_pkgname-$pkgver
+    pip3 wheel -w dist --no-build-isolation --no-deps $PWD
+}
+
+package() {
+    cd $_pkgname-$pkgver
+    pip3 install --no-index --find-links dist packaging --root=$pkgdir
+}

@@ -1,0 +1,24 @@
+pkgname=libcap-ng
+pkgver=0.8.5
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=($pkgname-$pkgver.tar.gz
+	libcap-ng.pc)
+
+build() {
+    cd $pkgname-$pkgver
+    CC=clang CXX=clang++ ./configure --prefix=/usr     \
+        --sysconfdir=/etc \
+        --without-python3 
+    make
+    make DESTDIR=$(pwd)/almaz-pkg install
+}
+
+package() {
+    cd $pkgname-$pkgver
+    cp -Rfv $(pwd)/almaz-pkg/* $pkgdir/
+}

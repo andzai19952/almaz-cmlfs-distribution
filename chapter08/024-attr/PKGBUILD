@@ -1,0 +1,44 @@
+pkgname=attr
+pkgver=2.5.2
+pkgrel=1
+pkgdesc="Extended attribute support library for ACL support"
+arch=('x86_64')
+url="http://savannah.nongnu.org/projects/attr"
+license=('LGPL')
+source=(${pkgname}-${pkgver}.tar.gz
+	basename.patch
+	bmake.patch
+	tests.patch)
+
+prepare () {
+    cd "${pkgname}-${pkgver}"
+    patch -Np1 -i $srcdir/basename.patch
+    patch -Np1 -i $srcdir/bmake.patch
+    patch -Np1 -i $srcdir/tests.patch
+}
+
+build() {
+    cd "${pkgname}-${pkgver}"
+    CC=clang CXX=clang++ AR=llvm-ar NM=llvm-nm ./configure --prefix=/usr \
+		--bindir=/bin \
+		--disable-static \
+        	--sysconfdir=/etc \
+                --docdir=/usr/share/doc/$pkgname-$pkgver
+    make
+}
+
+check() {
+    cd "${pkgname}-${pkgver}"
+    make -j1 tests root-tests 2>&1 | tee ${pkgname}-${pkgver}-check-log
+}
+
+package() {
+    cd "${pkgname}-${pkgver}"
+    
+    make DESTDIR=${pkgdir} install
+    chmod -v 755 ${pkgdir}/usr/lib/libattr.so
+    
+    install -vdm755 ${pkgdir}/lib
+    mv -v ${pkgdir}/usr/lib/libattr.so.* ${pkgdir}/lib
+    ln -sfv ../../lib/$(readlink ${pkgdir}/usr/lib/libattr.so) ${pkgdir}/usr/lib/libattr.so
+}

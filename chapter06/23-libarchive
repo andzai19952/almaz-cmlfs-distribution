@@ -15,7 +15,7 @@ LD=ld.lld \
 STRIP=llvm-strip \
 ./configure --build=${TARGET_TUPLE} \
             --host=${TARGET_TUPLE} \
-            --prefix=/llvmtools \
+            --prefix=/usr \
 PKG_CONFIG_PATH=/llvmtools/lib/pkgconfig \
             --disable-static \
             --without-xml2 \

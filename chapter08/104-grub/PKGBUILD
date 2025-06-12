@@ -1,0 +1,177 @@
+pkgname=grub
+pkgver=2.12
+pkgrel=1
+pkgdesc="GNU GRand Unified Bootloader (2)"
+arch=('x86_64')
+url="https://www.gnu.org/software/grub/"
+license=('GPL3')
+source=(${pkgname}-${pkgver}.tar.xz
+	0001-disable-floppies.patch
+    0002-mkconfig-loopback.patch
+    0003-gettext-quiet.patch
+    0004-mkconfig-nonexistent-loopback.patch
+    0005-default-grub-d.patch
+    0006-install-powerpc-machtypes.patch
+    0007-ieee1275-clear-reset.patch
+    0008-ppc64le-disable-vsx.patch
+    0009-zpool-full-device-name.patch
+    0010-net-read-bracketed-ipv6-addr.patch
+    0011-bootp-new-net_bootp6-command.patch
+    0012-efinet-uefi-ipv6-pxe-support.patch
+    0013-bootp-process-dhcpack-http-boot.patch
+    0014-efinet-set-network-from-uefi-devpath.patch
+    0015-efinet-set-dns-from-uefi-proto.patch
+    0016-support-uefi-networking-protocols.patch
+    0017-efinet-also-use-the-fw-accel-for-http.patch
+    0018-efi-http-match-protocol-hostname.patch
+    0019-add-fw-path-variable-efi.patch
+    0020-use-fw-path-prefix.patch
+    0021-try-prefixes-for-tftp-config.patch
+    0022-prepend-prefix-when-http-relative.patch
+    0023-efi-http-enclose-literal-ipv6.patch
+    0024-http-prepend-prefix-path-relative.patch
+    0025-discover-device-config-fallback.patch
+    0026-efinet-add-dhcp-proxy-support.patch
+    0027-rhboot-http-message-field-size.patch
+    0028-insmod-xzio-and-lziopio-on-xen.patch
+    0029-install-xen-binaries.patch
+    0030-bash-completion-drop-have-checks.patch
+    0031-at-keyboard-module-init.patch
+    0033-xen-no-xsm.patch
+    0034-pc-verifiers-module.patch
+    0035-debug-verifiers.patch
+    0036-mkimage-fix-section-sizes.patch
+    0037-lvrename-boot-fail.patch
+    0038-grub-os-prober.patch
+    0039-revert-efi-fallback-to-legacy.patch
+    0040-loader-framework.patch
+    0041-efi-use-peimage-shim.patch
+    0042-zstd-require-8-byte-buffer.patch
+    0043-fat-fix-listing-root-dir.patch
+    0044-fdt-add-debug.patch
+    0045-fdt-fixup-protocol.patch
+    0046-extra-deps-lst.patch
+    add-grub-color-variables.patch
+    arm64-212-clang-miscomp.patch
+    arm64.patch
+    build-force-no-pie.patch
+    disable-falign-loops.patch
+    freestanding-no-interp.patch
+    i386-do-not-infer-ieee1275.patch
+    lvm-harmless-warnings-probe.patch
+    mkconfig-portability.patch
+    nope.patch
+    os-prober-osx86.patch
+    portable-paste.patch
+    riscv64-call.patch
+    uefi-fw-remove-fsetup-check.patch
+    x86_64-efi.patch
+    update-grub
+    99-grub.sh
+    grub.default
+    config.cache
+)
+
+prepare() {
+    cd "${pkgname}-${pkgver}"
+    autoreconf -if
+    patch -Np1 -i $srcdir/0001-disable-floppies.patch
+    patch -Np1 -i $srcdir/0002-mkconfig-loopback.patch
+    patch -Np1 -i $srcdir/0003-gettext-quiet.patch
+    patch -Np1 -i $srcdir/0004-mkconfig-nonexistent-loopback.patch
+    patch -Np1 -i $srcdir/0005-default-grub-d.patch
+    patch -Np1 -i $srcdir/0006-install-powerpc-machtypes.patch
+    patch -Np1 -i $srcdir/0007-ieee1275-clear-reset.patch
+    patch -Np1 -i $srcdir/0008-ppc64le-disable-vsx.patch
+    patch -Np1 -i $srcdir/0009-zpool-full-device-name.patch
+    patch -Np1 -i $srcdir/0010-net-read-bracketed-ipv6-addr.patch
+    patch -Np1 -i $srcdir/0011-bootp-new-net_bootp6-command.patch
+    patch -Np1 -i $srcdir/0012-efinet-uefi-ipv6-pxe-support.patch
+    patch -Np1 -i $srcdir/0013-bootp-process-dhcpack-http-boot.patch
+    patch -Np1 -i $srcdir/0014-efinet-set-network-from-uefi-devpath.patch
+    patch -Np1 -i $srcdir/0015-efinet-set-dns-from-uefi-proto.patch
+    patch -Np1 -i $srcdir/0016-support-uefi-networking-protocols.patch
+    patch -Np1 -i $srcdir/0017-efinet-also-use-the-fw-accel-for-http.patch
+    patch -Np1 -i $srcdir/0018-efi-http-match-protocol-hostname.patch
+    patch -Np1 -i $srcdir/0019-add-fw-path-variable-efi.patch
+    patch -Np1 -i $srcdir/0020-use-fw-path-prefix.patch
+    patch -Np1 -i $srcdir/0021-try-prefixes-for-tftp-config.patch
+    patch -Np1 -i $srcdir/0022-prepend-prefix-when-http-relative.patch
+    patch -Np1 -i $srcdir/0023-efi-http-enclose-literal-ipv6.patch
+    patch -Np1 -i $srcdir/0024-http-prepend-prefix-path-relative.patch
+    patch -Np1 -i $srcdir/0025-discover-device-config-fallback.patch
+    patch -Np1 -i $srcdir/0026-efinet-add-dhcp-proxy-support.patch
+    patch -Np1 -i $srcdir/0027-rhboot-http-message-field-size.patch
+    patch -Np1 -i $srcdir/0028-insmod-xzio-and-lziopio-on-xen.patch
+    patch -Np1 -i $srcdir/0029-install-xen-binaries.patch
+    patch -Np1 -i $srcdir/0030-bash-completion-drop-have-checks.patch
+    patch -Np1 -i $srcdir/0031-at-keyboard-module-init.patch
+    patch -Np1 -i $srcdir/0033-xen-no-xsm.patch
+    patch -Np1 -i $srcdir/0034-pc-verifiers-module.patch
+    patch -Np1 -i $srcdir/0035-debug-verifiers.patch
+    patch -Np1 -i $srcdir/0036-mkimage-fix-section-sizes.patch
+    patch -Np1 -i $srcdir/0037-lvrename-boot-fail.patch
+    patch -Np1 -i $srcdir/0038-grub-os-prober.patch
+    patch -Np1 -i $srcdir/0039-revert-efi-fallback-to-legacy.patch
+    patch -Np1 -i $srcdir/0040-loader-framework.patch
+    patch -Np1 -i $srcdir/0041-efi-use-peimage-shim.patch
+    patch -Np1 -i $srcdir/0042-zstd-require-8-byte-buffer.patch
+    patch -Np1 -i $srcdir/0043-fat-fix-listing-root-dir.patch
+    patch -Np1 -i $srcdir/0044-fdt-add-debug.patch
+    patch -Np1 -i $srcdir/0045-fdt-fixup-protocol.patch
+    patch -Np1 -i $srcdir/0046-extra-deps-lst.patch
+    patch -Np1 -i $srcdir/add-grub-color-variables.patch
+    patch -Np1 -i $srcdir/arm64-212-clang-miscomp.patch
+    patch -Np1 -i $srcdir/arm64.patch
+    patch -Np1 -i $srcdir/build-force-no-pie.patch
+    patch -Np1 -i $srcdir/disable-falign-loops.patch
+    patch -Np1 -i $srcdir/freestanding-no-interp.patch
+    patch -Np1 -i $srcdir/i386-do-not-infer-ieee1275.patch
+    patch -Np1 -i $srcdir/lvm-harmless-warnings-probe.patch
+    patch -Np1 -i $srcdir/mkconfig-portability.patch
+    patch -Np1 -i $srcdir/nope.patch
+    patch -Np1 -i $srcdir/os-prober-osx86.patch
+    patch -Np1 -i $srcdir/portable-paste.patch
+    patch -Np1 -i $srcdir/riscv64-call.patch
+    patch -Np1 -i $srcdir/uefi-fw-remove-fsetup-check.patch
+    patch -Np1 -i $srcdir/x86_64-efi.patch
+
+ #  sed "s/gold-version/& -R .note.gnu.property/" \
+ #  -i Makefile.in grub-core/Makefile.in
+ #   echo depends bli part_gpt > grub-core/extra_deps.lst
+
+ #   #PYTHON=python3 ./autogen.sh
+ #   cp $srcdir/config.cache .
+ #   touch build-aux/compile
+ #   autoreconf -if
+    
+}
+
+build() {
+    cd "${pkgname}-${pkgver}"
+    mkdir build-pass1
+    cd build-pass1
+    CC=clang CXX=clang++ AWK=gawk ../configure --sysconfdir=/etc --prefix=/usr --libdir=/usr/lib --sbindir=/sbin --disable-werror --enable-device-mapper --enable-cache-stats --enable-nls --disable-grub-mkfont --disable-grub-mount --host=x86_64-pc-linux-musl --with-platform=none ac_cv_header_sys_cdefs_h=no grub_cv_cc_mcmodel=no
+    cd ..
+    make -C build-pass1
+    mkdir build-pass2
+    cd build-pass2
+    CC=clang CXX=clang++ AWK=gawk OBJCOPY=llvm-objcopy RANLIB=llvm-ranlib STRIP=llvm-strip NM=llvm-nm CFLAGS="-fno-stack-protector " ../configure --sysconfdir=/etc  --prefix=/usr --libdir=/usr/lib --sbindir=/sbin  --disable-werror --enable-device-mapper --enable-cache-stats --enable-nls --disable-grub-mkfont --disable-grub-mount --host=x86_64-pc-linux-musl --target=x86_64-pc-linux-musl --with-platform=pc --disable-efiemu ac_cv_header_sys_cdefs_h=no grub_cv_cc_mcmodel=no grub_cv_check_uscore_uscore_bss_start_symbol=yes grub_cv_check_edata_symbol=yes grub_cv_check_uscore_edata_symbol=yes grub_cv_check_end_symbol=yes grub_cv_check_uscore_end_symbol=yes
+    sed -i 's/TARGET_IMG_LDFLAGS = -Wl,-N/TARGET_IMG_LDFLAGS = -Wl,-N,--no-pie/' Makefile
+    sed -i 's/TARGET_LDFLAGS_OLDMAGIC = -Wl,-N/TARGET_LDFLAGS_OLDMAGIC = -Wl,-N,--no-pie/' Makefile
+    sed -i 's/TARGET_IMG_LDFLAGS = -Wl,-N/TARGET_IMG_LDFLAGS = -Wl,-N,--no-pie/' grub-core/Makefile
+    sed -i 's/TARGET_LDFLAGS_OLDMAGIC = -Wl,-N/TARGET_LDFLAGS_OLDMAGIC = -Wl,-N,--no-pie/' grub-core/Makefile
+    cd ..
+    make -C build-pass2 && continue
+    sed -i 's/TARGET_IMG_LDFLAGS = -Wl,-N/TARGET_IMG_LDFLAGS = -Wl,-N,--no-pie/' build-pass2/grub-core/Makefile
+    sed -i 's/TARGET_LDFLAGS_OLDMAGIC = -Wl,-N/TARGET_LDFLAGS_OLDMAGIC = -Wl,-N,--no-pie/' build-pass2/grub-core/Makefile
+    make -C build-pass2
+    make -C build-pass2 DESTDIR=$(pwd)/almaz-pkg install
+    rm -rfv $(pwd)/almaz-pkg/{etc,sbin,usr/share}/*
+    make -C build-pass1 DESTDIR=$(pwd)/almaz-pkg install
+}
+
+package() {
+    cd "${pkgname}-${pkgver}"
+    cp -Rfv $(pwd)/almaz-pkg/* $pkgdir/
+}

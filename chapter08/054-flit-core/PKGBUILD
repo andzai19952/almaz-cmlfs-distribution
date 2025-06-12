@@ -1,0 +1,20 @@
+pkgname=python-flit-core
+_pkgname=flit_core
+pkgver=3.12.0
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=($_pkgname-$pkgver.tar.gz)
+
+build() {
+    cd "$_pkgname-$pkgver"
+    pip3 wheel -w dist --no-build-isolation --no-deps $PWD
+}
+
+package() {
+    cd "$_pkgname-$pkgver"
+    pip3 install --no-index --no-user --find-links dist flit_core --root=$pkgdir
+}

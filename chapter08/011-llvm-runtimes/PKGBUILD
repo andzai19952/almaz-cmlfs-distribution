@@ -1,0 +1,138 @@
+pkgname=llvm-runtimes
+pkgver=20.1.3
+pkgrel=1
+arch=('x86_64')
+url="https://llvm.org/"
+license=('custom:Apache 2.0 with LLVM Exception')
+source=(llvm-project-$pkgver.src.tar.xz
+	0001-llvm-always-set-a-larger-stack-size-explicitly.patch
+	0002-llvm-musl-workarounds.patch
+	0003-llvm-fix-some-MF_EXEC-related-test-failures-on-aarch.patch
+	0004-llvm-disable-dependency-on-libexecinfo-everywhere.patch
+	0005-compiler-rt-ppc-sanitizer-fixes.patch
+	0006-compiler-rt-default-to-libc-for-sanitizers.patch
+	0007-compiler-rt-build-crt-in-runtimes-build.patch
+	0008-compiler-rt-lsan-basic-musl-fixes-on-various-archs.patch
+	0009-compiler-rt-HACK-hwasan-build-on-x86_64.patch
+	0010-compiler-rt-libcxx-abi-libunwind-HACK-force-fno-lto.patch
+	0011-compiler-rt-HACK-always-compile-in-gcc_personality_v.patch
+	0012-libc-libc-abi-libunwind-disable-multiarch-locations.patch
+	0013-llvm-fix-isOSGlibc-thinking-musl-is-glibc.patch
+	0014-clang-disable-multiarch-layout-on-musl.patch
+	0015-clang-drop-incorrect-warning-about-vector-equality-r.patch
+	0016-clang-add-fortify-include-paths-for-musl-triplets-en.patch
+	0017-clang-use-as-needed-by-default.patch
+	0018-clang-switch-on-default-now-relro.patch
+	0019-clang-default-to-fno-semantic-interposition.patch
+	0020-clang-implicitly-link-to-libatomic-on-linux-targets.patch
+	0021-clang-use-strong-stack-protector-by-default.patch
+	0022-clang-fix-unwind-chain-inclusion.patch
+	0023-clang-error-when-using-ifunc-attribute-on-unsupporte.patch
+	0024-clang-link-libcxxabi-on-linux-when-using-libc.patch
+	0025-Get-rid-of-spurious-trailing-space-in-__clang_versio.patch
+	0026-clang-implicitly-include-stdc-predef.h.patch
+	0027-32-bit-musl-sanitizer-fixes.patch
+	0028-fix-scan-build.patch
+	0029-libcxx-default-to-type-2.patch
+	8f66fb784291c897a965a9ee4c280e314dc8cee4.patch
+	9356091a98c24718572f99b51553838ed664b67a.patch
+	libcxx-use-strtoll_strtoul.patch
+	remove-locale-inlines.patch
+)
+
+prepare() {
+  cd "$srcdir/llvm-project-$pkgver.src"
+
+  mkdir build
+  ## https://bugs.archlinux.org/task/70697
+  #patch -Np2 -i ../llvm-link-with-Bsymbolic-functions.patch
+  ## https://reviews.llvm.org/D102453
+  #patch -Np2 -i ../add-fno-semantic-interposition.patch
+  #
+  ## https://bugs.llvm.org/show_bug.cgi?id=50823
+  #patch -Np2 -i ../x86-twist-shuffle-mask.patch
+  #
+  ## Work around intermittent 'clang -O -g' crashes
+  ## https://bugs.llvm.org/show_bug.cgi?id=50611#c3
+  #patch -Np2 -i ../no-strict-aliasing-DwarfCompileUnit.patch
+
+  patch -Np1 -i $srcdir/0001-llvm-always-set-a-larger-stack-size-explicitly.patch
+  patch -Np1 -i $srcdir/0002-llvm-musl-workarounds.patch
+  patch -Np1 -i $srcdir/0003-llvm-fix-some-MF_EXEC-related-test-failures-on-aarch.patch
+  patch -Np1 -i $srcdir/0004-llvm-disable-dependency-on-libexecinfo-everywhere.patch
+  patch -Np1 -i $srcdir/0005-compiler-rt-ppc-sanitizer-fixes.patch
+  patch -Np1 -i $srcdir/0006-compiler-rt-default-to-libc-for-sanitizers.patch
+  patch -Np1 -i $srcdir/0007-compiler-rt-build-crt-in-runtimes-build.patch
+  patch -Np1 -i $srcdir/0008-compiler-rt-lsan-basic-musl-fixes-on-various-archs.patch
+  patch -Np1 -i $srcdir/0009-compiler-rt-HACK-hwasan-build-on-x86_64.patch
+  patch -Np1 -i $srcdir/0010-compiler-rt-libcxx-abi-libunwind-HACK-force-fno-lto.patch
+  patch -Np1 -i $srcdir/0011-compiler-rt-HACK-always-compile-in-gcc_personality_v.patch
+  patch -Np1 -i $srcdir/0012-libc-libc-abi-libunwind-disable-multiarch-locations.patch
+  patch -Np1 -i $srcdir/0013-llvm-fix-isOSGlibc-thinking-musl-is-glibc.patch
+  patch -Np1 -i $srcdir/0014-clang-disable-multiarch-layout-on-musl.patch
+  patch -Np1 -i $srcdir/0015-clang-drop-incorrect-warning-about-vector-equality-r.patch
+  patch -Np1 -i $srcdir/0016-clang-add-fortify-include-paths-for-musl-triplets-en.patch
+  patch -Np1 -i $srcdir/0017-clang-use-as-needed-by-default.patch
+  patch -Np1 -i $srcdir/0018-clang-switch-on-default-now-relro.patch
+  patch -Np1 -i $srcdir/0019-clang-default-to-fno-semantic-interposition.patch
+  patch -Np1 -i $srcdir/0020-clang-implicitly-link-to-libatomic-on-linux-targets.patch
+  patch -Np1 -i $srcdir/0021-clang-use-strong-stack-protector-by-default.patch
+  patch -Np1 -i $srcdir/0022-clang-fix-unwind-chain-inclusion.patch
+  patch -Np1 -i $srcdir/0023-clang-error-when-using-ifunc-attribute-on-unsupporte.patch
+  patch -Np1 -i $srcdir/0024-clang-link-libcxxabi-on-linux-when-using-libc.patch
+  patch -Np1 -i $srcdir/0025-Get-rid-of-spurious-trailing-space-in-__clang_versio.patch
+  patch -Np1 -i $srcdir/0026-clang-implicitly-include-stdc-predef.h.patch
+  patch -Np1 -i $srcdir/0027-32-bit-musl-sanitizer-fixes.patch
+  patch -Np1 -i $srcdir/0028-fix-scan-build.patch
+  patch -Np1 -i $srcdir/0029-libcxx-default-to-type-2.patch
+  patch -Np1 -i $srcdir/8f66fb784291c897a965a9ee4c280e314dc8cee4.patch
+  patch -Np1 -i $srcdir/9356091a98c24718572f99b51553838ed664b67a.patch
+  patch -Np1 -i $srcdir/libcxx-use-strtoll_strtoul.patch
+  patch -Np1 -i $srcdir/remove-locale-inlines.patch
+
+
+  sed -i 's/set(COMPILER_RT_HAS_SANITIZER_COMMON TRUE)/set(COMPILER_RT_HAS_SANITIZER_COMMON FALSE)/' $srcdir/llvm-project-$pkgver.src/compiler-rt/cmake/config-ix.cmake
+  mkdir -pv $srcdir/llvm-project-$pkgver.src/lld/include/mach-o
+  cp -v $srcdir/llvm-project-$pkgver.src/libunwind/include/mach-o/compact_unwind_encoding.h $srcdir/llvm-project-$pkgver.src/lld/include/mach-o/
+
+}
+
+build() {
+  cd "$srcdir/llvm-project-$pkgver.src"
+
+  cmake -G "Ninja" -Wno-dev -B build \
+     -DCMAKE_BUILD_TYPE=Release \
+     -DCMAKE_INSTALL_PREFIX=/usr \
+     -DCMAKE_C_COMPILER=/llvmtools/bin/x86_64-pc-linux-musl-clang \
+     -DCMAKE_CXX_COMPILER=/llvmtools/bin/x86_64-pc-linux-musl-clang++ \
+     -DLLVM_ENABLE_RUNTIMES="libcxx;libcxxabi;libunwind" \
+     -DLLVM_ENABLE_PIC=ON \
+     -DLIBCXX_INSTALL_MODULES=ON \
+     -DLIBCXX_HAS_MUSL_LIBC=ON \
+     -DLIBCXX_ENABLE_LOCALIZATION=ON \
+     -DLIBCXX_ENABLE_NEW_DELETE_DEFINITIONS=ON \
+     -DLIBCXX_CXX_ABI=libcxxabi \
+     -DLIBCXX_USE_COMPILER_RT=ON \
+     -DLIBCXX_ENABLE_STATIC_ABI_LIBRARY=ON \
+     -DLIBCXXABI_USE_LLVM_UNWINDER=ON \
+     -DLIBCXXABI_ENABLE_STATIC_UNWINDER=ON \
+     -DLIBCXXABI_USE_COMPILER_RT=ON \
+     -DLIBUNWIND_INSTALL_HEADERS=ON \
+     -DLIBUNWIND_USE_COMPILER_RT=ON \
+     -DLLVM_DEFAULT_TARGET_TRIPLE=x86_64-pc-linux-musl \
+     -DCLANG_VENDOR="AlmaZ CMLFS Distribution 1.0.0-build1 STAGE3" -DLLD_VENDOR="AlmaZ CMLFS Distribution 1.0.0-build1 STAGE3" runtimes
+  ninja -C build unwind cxx cxxabi
+}
+
+package() {
+  pkgdesc="Apple LLVM Clang compiler, Compiler RT and LD.LLD suite"
+
+  cd "$srcdir/llvm-project-$pkgver.src"/build
+
+  DESTDIR="$pkgdir" ninja -C . install-cxxabi
+  DESTDIR="$pkgdir" ninja -C . install-cxxabi-headers
+  DESTDIR="$pkgdir" ninja -C . install-cxx
+  DESTDIR="$pkgdir" ninja -C . install-cxx-headers
+  DESTDIR="$pkgdir" ninja -C . install-unwind
+}
+

@@ -1,0 +1,6 @@
+#!/bin/sh
+# Set the dynamic loader/linker/interpreter of a binary
+# USAGE: setDL a.out
+
+export PROOT=" "
+patchelf --set-interpreter /lib/ld-musl-x86_64.so.1 

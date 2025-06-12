@@ -1,0 +1,29 @@
+pkgname=psmisc
+pkgver=23.7
+pkgrel=1
+pkgdesc="Miscellaneous procfs tools"
+arch=('x86_64')
+url="http://psmisc.sourceforge.net/index.html"
+license=('GPL')
+source=(${pkgname}-${pkgver}.tar.xz)
+
+build() {
+    cd "${pkgname}-${pkgver}"
+    CC=clang CXX=clang++ \
+    ./configure --prefix=/usr        \
+            --sysconfdir=/etc     \
+            --localstatedir=/var  \
+            --disable-selinux     \
+            --enable-harden-flags \
+            --enable-ipv6
+    make
+}
+
+package() {
+    cd "${pkgname}-${pkgver}"
+    make DESTDIR=${pkgdir} install
+
+    install -vdm755 ${pkgdir}/bin
+    mv -v ${pkgdir}/usr/bin/fuser   ${pkgdir}/bin
+    mv -v ${pkgdir}/usr/bin/killall ${pkgdir}/bin
+}

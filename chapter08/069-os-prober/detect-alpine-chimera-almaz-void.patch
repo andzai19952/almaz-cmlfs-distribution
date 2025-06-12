@@ -1,0 +1,31 @@
+diff -ruN work.orig/os-probes/mounted/common/90linux-distro work/os-probes/mounted/common/90linux-distro
+--- work.orig/os-probes/mounted/common/90linux-distro	2024-08-28 13:16:14.000000000 +0300
++++ work/os-probes/mounted/common/90linux-distro	2025-06-04 13:29:52.780955333 +0300
+@@ -44,6 +44,9 @@
+ 	elif [ -e "$dir/etc/arch-release" ]; then
+ 		short="Arch"
+ 		long="$(cat "$dir/etc/arch-release")"
++        elif [ -e "$dir/etc/almaz-release" ]; then
++                short="Almaz"
++                long="$(cat "$dir/etc/almaz-release")"
+ 	elif [ -e "$dir/etc/asplinux-release" ]; then
+ 		short="ASPLinux"
+ 		long="$(cat "$dir/etc/asplinux-release")"
+@@ -119,6 +122,17 @@
+ 	elif [ -e "$dir/sbin/pkgtool" ]; then
+ 		short="Slackware"
+ 		long="Slackware Linux"
++	elif [ -e "$dir/sbin/apk" -o -e "$dir/usr/bin/apk" ]; then
++		if [ -e "$dir/usr/bin/chimera-buildkernel" ]; then
++			short="Chimera"
++			long="Chimera Linux"
++		else
++			short="Alpine"
++			long="Alpine Linux"
++		fi
++	elif [ -e "$dir/usr/bin/xbps-install" ]; then
++		short="Void"
++		long="Void Linux"
+ 	elif grep -qs OpenLinux "$dir/etc/issue"; then
+ 		short="Caldera"
+ 		long="Caldera OpenLinux"

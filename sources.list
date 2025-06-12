@@ -7,10 +7,10 @@ https://www.kernel.org/pub/linux/utils/util-linux/v2.38/util-linux-2.38.tar.xz
 https://www.kernel.org/pub/linux/docs/man-pages/man-pages-5.13.tar.xz
 https://www.kernel.org/pub/linux/utils/kernel/kmod/kmod-29.tar.xz
 
-https://www.musl-libc.org/releases/musl-1.2.4.tar.gz
+https://www.musl-libc.org/releases/musl-1.2.5.tar.gz
 https://www.iana.org/time-zones/repository/releases/tzdata2022a.tar.gz
 https://www.iana.org/time-zones/repository/releases/tzcode2022a.tar.gz
-https://github.com/Mic92/iana-etc/releases/download/20220222/iana-etc-20220222.tar.gz
+https://github.com/Mic92/iana-etc/releases/download/20250519/iana-etc-20250519.tar.gz
 https://dev.alpinelinux.org/archive/posixtz/posixtz-0.5.tar.xz
 http://www.lysator.liu.se/~nisse/misc/argp-standalone-1.3.tar.gz
 https://github.com/pullmoll/musl-fts/archive/v1.2.7/musl-fts-1.2.7.tar.gz
@@ -124,10 +124,9 @@ https://www.libarchive.org/downloads/libarchive-3.6.1.tar.xz
 
 # Software management
 https://distfiles.dereferenced.org/pkgconf/pkgconf-1.8.0.tar.xz
-http://mirror.yandex.ru/debian/pool/main/f/fakeroot/fakeroot_1.25.3.orig.tar.gz
-http://mirror.yandex.ru/debian/pool/main/f/fakeroot/fakeroot_1.28.orig.tar.gz
+http://mirror.yandex.ru/debian/pool/main/f/fakeroot/fakeroot_1.37.1.1.orig.tar.gz
 https://sources.archlinux.org/other/pacman/pacman-6.0.1.tar.xz
-https://sources.archlinux.org/other/pacman/pacman-5.0.2.tar.gz
+
 
 
 # Basic Linux Subsystems

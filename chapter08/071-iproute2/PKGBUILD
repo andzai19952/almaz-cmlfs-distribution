@@ -1,0 +1,27 @@
+pkgname=iproute2
+pkgver=6.14.0
+pkgrel=1
+pkgdesc="IP Routing Utilities"
+arch=('x86_64')
+url="http://www.linuxfoundation.org/collaborate/workgroups/networking/iproute2"
+license=('GPL2')
+source=(${pkgname}-${pkgver}.tar.xz)
+
+prepare() {
+    cd "${pkgname}-${pkgver}"
+
+    sed -i /ARPD/d Makefile
+    sed -i 's/arpd.8//' man/man8/Makefile
+
+    sed -i 's/m_ipt.o//' tc/Makefile
+}
+
+build() {
+    cd "${pkgname}-${pkgver}"
+    make CC=clang CCOPTS="-D_GNU_SOURCE"
+}
+
+package() {
+    cd "${pkgname}-${pkgver}"
+    make DESTDIR=${pkgdir} DOCDIR=/usr/share/doc/iproute2-${pkgver} install
+}

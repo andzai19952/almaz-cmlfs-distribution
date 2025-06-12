@@ -1,0 +1,57 @@
+pkgname=libarchive
+pkgver=3.7.9
+pkgrel=1
+pkgdesc="library that can create and read several streaming archive formats"
+arch=('x86_64')
+url="http://libarchive.org/"
+license=('BSD')
+source=(${pkgname}-${pkgver}.tar.xz
+	filter-xz-enable-threads.patch)
+
+prepare() {
+    cd "${pkgname}-${pkgver}"
+    patch -Np1 -i ../filter-xz-enable-threads.patch
+    
+    #local _c _l
+    #for _c in "${_backports[@]}"; do
+    #    if [[ "${_c}" == *..* ]]; then _l='--reverse'; else _l='--max-count=1'; fi
+    #    git log --oneline "${_l}" "${_c}"
+    #    git cherry-pick --mainline 1 --no-commit "${_c}"
+    #done
+    #for _c in "${_reverts[@]}"; do
+    #    if [[ "${_c}" == *..* ]]; then _l='--reverse'; else _l='--max-count=1'; fi
+    #    git log --oneline "${_l}" "${_c}"
+    #    git revert --mainline 1 --no-commit "${_c}"
+    #done
+
+    #autoreconf -fiv
+}
+
+build() {
+    cd "${pkgname}-${pkgver}"
+    CC=clang \
+    CXX=clang++ \
+    AR=llvm-ar \
+    AS=llvm-as \
+    RANLIB=llvm-ranlib \
+    LD=ld.lld \
+    STRIP=llvm-strip \
+    ./configure --build=${TUPLE} \
+                --host=${TUPLE} \
+                --prefix=/usr \
+    PKG_CONFIG_PATH=/usr/lib/pkgconfig \
+                --disable-static \
+                --without-xml2 \
+                --without-nettle
+    make
+}
+
+check() {
+    cd "${pkgname}-${pkgver}"
+    make check 2>&1 | tee ${pkgname}-${pkgver}-check-log
+}
+
+package() {
+    cd "${pkgname}-${pkgver}"
+    make DESTDIR=${pkgdir} install
+}

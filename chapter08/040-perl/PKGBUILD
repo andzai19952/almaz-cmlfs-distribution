@@ -1,0 +1,78 @@
+pkgname=perl
+pkgver=5.40.2
+pkgrel=2
+pkgdesc="A highly capable, feature-rich programming language"
+arch=('x86_64')
+url="http://www.perl.org/"
+license=('GPL' 'PerlArtistic')
+source=(${pkgname}-${pkgver}.tar.xz
+	configure-lto.patch
+	drop_fstack_protector.patch
+	llvm-objdump.patch
+	cleanup-paths.patch
+	cpan_definstalldirs.patch
+	cross-Makefile.SH.patch
+	usr_local.patch
+	no-off64.patch
+	perl-cross-musl-locale.patch
+	D-SHA-CFLAGS.patch
+	)
+
+prepare() {
+    cd "${pkgname}-${pkgver}"
+
+   # patch -Np1 -i ${srcdir}/configure-lto.patch
+    patch -Np1 -i ${srcdir}/drop_fstack_protector.patch
+   # patch -Np1 -i ${srcdir}/llvm-objdump.patch
+    patch -Np1 -i ${srcdir}/cleanup-paths.patch
+    patch -Np1 -i ${srcdir}/cpan_definstalldirs.patch
+    patch -Np1 -i ${srcdir}/cross-Makefile.SH.patch
+    patch -Np1 -i ${srcdir}/usr_local.patch
+   # patch -Np1 -i ${srcdir}/no-off64.patch
+   # patch -Np1 -i ${srcdir}/perl-cross-musl-locale.patch
+    patch -Np1 -i ${srcdir}/D-SHA-CFLAGS.patch
+    rm -rf cpan/Compress-Raw-Bzip2/bzip2-src
+    sed -i '/\(bzip2\)-src/d' MANIFEST
+}
+
+build() {
+    cd "${pkgname}-${pkgver}"
+
+    export BUILD_ZLIB=False
+    export BUILD_BZIP2=0
+    export CFLAGS=" -Wno-compound-token-split-by-macro -DNO_POSIX_2008_LOCALE -D_GNU_SOURCE"
+    CC=clang CXX=clang++ \
+    sh Configure -des -Dprefix=/usr                                \
+                      -Dvendorprefix=/usr                          \
+                      -Dprivlib=/usr/lib/perl5/core_perl      \
+                      -Darchlib=/usr/lib/perl5/core_perl      \
+                      -Dsitelib=/usr/lib/perl5/site_perl      \
+                      -Dsitearch=/usr/lib/perl5/site_perl     \
+                      -Dvendorlib=/usr/lib/perl5/vendor_perl  \
+                      -Dvendorarch=/usr/lib/perl5/vendor_perl \
+                      -Dman1dir=/usr/share/man/man1                \
+                      -Dman3dir=/usr/share/man/man3                \
+                      -Dpager="/usr/bin/less -isR"                 \
+                      -Duseshrplib                                 \
+                      -Dusethreads                                 \
+                      -Dcccdlflags='-fPIC' -Dccdlflags='-rdynamic'
+    make
+
+    unset BUILD_ZLIB BUILD_BZIP2 CFLAGS
+}
+
+check() {
+    cd "${pkgname}-${pkgver}"
+    make -k test 2>&1 | tee ${pkgname}-${pkgver}-check-log
+}
+
+package() {
+    cd "${pkgname}-${pkgver}"
+
+    export BUILD_ZLIB=False
+    export BUILD_BZIP2=0
+    
+    make DESTDIR=${pkgdir} install
+    ln -sv ../lib/perl5/core_perl/CORE/libperl.so ${pkgdir}/usr/lib/libperl.so
+    unset BUILD_ZLIB BUILD_BZIP2
+}

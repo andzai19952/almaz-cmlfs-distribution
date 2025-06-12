@@ -1,0 +1,48 @@
+pkgname=dbus
+pkgver=1.16.2
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=($pkgname-$pkgver.tar.xz
+	0001-add-flag-for-dinit-activated-launch.patch
+	0002-add-dinit-environment-updating.patch
+	launch-helper-grp.patch
+	no-issetugid.patch)
+
+prepare(){
+    cd "$pkgname-$pkgver"
+    patch -Np1 -i $srcdir/0001-add-flag-for-dinit-activated-launch.patch
+    patch -Np1 -i $srcdir/0002-add-dinit-environment-updating.patch
+    patch -Np1 -i $srcdir/launch-helper-grp.patch
+    patch -Np1 -i $srcdir/no-issetugid.patch
+}
+
+build() {
+    cd "$pkgname-$pkgver"
+    mkdir build
+    cd build
+    meson setup --prefix=/usr --buildtype=release --wrap-mode=nofallback \
+	--libexecdir=/usr/lib \
+    	-Dasserts=false \
+    	-Ddbus_user=dbus \
+    	-Ddoxygen_docs=disabled \
+    	-Depoll=enabled \
+    	-Dinotify=enabled \
+    	-Dselinux=disabled \
+    	-Dsystem_pid_file=/run/dbus/pid \
+    	-Dsystem_socket=/run/dbus/system_bus_socket \
+    	-Dsystemd=disabled \
+    	-Duser_session=false \
+    	-Dtraditional_activation=true \
+    	-Dxml_docs=disabled ..
+    ninja
+}
+
+package() {
+    cd "$pkgname-$pkgver"/build
+    DESTDIR=$pkgdir ninja install
+    ln -sfv ../../../etc/machine-id ${pkgdir}/var/lib/dbus
+}

@@ -1,0 +1,23 @@
+diff -ruN llvm-project-20.1.3.src.orig/libcxx/include/locale llvm-project-20.1.3.src/libcxx/include/locale
+--- llvm-project-20.1.3.src.orig/libcxx/include/locale	2025-04-16 03:23:49.000000000 +0300
++++ llvm-project-20.1.3.src/libcxx/include/locale	2025-05-02 17:47:47.608311886 +0300
+@@ -725,7 +725,8 @@
+     __libcpp_remove_reference_t<decltype(errno)> __save_errno = errno;
+     errno                                                     = 0;
+     char* __p2;
+-    long long __ll = __locale::__strtoll(__a, &__p2, __base, _LIBCPP_GET_C_LOCALE);
++//glibc    long long __ll = __locale::__strtoll(__a, &__p2, __base, _LIBCPP_GET_C_LOCALE);
++    long long __ll = strtoll(__a, &__p2, __base);
+     __libcpp_remove_reference_t<decltype(errno)> __current_errno = errno;
+     if (__current_errno == 0)
+       errno = __save_errno;
+@@ -757,7 +758,8 @@
+     __libcpp_remove_reference_t<decltype(errno)> __save_errno = errno;
+     errno                                                     = 0;
+     char* __p2;
+-    unsigned long long __ll = __locale::__strtoull(__a, &__p2, __base, _LIBCPP_GET_C_LOCALE);
++//glibc    unsigned long long __ll = __locale::__strtoull(__a, &__p2, __base, _LIBCPP_GET_C_LOCALE);
++    unsigned long long __ll = strtoull(__a, &__p2, __base);
+     __libcpp_remove_reference_t<decltype(errno)> __current_errno = errno;
+     if (__current_errno == 0)
+       errno = __save_errno;

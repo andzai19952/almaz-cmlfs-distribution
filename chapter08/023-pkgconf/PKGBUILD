@@ -1,0 +1,32 @@
+pkgname=pkgconf
+pkgver=2.4.3
+pkgrel=1
+pkgdesc="A system for managing library compile/link flags"
+arch=('x86_64')
+url="http://pkgconfig.freedesktop.org/wiki/"
+license=('GPL')
+source=(${pkgname}-${pkgver}.tar.xz)
+
+build() {
+    cd "${pkgname}-${pkgver}"
+    NM=llvm-nm AR=llvm-ar \
+    ./configure --prefix=/usr              \
+            --docdir=/usr/share/doc/${pkgname}-${pkgver} \
+            --sysconfdir=/etc          \
+            --localstatedir=/var       \
+            --with-pkg-config-dir=/usr/local/lib/pkgconfig:/usr/local/share/pkgconfig:/usr/lib/pkgconfig:/usr/share/pkgconfig:/opt/qt5/lib/pkgconfig:/opt/qt6/lib/pkgconfig \
+	    --disable-static
+    make
+}
+
+check() {
+    cd "${pkgname}-${pkgver}"
+    make check 2>&1 | tee ${pkgname}-${pkgver}-check-log
+}
+
+package() {
+    cd "${pkgname}-${pkgver}"
+    make DESTDIR=${pkgdir} install
+    ln -sv pkgconf ${pkgdir}/usr/bin/pkg-config
+    ln -sv pkgconf.1 ${pkgdir}/usr/share/man/man1/pkg-config.1
+}

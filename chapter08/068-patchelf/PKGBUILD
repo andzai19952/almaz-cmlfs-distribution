@@ -1,0 +1,32 @@
+pkgname=patchelf
+pkgver=0.18.0
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=($pkgname-$pkgver.tar.gz
+        setDL)
+
+build() {
+    cd $pkgname-$pkgver
+    CC=clang \
+    CXX=clang++ \
+    LD=ld.lld \
+    RANLIB=llvm-ranlib \
+    STRIP=llvm-strip \
+    OBJDUMP=llvm-objdump \
+    READELF=llvm-readelf \
+    OBJCOPY=llvm-objcopy \
+    AR=llvm-ar \
+    AS=llvm-as \
+    ./configure --prefix=/usr
+    make
+}
+
+package() {
+    cd $pkgname-$pkgver
+    make DESTDIR=$pkgdir install
+    install -m0755 $srcdir/setDL $pkgdir/usr/bin/setDL
+}

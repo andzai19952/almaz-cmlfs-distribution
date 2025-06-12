@@ -1,0 +1,11 @@
+diff -ruN gdbm-1.25.orig/tools/gdbmapp.h gdbm-1.25/tools/gdbmapp.h
+--- gdbm-1.25.orig/tools/gdbmapp.h	2025-03-06 18:51:59.000000000 +0300
++++ gdbm-1.25/tools/gdbmapp.h	2025-06-01 14:54:52.126118434 +0300
+@@ -16,6 +16,7 @@
+ 
+ #include <stdlib.h>
+ #include <stdarg.h>
++#include <sys/types.h>
+ #include "gettext.h"
+ #ifdef HAVE_LOCALE_H
+ # include <locale.h>

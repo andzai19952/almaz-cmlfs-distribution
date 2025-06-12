@@ -1,0 +1,33 @@
+pkgname=gdbm
+pkgver=1.25
+pkgrel=1
+pkgdesc="GNU database library"
+arch=('x86_64')
+url="http://www.gnu.org/software/gdbm/gdbm.html"
+license=('GPL3')
+source=(${pkgname}-${pkgver}.tar.gz
+	fix-sys-types-include.patch)
+
+prepare() {
+    cd "${pkgname}-${pkgver}"
+    sed -r -i '/^char.*parseopt_program_(doc|args)/d' tools/parseopt.c
+    patch -Np1 -i $srcdir/fix-sys-types-include.patch
+}
+
+build() {
+    cd "${pkgname}-${pkgver}"
+    CC=clang CXX=clang++ ./configure --prefix=/usr    \
+		--disable-static \
+		--enable-libgdbm-compat
+    make
+}
+
+check() {
+    cd "${pkgname}-${pkgver}"
+    make check 2>&1 | tee ${pkgname}-${pkgver}-check-log
+}
+
+package() {
+    cd "${pkgname}-${pkgver}"
+    PATH=/llvmtools/bin:/bin:/usr/bin:/sbin:/usr/sbin make DESTDIR=${pkgdir} install
+}

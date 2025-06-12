@@ -1,0 +1,33 @@
+pkgname=libxcrypt
+pkgver=4.4.38
+pkgrel=1
+pkgdesc="The Libxcrypt package contains a modern library for one-way hashing of passwords. "
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=("${pkgname}-${pkgver}.tar.xz")
+
+build() {
+	cd ${pkgname}-${pkgver}
+	export LDFLAGS=-Wl,--undefined-version
+	CC=clang CXX=clang++ CFLAGS=" --ld-path=/usr/bin/ld.lld " CXXFLAGS=" --ld-path=/usr/bin/ld.lld " ./configure --prefix=/usr                \
+            --enable-hashes=strong \
+            --enable-obsolete-api=no     \
+            --disable-static             \
+            --disable-failure-tokens \
+	ac_cv_header_sys_cdefs_h=no \
+	ax_cv_check_vscript_flag=--version-script
+	make
+	unset LDFLAGS
+}
+
+check() {
+	cd ${pkgname}-${pkgver}
+	make check
+}
+
+package() {
+	cd ${pkgname}-${pkgver}
+	make DESTDIR=${pkgdir} install
+}

@@ -1,0 +1,47 @@
+pkgname=man-db
+pkgver=2.13.0
+pkgrel=1
+pkgdesc="A utility for reading man pages"
+arch=('x86_64')
+url="http://www.nongnu.org/man-db/"
+license=('GPL' 'LGPL')
+source=(${pkgname}-${pkgver}.tar.xz
+	ignore.patch)
+
+prepare() {
+    cd "${pkgname}-${pkgver}"
+    patch -Np1 -i ${srcdir}/ignore.patch 
+}
+
+build() {
+    cd "${pkgname}-${pkgver}"
+    CC=clang CXX=clang++ \
+	ac_cv_header_sys_cdefs_h=no \
+	./configure --prefix=/usr                        \
+            --docdir=/usr/share/doc/${pkgname}-${pkgver} \
+            --sysconfdir=/etc                    \
+            --disable-setuid                     \
+            --enable-cache-owner=bin             \
+            --with-browser=/usr/bin/lynx         \
+            --with-vgrind=/usr/bin/valgrind        \
+            --with-grep=/usr/bin/grep            \
+            --with-systemdtmpfilesdir=           \
+            --with-systemdsystemunitdir=         \
+            --with-pager=less                    \
+            --disable-rpath                      \
+            --enable-threads=posix               \
+            --without-included-regex             \
+            --enable-automatic-create 
+    make
+    make DESTDIR=$(pwd)/almaz-pkg install
+}
+
+#check() {
+#    cd "${pkgname}-${pkgver}"
+#    make check 2>&1 | tee ${pkgname}-${pkgver}-check-log
+#}
+
+package() {
+    cd "${pkgname}-${pkgver}"
+    cp -Rfv $(pwd)/almaz-pkg/* $pkgdir/
+}
