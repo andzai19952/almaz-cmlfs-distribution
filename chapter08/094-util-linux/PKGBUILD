@@ -1,0 +1,57 @@
+pkgname=util-linux
+pkgver=2.40.4
+pkgrel=1
+pkgdesc="Miscellaneous system utilities for Linux"
+arch=('x86_64')
+url="https://www.kernel.org/pub/linux/utils/util-linux/"
+license=('GPL2')
+source=(${pkgname}-${pkgver}.tar.xz
+	brokensym.patch
+    cryptsetup-auto.patch
+    hide-strv.patch
+    meson-manpages.patch
+    meson-symlink.patch
+    runuser-bash.patch
+)
+
+prepare() {
+    cd "${pkgname}-${pkgver}"
+    patch -Np1 -i $srcdir/brokensym.patch
+    patch -Np1 -i $srcdir/cryptsetup-auto.patch
+    patch -Np1 -i $srcdir/hide-strv.patch
+    patch -Np1 -i $srcdir/meson-manpages.patch
+    patch -Np1 -i $srcdir/meson-symlink.patch
+    patch -Np1 -i $srcdir/runuser-bash.patch
+}
+
+build() {
+    cd "${pkgname}-${pkgver}"
+    CC=clang CXX=clang++ ./configure --bindir=/usr/bin     \
+            --libdir=/usr/lib     \
+            --runstatedir=/run    \
+            --sbindir=/usr/sbin   \
+            --disable-chfn-chsh   \
+            --disable-login       \
+            --disable-nologin     \
+            --disable-su          \
+            --disable-setpriv     \
+            --disable-runuser     \
+            --disable-pylibmount  \
+            --disable-liblastlog2 \
+            --disable-static      \
+            --without-python      \
+            --without-systemd     \
+            --without-systemdsystemunitdir        \
+            ADJTIME_PATH=/var/lib/hwclock/adjtime \
+            --docdir=/usr/share/doc/util-linux-$pkgver
+    make
+    make DESTDIR=$(pwd)/almaz-pkg install && continue
+    make
+}
+
+package() {
+    cd "${pkgname}-${pkgver}"
+    install -vdm755 ${pkgdir}/var/lib/hwclock
+    cp -Rfv $(pwd)/almaz-pkg/* $pkgdir/
+#    make DESTDIR=$pkgdir install
+}
