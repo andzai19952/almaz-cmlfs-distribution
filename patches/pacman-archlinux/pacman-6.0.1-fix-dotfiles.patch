@@ -1,0 +1,11 @@
+diff -ruN pacman-6.0.1.orig/scripts/libmakepkg/lint_package/dotfiles.sh.in pacman-6.0.1/scripts/libmakepkg/lint_package/dotfiles.sh.in
+--- pacman-6.0.1.orig/scripts/libmakepkg/lint_package/dotfiles.sh.in	2021-09-04 12:42:20.357641200 +0300
++++ pacman-6.0.1/scripts/libmakepkg/lint_package/dotfiles.sh.in	2025-06-16 23:13:18.020473608 +0300
+@@ -29,6 +29,7 @@
+ 
+ check_dotfiles() {
+ 	local ret=0
++	shopt -u globskipdots
+ 	for f in "$pkgdir"/.*; do
+ 		[[ ${f##*/} == . || ${f##*/} == .. ]] && continue
+ 		error "$(gettext "Dotfile found in package root '%s'")" "$f"
