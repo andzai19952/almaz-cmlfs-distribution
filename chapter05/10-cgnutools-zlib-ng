@@ -1,5 +1,5 @@
 # llvmtools: zlib-ng
-# Build and install as cmlfs
+# Build and install as almaz
 
 CC=${TARGET_TUPLE}-gcc \
 CXX=${TARGET_TUPLE}-g++ \
