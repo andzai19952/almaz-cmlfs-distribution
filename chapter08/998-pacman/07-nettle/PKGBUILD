@@ -1,0 +1,25 @@
+pkgname=nettle
+pkgver=3.10.1
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=($pkgname-$pkgver.tar.gz)
+
+build() {
+    cd $pkgname-$pkgver
+    export LDFLAGS=-Wl,--undefined-version
+    CC=clang CXX=clang++ ./configure --prefix=/usr     \
+            --disable-static
+    make
+}
+
+package() {
+    cd $pkgname-$pkgver
+    make DESTDIR=$pkgdir install
+    chmod   -v   755 $pkgdir/usr/lib/lib{hogweed,nettle}.so &&
+    install -v -m755 -d $pkgdir/usr/share/doc/nettle-3.10.1 &&
+    install -v -m644 nettle.{html,pdf} $pkgdir/usr/share/doc/nettle-3.10.1
+}

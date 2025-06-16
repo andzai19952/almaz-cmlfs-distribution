@@ -1,5 +1,7 @@
 ## Pacman
 
+patch -Np1 -i ../patches/pacman-archlinux/pacman-6.0.1-fix-dotfiles.patch
+
 mkdir build
 cd build
 meson --prefix=/llvmtools                        \

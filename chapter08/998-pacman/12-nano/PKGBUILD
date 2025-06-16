@@ -1,0 +1,23 @@
+pkgname=nano
+pkgver=8.4
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=($pkgname-$pkgver.tar.xz)
+
+build() {
+    cd $pkgname-$pkgver
+    CC=clang CXX=clang++ ./configure --prefix=/usr     \
+            --sysconfdir=/etc \
+            --enable-utf8     \
+	    --docdir=/usr/share/doc/nano-8.4
+    make
+}
+
+package() {
+    cd $pkgname-$pkgver
+    make DESTDIR=$pkgdir install
+}

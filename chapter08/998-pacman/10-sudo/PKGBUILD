@@ -1,0 +1,30 @@
+pkgname=sudo
+pkgver=1.9.16p2
+pkgrel=1
+pkgdesc="SuperUser DO program - execute your programs with root privileges"
+arch=('x86_64')
+url="http://www.sudo.ws"
+license=('GPL2')
+source=(${pkgname}-${pkgver}.tar.gz
+	pam.sudo)
+
+build() {
+    cd "${pkgname}-${pkgver}"
+    CC=clang CXX=clang++ 		\
+    ./configure --prefix=/usr              \
+            --libexecdir=/usr/lib      \
+            --with-secure-path         \
+            --with-all-insults         \
+            --with-env-editor          \
+            --docdir=/usr/share/doc/{pkgname}-${pkgver} \
+            --with-passprompt="[sudo] введите пароль для %p: "
+    make
+}
+
+package() {
+    cd "${pkgname}-${pkgver}"
+
+    make DESTDIR="$pkgdir" install
+    mkdir -pv ${pkgdir}/etc/pam.d
+    cp -v ${srcdir}/pam.sudo ${pkgdir}/etc/pam.d/sudo
+}

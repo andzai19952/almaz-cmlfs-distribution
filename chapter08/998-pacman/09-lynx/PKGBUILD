@@ -1,0 +1,27 @@
+pkgname=lynx
+pkgver=2.9.2
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=($pkgname$pkgver.tar.bz2)
+
+build() {
+    cd $pkgname$pkgver
+    CC=clang CXX=clang++ ./configure --prefix=/usr           \
+            --sysconfdir=/etc/lynx  \
+            --with-zlib             \
+            --with-bzlib            \
+            --with-ssl              \
+            --with-screen=ncursesw  \
+            --enable-locale-charset \
+            --datadir=/usr/share/doc/lynx-2.9.2
+    make
+}
+
+package() {
+    cd $pkgname$pkgver
+    make DESTDIR=$pkgdir install-full
+}
