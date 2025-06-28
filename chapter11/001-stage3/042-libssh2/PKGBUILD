@@ -1,0 +1,24 @@
+pkgname=libssh2
+pkgver=1.11.1
+pkgrel=1
+pkgdesc="Library implementing the SSH2 protocol"
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=($pkgname-$pkgver.tar.gz)
+
+build() {
+    cd $pkgname-$pkgver
+    CC=clang CXX=clang++ ./configure --prefix=/usr     \
+            --sysconfdir=/etc \
+            --disable-static  \
+            --with-libssl-prefix=/usr \
+    	    --disable-docker-tests
+    make
+}
+
+package() {
+    cd $pkgname-$pkgver
+    make DESTDIR=$pkgdir install
+}

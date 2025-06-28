@@ -1,0 +1,35 @@
+pkgname=libxml2
+pkgver=2.14.1
+pkgrel=1
+pkgdesc="XML parsing library"
+arch=('x86_64')
+url="http://www.xmlsoft.org"
+license=('custom')
+backup=()
+source=($pkgname-$pkgver.tar.xz
+	overflow.patch)
+
+prepare() {
+	cd $pkgname-$pkgver
+	patch -Np1 -i $srcdir/overflow.patch
+}
+
+build() {
+	cd $pkgname-$pkgver
+	CC=clang CXX=clang++ PYTHON=/usr/bin/python ./configure --prefix=/usr --enable-shared \
+    	--disable-static \
+    	--with-history \
+    	--with-icu \
+    	--with-legacy \
+    	--with-threads \
+	--docdir=/usr/share/doc/libxml2-2.14.1
+	make
+	make DESTDIR=$(pwd)/almaz-pkg install
+}
+
+package() {
+	cd $pkgname-$pkgver
+	cp -Rfv ./almaz-pkg/* $pkgdir/
+	rm -vf $pkgdir/usr/lib/libxml2.la
+	sed '/libs=/s/xml2.*/xml2"/' -i $pkgdir/usr/bin/xml2-config
+}

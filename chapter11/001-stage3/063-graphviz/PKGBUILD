@@ -1,0 +1,27 @@
+pkgname=graphviz
+pkgver=12.2.1
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://gitlab.com/graphviz/${pkgname}/-/archive/${pkgver}/${pkgname}-${pkgver}.tar.bz2)
+
+prepare() {
+    cd $pkgname-$pkgver
+    sed -i '/LIBPOSTFIX="64"/s/64//' configure.ac
+    sh ./autogen.sh
+}
+
+build() {
+    cd $pkgname-$pkgver
+    CC=clang CXX=clang++ ./configure --prefix=/usr     \
+            --docdir=/usr/share/doc/${pkgname}-${pkgver}
+    make
+}
+
+package() {
+    cd $pkgname-$pkgver
+    make DESTDIR=$pkgdir install
+}

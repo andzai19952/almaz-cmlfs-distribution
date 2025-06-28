@@ -1,0 +1,36 @@
+pkgname=libgcrypt
+pkgver=1.11.0
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=($pkgname-$pkgver.tar.bz2
+    config.patch
+    missing-simd-common-riscv-h.patch
+    ppc64-pubkey-test.patch
+    regen.patch)
+
+prepare() {
+    cd $pkgname-$pkgver
+    patch -Np1 -i $srcdir/config.patch
+    patch -Np1 -i $srcdir/missing-simd-common-riscv-h.patch
+    patch -Np1 -i $srcdir/ppc64-pubkey-test.patch
+    patch -Np1 -i $srcdir/regen.patch
+}
+
+build() {
+    cd $pkgname-$pkgver
+    CC=clang CXX=clang++ ./configure --prefix=/usr \
+	--enable-static \
+    	--without-capabilities \
+    	ac_cv_sys_symbol_underscore=no
+    make
+    make DESTDIR=$(pwd)/almaz-pkg install
+}
+
+package() {
+    cd $pkgname-$pkgver
+    cp -Rfv $(pwd)/almaz-pkg/* $pkgdir/
+}

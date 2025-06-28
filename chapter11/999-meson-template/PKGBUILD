@@ -1,0 +1,20 @@
+pkgname=libdinitctl
+pkgver=0_git20250410
+pkgrel=1
+pkgdesc="Library to interact with dinit's client protocol"
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=($pkgname-master.zip)
+
+build() {
+    cd $pkgname-master
+    meson build . --prefix=/usr --buildtype=release
+    ninja -C build
+}
+
+package() {
+    cd $pkgname-master/build
+    DESTDIR=$pkgdir ninja install
+}

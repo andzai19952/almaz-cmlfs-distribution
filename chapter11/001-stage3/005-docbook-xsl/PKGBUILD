@@ -1,0 +1,29 @@
+pkgname=docbook-xsl
+pkgver=1.79.2
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=($pkgname-nons-$pkgver.tar.bz2
+	$pkgname-doc-$pkgver.tar.bz2
+	$pkgname-nons-$pkgver-stack_fix-1.patch)
+
+prepare() {
+    cd $pkgname-nons-$pkgver
+    patch -Np1 -i $srcdir/$pkgname-nons-$pkgver-stack_fix-1.patch
+}
+
+package() {
+    cd $pkgname-nons-$pkgver
+    install -v -m755 -d $pkgdir/usr/share/xml/docbook/xsl-stylesheets-nons-$pkgver
+    cp -v -R VERSION assembly common eclipse epub epub3 extensions fo        \
+         highlighting html htmlhelp images javahelp lib manpages params  \
+         profiling roundtrip slides template tests tools webhelp website \
+         xhtml xhtml-1_1 xhtml5 $pkgdir/usr/share/xml/docbook/xsl-stylesheets-nons-$pkgver
+    ln -sv VERSION $pkgdir/usr/share/xml/docbook/xsl-stylesheets-nons-$pkgver/VERSION.xsl
+    install -v -m644 -D README $pkgdir/usr/share/doc/$pkgname-nons-$pkgver/README.txt
+    install -v -m644    RELEASE-NOTES* NEWS* $pkgdir/usr/share/doc/$pkgname-nons-$pkgver
+    cp -v -R $srcdir/$pkgname-$pkgver/doc/* $pkgdir/usr/share/doc/$pkgname-nons-$pkgver
+}

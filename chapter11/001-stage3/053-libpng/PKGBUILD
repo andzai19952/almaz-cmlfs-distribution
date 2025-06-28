@@ -1,0 +1,31 @@
+pkgname=libpng
+pkgver=1.6.46
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://downloads.sourceforge.net/${pkgname}/${pkgname}-${pkgver}.tar.xz
+	https://downloads.sourceforge.net/sourceforge/libpng-apng/libpng-1.6.46-apng.patch.gz
+	https://github.com/chimera-linux/cports/raw/master/main/libpng/patches/zlib-ng-test.patch)
+
+prepare() {
+    cd $pkgname-$pkgver
+    patch -Np1 -i $srcdir/zlib-ng-test.patch
+    gzip -cd $srcdir/libpng-1.6.46-apng.patch.gz | patch -p1
+}
+
+build() {
+    cd $pkgname-$pkgver
+    CC=clang CXX=clang++ ./configure --prefix=/usr     \
+            --disable-static 
+    make
+}
+
+package() {
+    cd $pkgname-$pkgver
+    make DESTDIR=$pkgdir install
+    mkdir -pv $pkgdir/usr/share/doc/$pkgname-$pkgver
+    cp -v README libpng-manual.txt $pkgdir/usr/share/doc/$pkgname-$pkgver
+}

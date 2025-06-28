@@ -1,0 +1,23 @@
+pkgname=xtrans
+pkgver=1.5.2
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://www.x.org/pub/individual/lib/${pkgname}-${pkgver}.tar.xz)
+
+build() {
+    cd $pkgname-$pkgver
+    CC=clang CXX=clang++ ./configure --prefix=/usr     \
+            --sysconfdir=/etc \
+            --localstatedir=/var \
+            --disable-static
+    make
+}
+
+package() {
+    cd $pkgname-$pkgver
+    make DESTDIR=$pkgdir install
+}

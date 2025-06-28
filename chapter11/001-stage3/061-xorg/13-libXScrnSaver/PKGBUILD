@@ -1,0 +1,24 @@
+pkgname=libxsrcnsaver
+_pkgname=libXScrnSaver
+pkgver=1.2.4
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://www.x.org/pub/individual/lib/libXScrnSaver-1.2.4.tar.xz)
+
+build() {
+    cd ${_pkgname}-${pkgver}
+    CC=clang CXX=clang++ ./configure --prefix=/usr     \
+            --sysconfdir=/etc \
+            --localstatedir=/var \
+            --disable-static
+    make
+}
+
+package() {
+    cd ${_pkgname}-${pkgver}
+    make DESTDIR=${pkgdir} install
+}

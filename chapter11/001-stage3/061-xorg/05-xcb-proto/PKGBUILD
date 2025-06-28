@@ -1,0 +1,27 @@
+pkgname=xcb-proto
+pkgver=1.17.0
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=( https://xorg.freedesktop.org/archive/individual/proto/${pkgname}-${pkgver}.tar.xz)
+
+prepare() {
+    cd $pkgname-$pkgver
+}
+
+build() {
+    cd $pkgname-$pkgver
+    CC=clang CXX=clang++ ./configure --prefix=/usr     \
+            --sysconfdir=/etc \
+	    --localstatedir=/var \
+            --disable-static 
+    make
+}
+
+package() {
+    cd $pkgname-$pkgver
+    make DESTDIR=$pkgdir install
+}

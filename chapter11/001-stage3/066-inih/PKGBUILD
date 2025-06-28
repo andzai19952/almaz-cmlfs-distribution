@@ -1,0 +1,23 @@
+pkgname=inih
+pkgver=60
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://github.com/benhoyt/${pkgname}/archive/r${pkgver}/${pkgname}-r${pkgver}.tar.gz)
+
+build() {
+    cd $pkgname-r$pkgver
+    mkdir build
+    cd    build
+
+    meson setup --prefix=/usr --buildtype=release ..
+    ninja
+}
+
+package() {
+    cd $pkgname-r$pkgver
+    DESTDIR=$pkgdir ninja -C build install
+}

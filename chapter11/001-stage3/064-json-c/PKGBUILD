@@ -1,0 +1,29 @@
+pkgname=json-c
+pkgver=0.18
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://s3.amazonaws.com/json-c_releases/releases/${pkgname}-${pkgver}.tar.gz)
+
+build() {
+    cd $pkgname-$pkgver
+    mkdir build
+    cd    build
+
+    CC=clang CXX=clang++ LD=ld.lld cmake -DCMAKE_POLICY_VERSION_MINIMUM=4.0 -D CMAKE_INSTALL_PREFIX=/usr \
+      -D CMAKE_BUILD_TYPE=Release  \
+      -D BUILD_STATIC_LIBS=ON     \
+      -D ENABLE_THREADING=ON -D DISABLE_WERROR=ON \
+      -G Ninja ..
+    ninja 
+}
+
+package() {
+    cd $pkgname-$pkgver
+    DESTDIR=$pkgdir ninja -C build install
+    mkdir -pv $pkgdir/usr/lib/pkgconfig
+    cp -v build/*.pc $pkgdir/usr/lib/pkgconfig/
+}

@@ -1,0 +1,34 @@
+pkgname=cmake
+pkgver=4.0.3
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://www.cmake.org/files/v4.0/cmake-${pkgver}.tar.gz
+	https://github.com/chimera-linux/cports/raw/master/main/${pkgname}/patches/default-install-lib.patch)
+
+prepare() {
+    cd $pkgname-$pkgver
+    patch -Np1 -i $srcdir/default-install-lib.patch
+}
+
+build() {
+    cd $pkgname-$pkgver
+    CC=clang CXX=clang++ ./configure --prefix=/usr     \
+    	    --mandir=/share/man \
+            --docdir=/share/doc/cmake \
+            --generator=Ninja \
+            --system-libarchive \
+            --system-zlib \
+            --system-bzip2 \
+            --system-liblzma \
+            --system-zstd 
+    ninja
+}
+
+package() {
+    cd $pkgname-$pkgver
+    DESTDIR=$pkgdir ninja install
+}

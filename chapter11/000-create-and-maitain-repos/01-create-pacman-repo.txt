@@ -1,0 +1,52 @@
+After first successful build of cmlfs, you may want to organize your built packages to repository.
+
+How to do this with pacman?
+
+1. Copy all your built packages to future repo location:
+cd <place with packages>
+cp -v *.pkg.tar.xz <place for repo>
+
+It is highly recommended to create <place for repo> with next structure:
+os/$arch/$packages_location
+
+
+2. Create user repo database in <place for repo>:
+repo-add core.db.tar.gz
+
+3. Add files to db:
+repo-add core.db.tar.gz *.pkg,tar.xz
+
+4. Due to our current stage downloading program doesn't understand symbolic links, copy db to the link.
+rm core.{db,files}
+cp core.db.tar.gz core.db
+cp core.files.tar.gz core.files
+
+5. The easiest path to create a hosting for your new repo is to create git repo.
+cd <place for repo>/../../
+git init
+git remote add origin https://<your-wonderful-repo-url>
+git add .
+git commit -m "Initial commit"
+git push -u origin master
+
+6. Add address of raw access to your files to /etc/pacman.conf:
+
+[core]
+#SigLevel = Required
+Server = https://gitflic.ru/project/andzai1995/almaz-$repo-repo/blob/raw?file=os/$arch/
+# The file referenced here should contain a list of 'Server = ' lines.
+#Include = /etc/pacman.d/mirrorlist
+
+#[extra]
+#SigLevel = Required
+Server = https://gitflic.ru/project/andzai1995/almaz-$repo-repo/blob/raw?file=os/$arch/
+# The file referenced here should contain a list of 'Server = ' lines.
+#Include = /etc/pacman.d/mirrorlist
+
+7. Uncomment XferCommand:
+
+XferCommand = /usr/bin/wget --passive-ftp -c -O %o %u
+
+8. Update package lists:
+
+pacman -Syu

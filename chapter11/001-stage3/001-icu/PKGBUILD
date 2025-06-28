@@ -1,0 +1,37 @@
+pkgname=icu
+pkgver=77.1
+_pkgver=77_1
+pkgrel=1
+pkgdesc="Robust and fully-featured Unicode libraries"
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(${pkgname}4c-$_pkgver-src.tgz
+	build.patch
+	failing-tests.patch
+	failing-tests2.patch
+	pc.patch
+	standardize-vtzone-output.patch)
+
+prepare() {
+    cd $pkgname
+    patch -Np1 -i $srcdir/build.patch
+    patch -Np1 -i $srcdir/failing-tests.patch
+    patch -Np1 -i $srcdir/failing-tests2.patch
+    patch -Np1 -i $srcdir/pc.patch
+    patch -Np1 -i $srcdir/standardize-vtzone-output.patch
+}
+
+build() {
+    cd $pkgname/source
+    CC=clang CXX=clang++ ./configure --prefix=/usr \
+	--with-data-packaging=archive \
+	--enable-static
+    make
+}
+
+package() {
+    cd $pkgname/source
+    make DESTDIR=$pkgdir install
+}

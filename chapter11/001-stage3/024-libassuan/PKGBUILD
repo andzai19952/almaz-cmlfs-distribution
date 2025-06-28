@@ -1,0 +1,27 @@
+pkgname=libassuan
+pkgver=3.0.2
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=($pkgname-$pkgver.tar.bz2)
+
+build() {
+    cd $pkgname-$pkgver
+    CC=clang CXX=clang++ ./configure --prefix=/usr 
+    make
+    make -C doc html
+    makeinfo --html --no-split -o doc/assuan_nochunks.html doc/assuan.texi
+    makeinfo --plaintext       -o doc/assuan.txt           doc/assuan.texi
+}
+
+package() {
+    cd $pkgname-$pkgver
+    make DESTDIR=$pkgdir install
+    install -v -dm755   $pkgdir/usr/share/doc/$pkgname-$pkgver/html
+    install -v -m644 doc/assuan.html/* $pkgdir/usr/share/doc/$pkgname-$pkgver/html
+    install -v -m644 doc/assuan_nochunks.html $pkgdir/usr/share/doc/$pkgname-$pkgver
+    install -v -m644 doc/assuan.{txt,texi} $pkgdir/usr/share/doc/$pkgname-$pkgver
+}

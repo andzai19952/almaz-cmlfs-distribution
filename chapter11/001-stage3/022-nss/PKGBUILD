@@ -1,0 +1,48 @@
+pkgname=nss
+pkgver=3.110
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=($pkgname-$pkgver.tar.gz
+	clang-ias.patch
+	native-nsinstall-cflags.patch
+	nss-standalone-1.patch
+	ppc64_disable_broken_stuff.patch
+	respect-ldflags.patch
+)
+
+prepare() {
+    cd $pkgname-$pkgver
+    patch -Np1 -i $srcdir/nss-standalone-1.patch
+    patch -Np1 -i $srcdir/clang-ias.patch
+    patch -Np1 -i $srcdir/native-nsinstall-cflags.patch
+    patch -Np1 -i $srcdir/ppc64_disable_broken_stuff.patch
+    patch -Np1 -i $srcdir/respect-ldflags.patch
+}
+
+build() {
+    cd $pkgname-$pkgver/nss
+    CC=clang CXX=clang++ make BUILD_OPT=1 NSPR_LIB_DIR=/usr/lib \
+ 	 NSPR_INCLUDE_DIR=/usr/include/nspr  \
+  	USE_SYSTEM_ZLIB=1                   \
+  	ZLIB_LIBS=-lz                       \
+  	NSS_ENABLE_WERROR=0                 \
+  	$([ $(uname -m) = x86_64 ] && echo USE_64=1) \
+  	$([ -f /usr/include/sqlite3.h ] && echo NSS_USE_SYSTEM_SQLITE=1)
+}
+
+package() {
+    cd $pkgname-$pkgver/dist
+    
+    mkdir -pv $pkgdir/usr/{bin,lib/pkgconfig}
+    install -v -m755 Linux*/lib/*.so              $pkgdir/usr/lib              
+    install -v -m644 Linux*/lib/{*.chk,libcrmf.a} $pkgdir/usr/lib              
+    install -v -m755 -d                           $pkgdir/usr/include/nss      
+    cp -v -RL {public,private}/nss/*              $pkgdir/usr/include/nss      
+    install -v -m755 Linux*/bin/{certutil,nss-config,pk12util} $pkgdir/usr/bin
+
+    install -v -m644 Linux*/lib/pkgconfig/nss.pc  $pkgdir/usr/lib/pkgconfig
+}

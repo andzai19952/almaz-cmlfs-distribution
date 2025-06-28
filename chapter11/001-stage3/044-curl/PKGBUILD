@@ -1,0 +1,50 @@
+pkgname=curl
+pkgver=8.13.0
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=($pkgname-$pkgver.tar.xz)
+
+build() {
+    cd $pkgname-$pkgver
+    CC=clang CXX=clang++ ./configure --prefix=/usr     \
+            --sysconfdir=/etc \
+            --disable-static  \
+	    --disable-optimize \
+            --enable-httpsrr \
+            --enable-ipv6 \
+    	    --enable-threaded-resolver \
+            --enable-websockets \
+            --with-ca-path=/etc/ssl/certs \
+    	    --with-fish-functions-dir=/usr/share/fish/vendor_completions.d \
+    	    --with-libidn2 \
+    	    --with-libpsl \
+    	    --with-libssh2 \
+    	    --with-nghttp2 \
+    	    --with-nghttp3 \
+    	    --with-openssl-quic \
+	    --with-ssl \
+    	    --with-zlib \
+    	    --with-zsh-functions-dir=/usr/share/zsh/site-functions/ \
+    	    --with-zstd \
+    	    ac_cv_path_NROFF=/usr/bin/mandoc \
+    	    ac_cv_sizeof_off_t=8 
+    make
+}
+
+package() {
+    cd $pkgname-$pkgver
+    make DESTDIR=$pkgdir install
+    rm -rf docs/examples/.deps
+
+    find docs \( -name Makefile\* -o  \
+             -name \*.1       -o  \
+             -name \*.3       -o  \
+             -name CMakeLists.txt \) -delete
+
+    mkdir -pv $pkgdir/usr/share/doc/$pkgname-$pkgver
+    cp -v -R docs -T $pkgdir/usr/share/doc/$pkgname-$pkgver
+}

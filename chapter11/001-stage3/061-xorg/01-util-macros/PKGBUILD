@@ -1,0 +1,27 @@
+pkgname=util-macros
+pkgver=1.20.2
+pkgrel=1
+pkgdesc="X.org autotools macros"
+arch=('x86_64')
+url=""
+license=('MIT')
+backup=()
+source=(https://www.x.org/pub/individual/util/${pkgname}-${pkgver}.tar.xz)
+
+prepare() {
+    cd $pkgname-$pkgver
+}
+
+build() {
+    cd $pkgname-$pkgver
+    CC=clang CXX=clang++ ./configure --prefix=/usr     \
+            --sysconfdir=/etc \
+	    --localstatedir=/var \
+            --disable-static 
+    make
+}
+
+package() {
+    cd $pkgname-$pkgver
+    make DESTDIR=$pkgdir install
+}

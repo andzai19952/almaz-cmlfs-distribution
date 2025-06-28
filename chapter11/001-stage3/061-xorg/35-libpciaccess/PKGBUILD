@@ -1,0 +1,22 @@
+pkgname=libpciaccess
+pkgver=0.18.1
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://www.x.org/pub/individual/lib/${pkgname}-${pkgver}.tar.xz)
+
+build() {
+    cd $pkgname-$pkgver
+    mkdir build
+    cd    build
+    meson setup --prefix=/usr --buildtype=release ..
+    ninja
+}
+
+package() {
+    cd $pkgname-$pkgver
+    DESTDIR=$pkgdir ninja -C build install
+}

@@ -1,0 +1,25 @@
+pkgname=keyutils
+pkgver=1.6.3
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=($pkgname-$pkgver.tar.gz
+        keyutils-flags.patch)
+
+prepare() {
+    cd $pkgname-$pkgver
+    patch -Np1 -i $srcdir/keyutils-flags.patch
+}
+
+build() {
+    cd $pkgname-$pkgver
+    CC=clang CXX=clang++ LDFLAGS=-Wl,--undefined-version make NO_ARLIB=1 LIBDIR=/usr/lib USRLIBDIR=/usr/lib BINDIR=/usr/bin SBINDIR=/usr/bin
+}
+
+package() {
+    cd $pkgname-$pkgver
+    CC=clang CXX=clang++ LDFLAGS=-Wl,--undefined-version make NO_ARLIB=1 LIBDIR=/usr/lib USRLIBDIR=/usr/lib BINDIR=/usr/bin SBINDIR=/usr/bin DESTDIR=$pkgdir install
+}

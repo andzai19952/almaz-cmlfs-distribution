@@ -1,0 +1,33 @@
+pkgname=libpwquality
+pkgver=1.4.5
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://github.com/libpwquality/libpwquality/releases/download/$pkgname-$pkgver/$pkgname-$pkgver.tar.bz2
+	https://github.com/chimera-linux/cports/raw/master/main/libpwquality/patches/setuptools.patch)
+
+prepare() {
+    cd $pkgname-$pkgver
+    patch -Np1 -i $srcdir/setuptools.patch
+    autoreconf -fvi
+}
+
+build() {
+    cd $pkgname-$pkgver
+    CC=clang CXX=clang++ ./configure --prefix=/usr     \
+            --sysconfdir=/etc \
+            --disable-static \
+	    --enable-pam \
+    	    --with-securedir=/usr/lib/security 
+    make
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir $PWD/python
+}
+
+package() {
+    cd $pkgname-$pkgver
+    make DESTDIR=$pkgdir install
+    pip3 install --no-index --find-links dist --no-user pwquality --root=$pkgdir
+}

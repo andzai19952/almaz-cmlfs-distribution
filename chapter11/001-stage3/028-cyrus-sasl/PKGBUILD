@@ -1,0 +1,50 @@
+pkgname=cyrus-sasl
+pkgver=2.1.28
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=($pkgname-$pkgver.tar.gz
+	cyrus-sasl-2.1.28-fix-configure-time-check.patch)
+
+prepare() {
+    cd $pkgname-$pkgver
+    autoreconf -fvi
+    patch -Np1 -i $srcdir/cyrus-sasl-2.1.28-fix-configure-time-check.patch
+}
+
+build() {
+    cd $pkgname-$pkgver
+    CC=clang CXX=clang++ ./configure --prefix=/usr     \
+		--sysconfdir=/etc \
+                --enable-cram \
+    		--enable-digest \
+    		--enable-auth-sasldb \
+    		--enable-plain \
+    		--enable-anon \
+    		--enable-login \
+    		--enable-gssapi \
+    		--enable-ntlm \
+    		--with-configdir=/etc/sasl2:/etc/sasl:/usr/lib/sasl2 \
+    		--disable-otp \
+    		--disable-srp \
+    		--disable-srp-setpass \
+    		--disable-krb4 \
+    		--with-devrandom=/dev/random \
+    		--with-dblib=lmdb                   \
+            	--with-dbpath=/var/lib/sasl/sasldb2 \
+            	--with-sphinx-build=no              \
+            	--with-saslauthd=/var/run/saslauthd
+    make
+}
+
+package() {
+    cd $pkgname-$pkgver
+    make DESTDIR=$pkgdir install
+    install -v -dm755                          $pkgdir/usr/share/doc/cyrus-sasl-2.1.28/html
+    install -v -m644  saslauthd/LDAP_SASLAUTHD $pkgdir/usr/share/doc/cyrus-sasl-2.1.28     
+    install -v -m644  doc/legacy/*.html        $pkgdir/usr/share/doc/cyrus-sasl-2.1.28/html
+    install -v -dm700 $pkgdir/var/lib/sasl
+}

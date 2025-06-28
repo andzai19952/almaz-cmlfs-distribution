@@ -1,0 +1,12 @@
+diff -ruN keyutils-1.6.3.orig/Makefile keyutils-1.6.3/Makefile
+--- keyutils-1.6.3.orig/Makefile	2020-07-07 19:04:37.000000000 +0300
++++ keyutils-1.6.3/Makefile	2025-06-21 23:02:16.079766303 +0300
+@@ -1,6 +1,6 @@
+ CPPFLAGS	:= -I.
+-CFLAGS		:= -g -Wall -Werror
+-CXXFLAGS	:= -g -Wall -Werror
++CFLAGS		:= -g -Wall -Wno-error
++CXXFLAGS	:= -g -Wall -Wno-error
+ INSTALL		:= install
+ DESTDIR		:=
+ SPECFILE	:= keyutils.spec

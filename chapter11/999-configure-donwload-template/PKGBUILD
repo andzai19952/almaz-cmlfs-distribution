@@ -1,0 +1,35 @@
+pkgname=libuv
+pkgver=1.50.0
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://dist.libuv.org/dist/v${pkgver}/libuv-v${pkgver}.tar.gz
+	https://github.com/chimera-linux/cports/raw/master/main/libuv/patches/disable-fs-chown.patch
+	https://github.com/chimera-linux/cports/raw/master/main/libuv/patches/disable-metrics_pool_events-test.patch
+	https://github.com/chimera-linux/cports/raw/master/main/libuv/patches/disable-setuid-test.patch
+	https://github.com/chimera-linux/cports/raw/master/main/libuv/patches/disable-tcp-connect6-link-local.patch)
+
+prepare() {
+    cd $pkgname-v$pkgver
+    patch -Np1 -i $srcdir/disable-fs-chown.patch
+    patch -Np1 -i $srcdir/disable-metrics_pool_events-test.patch
+    patch -Np1 -i $srcdir/disable-setuid-test.patch
+    patch -Np1 -i $srcdir/disable-tcp-connect6-link-local.patch
+}
+
+build() {
+    cd $pkgname-v$pkgver
+    sh ./autogen.sh
+    CC=clang CXX=clang++ ./configure --prefix=/usr     \
+            --sysconfdir=/etc \
+            --disable-static 
+    make
+}
+
+package() {
+    cd $pkgname-v$pkgver
+    make DESTDIR=$pkgdir install
+}

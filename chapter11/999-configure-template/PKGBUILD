@@ -1,0 +1,25 @@
+pkgname=libtirpc
+pkgver=1.3.6
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=($pkgname-$pkgver.tar.bz2)
+
+build() {
+    cd $pkgname-$pkgver
+    export LDFLAGS=-Wl,--undefined-version
+    CC=clang CXX=clang++ ./configure --prefix=/usr     \
+            --sysconfdir=/etc \
+            --disable-static  \
+            --disable-gssapi \
+	ax_cv_check_vscript_flag=--version-script
+    make
+}
+
+package() {
+    cd $pkgname-$pkgver
+    make DESTDIR=$pkgdir install
+}

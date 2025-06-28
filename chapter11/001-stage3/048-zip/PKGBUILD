@@ -1,0 +1,35 @@
+pkgname=zip
+pkgver=3.0
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://downloads.sourceforge.net/infozip/zip30.tar.gz
+	https://github.com/chimera-linux/cports/raw/master/main/zip/patches/exec-stack.patch
+	https://github.com/chimera-linux/cports/raw/master/main/zip/patches/fix_install.patch
+	https://github.com/chimera-linux/cports/raw/master/main/zip/patches/format-security.patch
+	https://github.com/chimera-linux/cports/raw/master/main/zip/patches/reproducible-build.patch
+	https://github.com/chimera-linux/cports/raw/master/main/zip/patches/zip-3.0-clang-15-configure-tests.patch
+	https://github.com/chimera-linux/cports/raw/master/main/zip/patches/zipnote.patch)
+
+prepare() {
+    cd ${pkgname}30
+    patch -Np1 -i $srcdir/exec-stack.patch
+    patch -Np1 -i $srcdir/fix_install.patch 
+    patch -Np1 -i $srcdir/format-security.patch
+    patch -Np1 -i $srcdir/reproducible-build.patch
+    patch -Np1 -i $srcdir/zip-3.0-clang-15-configure-tests.patch
+    patch -Np1 -i $srcdir/zipnote.patch
+}
+
+build() {
+    cd ${pkgname}30
+    CC=clang CXX=clang++ make -f unix/Makefile generic
+}
+
+package() {
+    cd ${pkgname}30
+    make DESTDIR=$pkgdir prefix=/usr MANDIR=/usr/share/man/man1 -f unix/Makefile install
+}

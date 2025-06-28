@@ -1,0 +1,28 @@
+pkgname=lmdb
+_pkgname=LMDB
+pkgver=0.9.33
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://git.openldap.org/openldap/openldap/-/archive/LMDB_{pkgver}/openldap-${_pkgname}_$pkgver.tar.gz
+	fuckingmakefiles.patch)
+
+prepare() {
+    cd openldap-${_pkgname}_$pkgver
+    patch -Np1 -i $srcdir/fuckingmakefiles.patch
+}
+
+build() {
+    cd openldap-${_pkgname}_$pkgver
+    cd libraries/liblmdb
+    make            
+    sed -i 's| liblmdb.a||' Makefile
+}
+
+package() {
+    cd openldap-${_pkgname}_$pkgver/libraries/liblmdb
+    make prefix=$pkgdir/usr install
+}

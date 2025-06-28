@@ -1,0 +1,56 @@
+pkgname=openldap
+pkgver=2.6.9
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=($pkgname-$pkgver.tgz
+	$pkgname-$pkgver-consolidated-1.patch)
+
+prepare() {
+    cd $pkgname-$pkgver
+    patch -Np1 -i $srcdir/$pkgname-$pkgver-consolidated-1.patch
+}
+
+build() {
+    cd $pkgname-$pkgver
+    export LDFLAGS=-Wl,--undefined-version
+    CC=clang CXX=clang++ ./configure --prefix=/usr     \
+            --sysconfdir=/etc \
+   	    --localstatedir=/var  \
+            --libexecdir=/usr/lib \
+            --disable-static      \
+            --disable-debug       \
+            --with-tls=openssl    \
+            --with-cyrus-sasl     \
+            --without-systemd     \
+            --enable-dynamic      \
+            --enable-crypt        \
+            --enable-spasswd      \
+            --enable-slapd        \
+            --enable-modules      \
+            --enable-rlookups     \
+            --enable-backends=mod \
+            --disable-sql         \
+            --disable-wt          \
+            --enable-overlays=mod \
+	ax_cv_check_vscript_flag=--version-script
+    make depend
+    make
+}
+
+package() {
+    cd $pkgname-$pkgver
+    make DESTDIR=$pkgdir install
+    sed -e "s/\.la/.so/" -i $pkgdir/etc/openldap/slapd.{conf,ldif}{,.default}
+    install -v -dm700 -g ldap -o ldap $pkgdir/var/lib/openldap
+
+    install -v -dm700 -g ldap -o ldap $pkgdir/etc/openldap/slapd.d 
+    chmod   -v    640     $pkgdir/etc/openldap/slapd.{conf,ldif}   
+    chown   -v  root:ldap $pkgdir/etc/openldap/slapd.{conf,ldif}   
+
+    install -v -dm755 $pkgdir/usr/share/doc/$pkgname-$pkgver 
+    cp -vfr doc/{drafts,rfc,guide} $pkgdir/usr/share/doc/$pkgname-$pkgver
+}

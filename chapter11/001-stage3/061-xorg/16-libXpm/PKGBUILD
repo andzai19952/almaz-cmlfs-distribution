@@ -1,0 +1,26 @@
+pkgname=libxpm
+_pkgname=libXpm
+pkgver=3.5.17
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://www.x.org/pub/individual/lib/${_pkgname}-${pkgver}.tar.xz)
+
+build() {
+    cd ${_pkgname}-${pkgver}
+    CC=clang CXX=clang++ ./configure --prefix=/usr     \
+            --sysconfdir=/etc \
+            --localstatedir=/var \
+            --disable-static \
+            --docdir=/usr/share/doc/libXpm-3.5.17 \
+            --disable-open-zfile
+    make
+}
+
+package() {
+    cd ${_pkgname}-${pkgver}
+    make DESTDIR=${pkgdir} install
+}

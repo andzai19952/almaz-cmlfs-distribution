@@ -1,0 +1,49 @@
+pkgname=openssh
+pkgver=9.9.p2
+_pkgver=9.9p2
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=($pkgname-${_pkgver}.tar.gz
+	defaults.patch)
+
+prepare() {
+    cd $pkgname-${_pkgver}
+    patch -Np1 -i $srcdir/defaults.patch
+}
+
+build() {
+    cd $pkgname-$_pkgver
+    CC=clang CXX=clang++ ./configure --prefix=/usr     \
+	    --datadir=/usr/share/openssh \
+    	    --sysconfdir=/etc/ssh \
+    	    --disable-wtmp \
+    	    --disable-utmp \
+            --without-selinux \
+    	    --without-rpath \
+    	    --without-zlib-version-check \
+    	    --with-mantype=doc \
+     	    --with-pam \
+    	    --without-libedit \
+    	    --with-kerberos5 \
+    	    --with-pid-dir=/run \
+    	    --with-privsep-user=nobody \
+    	    --with-privsep-path=/var/lib/ssh \
+            --with-default-path=/usr/bin             \
+            --with-superuser-path=/usr/sbin:/usr/bin:/sbin:/bin \
+    	    --disable-strip \
+    	ac_cv_header_sys_cdefs_h=false
+    make
+}
+
+package() {
+    cd $pkgname-$_pkgver
+    make DESTDIR=$pkgdir install
+    install -v -m755    contrib/ssh-copy-id $pkgdir/usr/bin    
+    install -v -m644    contrib/ssh-copy-id.1 $pkgdir/usr/share/man/man1
+    install -v -m755 -d $pkgdir/usr/share/doc/$pkgname-$_pkgver
+    install -v -m644    INSTALL LICENCE OVERVIEW README* $pkgdir/usr/share/doc/$pkgname-$_pkgver
+}

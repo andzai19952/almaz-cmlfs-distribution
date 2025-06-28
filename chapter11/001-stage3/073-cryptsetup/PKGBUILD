@@ -1,0 +1,30 @@
+pkgname=cryptsetup
+pkgver=2.7.5
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://www.kernel.org/pub/linux/utils/cryptsetup/v2.7/$pkgname-$pkgver.tar.xz
+	https://github.com/chimera-linux/cports/raw/master/main/cryptsetup/patches/tests.patch)
+prepare() {
+    cd $pkgname-$pkgver
+    patch -Np1 -i $srcdir/tests.patch
+}
+
+build() {
+    cd $pkgname-$pkgver
+    CC=clang CXX=clang++ ./configure --prefix=/usr     \
+            --sysconfdir=/etc \
+	    --with-crypto_backend=openssl \
+    	    --enable-static-cryptsetup \
+     	    --disable-ssh-token \
+    	    --disable-asciidoc
+    make
+}
+
+package() {
+    cd $pkgname-$pkgver
+    make DESTDIR=$pkgdir install
+}

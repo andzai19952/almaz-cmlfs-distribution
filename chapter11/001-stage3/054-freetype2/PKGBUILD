@@ -1,0 +1,37 @@
+pkgname=freetype
+pkgver=2.13.3
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://downloads.sourceforge.net/freetype/${pkgname}-${pkgver}.tar.xz
+	https://downloads.sourceforge.net/freetype/${pkgname}-doc-${pkgver}.tar.xz
+	https://github.com/chimera-linux/cports/raw/master/main/freetype/patches/enable-subpixel-rendering.patch)
+
+prepare() {
+    cd $pkgname-$pkgver
+    patch -Np1 -i $srcdir/enable-subpixel-rendering.patch
+    tar -xf $srcdir/$pkgname-doc-$pkgver.tar.xz --strip-components=2 -C docs
+    sed -ri "s:.*(AUX_MODULES.*valid):\1:" modules.cfg
+
+    sed -r "s:.*(#.*SUBPIXEL_RENDERING) .*:\1:" -i include/freetype/config/ftoption.h
+}
+
+build() {
+    cd $pkgname-$pkgver
+    CC=clang CXX=clang++ ./configure --prefix=/usr     \
+            --sysconfdir=/etc \
+	    --enable-freetype-config \
+            --disable-static 
+    make
+}
+
+package() {
+    cd $pkgname-$pkgver
+    make DESTDIR=$pkgdir install
+    mkdir -pv $pkgdir/usr/share/doc/freetype-2.13.3
+    cp -v -R docs -T $pkgdir/usr/share/doc/freetype-2.13.3
+    rm -v $pkgdir/usr/share/doc/freetype-2.13.3/freetype-config.1
+}

@@ -1,0 +1,43 @@
+pkgname=glib
+pkgver=2.84.3
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://download.gnome.org/sources/glib/2.84/glib-${pkgver}.tar.xz
+	https://download.gnome.org/sources/gobject-introspection/1.84/gobject-introspection-1.84.0.tar.xz
+	https://github.com/chimera-linux/cports/raw/master/main/${pkgname}/patches/alwaysbash.patch
+	https://github.com/chimera-linux/cports/raw/master/main/${pkgname}/patches/deprecated-no-warn.patch
+	https://github.com/chimera-linux/cports/raw/master/main/${pkgname}/patches/girepository-no-pytests.patch
+	https://github.com/chimera-linux/cports/raw/master/main/${pkgname}/patches/no-desktop-file-utils.patch
+	https://www.linuxfromscratch.org/patches/blfs/12.3/glib-skip_warnings-1.patch
+	meson-c17.patch)
+
+prepare() {
+    cd $pkgname-$pkgver
+    patch -Np1 -i $srcdir/alwaysbash.patch
+    patch -Np1 -i $srcdir/deprecated-no-warn.patch
+    patch -Np1 -i $srcdir/girepository-no-pytests.patch
+    patch -Np1 -i $srcdir/no-desktop-file-utils.patch
+    #patch -Np1 -i $srcdir/glib-skip_warnings-1.patch
+    patch -Np1 -i $srcdir/meson-c17.patch
+}
+
+build() {
+    cd $pkgname-$pkgver
+    mkdir build
+    cd build
+    meson setup .. --prefix=/usr --buildtype=release       \
+      -D introspection=disabled \
+      -D glib_debug=disabled    \
+      -D man-pages=enabled      \
+      -D sysprof=disabled  
+    ninja
+}
+
+package() {
+    cd $pkgname-$pkgver
+    DESTDIR=$pkgdir ninja -C build install
+}

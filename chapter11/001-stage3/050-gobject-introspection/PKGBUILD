@@ -1,0 +1,26 @@
+pkgname=gobject-introspection
+pkgver=1.84.0
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://download.gnome.org/sources/gobject-introspection/1.84/gobject-introspection-1.84.0.tar.xz)
+
+prepare() {
+    cd $pkgname-$pkgver
+}
+
+build() {
+    cd $pkgname-$pkgver
+    mkdir build
+    cd build
+    meson setup .. --prefix=/usr --buildtype=release       
+    ninja
+}
+
+package() {
+    cd $pkgname-$pkgver
+    DESTDIR=$pkgdir ninja -C build install
+}

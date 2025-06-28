@@ -1,0 +1,21 @@
+pkgname=lsb-tools
+_pkgname=LSB-Tools
+pkgver=0.12
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=($_pkgname-$pkgver.tar.gz)
+
+build() {
+    cd $_pkgname-$pkgver
+    CC=clang CXX=clang++ make
+}
+
+package() {
+    cd $_pkgname-$pkgver
+    make DESTDIR=$pkgdir install
+    rm -v $pkgdir/usr/sbin/lsbinstall
+}

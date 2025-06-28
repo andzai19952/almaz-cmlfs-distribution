@@ -1,0 +1,22 @@
+pkgname=popt
+pkgver=1.19
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://ftp.osuosl.org/pub/rpm/popt/releases/popt-1.x/${pkgname}-${pkgver}.tar.gz)
+
+build() {
+    cd $pkgname-$pkgver
+    CC=clang CXX=clang++ ./configure --prefix=/usr     \
+            --sysconfdir=/etc \
+	    --enable-static
+    make
+}
+
+package() {
+    cd $pkgname-$pkgver
+    make DESTDIR=$pkgdir install
+}

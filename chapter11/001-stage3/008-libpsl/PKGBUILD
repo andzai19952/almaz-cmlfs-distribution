@@ -1,0 +1,20 @@
+pkgname=libpsl
+pkgver=0.21.5
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=($pkgname-$pkgver.tar.gz)
+
+build() {
+    cd $pkgname-$pkgver
+    meson build . --prefix=/usr --buildtype=release
+    ninja -C build
+}
+
+package() {
+    cd $pkgname-$pkgver/build
+    DESTDIR=$pkgdir ninja install
+}

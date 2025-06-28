@@ -1,0 +1,43 @@
+pkgname=mdadm
+pkgver=4.3
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://www.kernel.org/pub/linux/utils/raid/${pkgname}/${pkgname}-${pkgver}.tar.xz
+	https://github.com/chimera-linux/cports/raw/master/main/mdadm/patches/0001-fix-manpages.patch
+	https://github.com/chimera-linux/cports/raw/master/main/mdadm/patches/0003-host-name-in-default-mailfrom.patch
+	https://github.com/chimera-linux/cports/raw/master/main/mdadm/patches/0004-exit-gracefully-when-md-device-not-found.patch
+	https://github.com/chimera-linux/cports/raw/master/main/mdadm/patches/0005-sha1-includes.patch
+	https://github.com/chimera-linux/cports/raw/master/main/mdadm/patches/basename.patch
+	https://github.com/chimera-linux/cports/raw/master/main/mdadm/patches/falloc.patch
+	https://github.com/chimera-linux/cports/raw/master/main/mdadm/patches/fix-monitor-tv_sec.patch
+	https://github.com/chimera-linux/cports/raw/master/main/mdadm/patches/lfs64.patch
+	https://github.com/chimera-linux/cports/raw/master/main/mdadm/patches/limits.patch
+	https://github.com/chimera-linux/cports/raw/master/main/mdadm/patches/mdadm-include-sysmacros.patch)
+
+prepare() {
+    cd $pkgname-$pkgver
+    patch -Np1 -i $srcdir/0001-fix-manpages.patch
+    patch -Np1 -i $srcdir/0003-host-name-in-default-mailfrom.patch
+    patch -Np1 -i $srcdir/0004-exit-gracefully-when-md-device-not-found.patch
+    patch -Np1 -i $srcdir/0005-sha1-includes.patch
+    patch -Np1 -i $srcdir/basename.patch
+    patch -Np1 -i $srcdir/fix-monitor-tv_sec.patch
+    patch -Np1 -i $srcdir/lfs64.patch
+    patch -Np1 -i $srcdir/limits.patch             
+    patch -Np1 -i $srcdir/falloc.patch
+    patch -Np1 -i $srcdir/mdadm-include-sysmacros.patch
+}
+
+build() {
+    cd $pkgname-$pkgver
+    CC=clang CXX=clang++ make CWFLAGS= BINDIR=/usr/bin 
+}
+
+package() {
+    cd $pkgname-$pkgver
+    make DESTDIR=$pkgdir STRIP= PREFIX=/usr BINDIR=/usr/bin install
+}

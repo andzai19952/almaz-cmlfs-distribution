@@ -1,0 +1,29 @@
+pkgname=fuse
+pkgver=3.16.2
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=($pkgname-$pkgver.tar.gz
+	fuse.conf)
+
+build() {
+    cd $pkgname-$pkgver
+    meson build . --prefix=/usr --buildtype=release \
+	-Dexamples=false \
+	-Duseroot=false
+    ninja -C build
+}
+
+package() {
+    cd $pkgname-$pkgver/build
+    DESTDIR=$pkgdir ninja install
+    chmod u+s $pkgdir/usr/bin/fusermount3 
+    cd ..
+    mkdir -pv $pkgdir/usr/share/doc/$pkgname-$pkgver
+    cp -Rv doc/html -T $pkgdir/usr/share/doc/$pkgname-$pkgver
+    install -v -m644   doc/{README.NFS,kernel.txt} $pkgdir/usr/share/doc/$pkgname-$pkgver
+    install -v -m644 $srcdir/fuse.conf $pkgdir/etc
+}

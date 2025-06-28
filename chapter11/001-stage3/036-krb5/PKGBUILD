@@ -1,0 +1,32 @@
+pkgname=krb5
+pkgver=1.21.3
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=($pkgname-$pkgver.tar.gz)
+
+build() {
+    cd $pkgname-$pkgver
+    cd src
+    sed -i -e '/eq 0/{N;s/12 //}' plugins/kdb/db2/libdb2/test/run.test
+    CC=clang CXX=clang++ ./configure --prefix=/usr     \
+            --sysconfdir=/etc \
+            --localstatedir=/var/lib \
+            --runstatedir=/run       \
+            --with-system-et         \
+            --with-system-ss         \
+            --with-system-verto=no   \
+            --enable-dns-for-realm   \
+            --disable-rpath         
+    make
+}
+
+package() {
+    cd $pkgname-$pkgver/src
+    make DESTDIR=$pkgdir install
+    mkdir -pv $pkgdir/usr/share/doc/$pkgname-$pkgver
+    cp -vfr ../doc -T $pkgdir/usr/share/doc/$pkgname-$pkgver
+}

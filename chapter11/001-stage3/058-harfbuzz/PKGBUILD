@@ -1,0 +1,30 @@
+pkgname=harfbuzz
+pkgver=11.2.1
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://github.com/harfbuzz/harfbuzz/releases/download/$pkgver/$pkgname-$pkgver.tar.xz)
+
+build() {
+    cd $pkgname-$pkgver
+    mkdir build
+    cd build
+    meson setup ..             \
+      --prefix=/usr        \
+      --buildtype=release  \
+      -D graphite2=enabled \
+      -D glib=enabled \
+      -D freetype=enabled \
+      -D introspection=enabled \
+      -D icu=enabled \
+      -D docs=disabled
+    ninja
+}
+
+package() {
+    cd $pkgname-$pkgver/build
+    DESTDIR=$pkgdir ninja install
+}

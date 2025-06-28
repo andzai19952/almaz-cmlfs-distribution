@@ -1,0 +1,36 @@
+pkgname=xfsprogs
+pkgver=6.14.0
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://www.kernel.org/pub/linux/utils/fs/xfs/${pkgname}/${pkgname}-${pkgver}.tar.xz
+	https://github.com/chimera-linux/cports/raw/master/main/xfsprogs/patches/no-bash-and-chown.patch)
+prepare() {
+    cd $pkgname-$pkgver
+    patch -Np1 -i $srcdir/no-bash-and-chown.patch
+    sed -i 's/icu-i18n/icu-uc &/' configure
+}
+
+build() {
+    cd $pkgname-$pkgver
+    CC=clang CXX=clang++ CFLAGS="-DOVERRIDE_SYSTEM_STATX " ./configure --prefix=/usr     \
+            --sysconfdir=/etc \
+            --localstatedir=/var \
+            --disable-static \
+	    --enable-editline=no \
+            --enable-lib64=no 
+    CFLAGS="-DOVERRIDE_SYSTEM_STATX " make DEBUG=-DNDEBUG     \
+     INSTALL_USER=root  \
+     INSTALL_GROUP=root \
+     LOCAL_CONFIGURE_OPTIONS="--localstatedir=/var" 
+}
+
+package() {
+    cd $pkgname-$pkgver
+    make DESTDIR=$pkgdir PKG_DOC_DIR=/usr/share/doc/$pkgname-$pkgver install    
+    make DESTDIR=$pkgdir PKG_DOC_DIR=/usr/share/doc/$pkgname-$pkgver install-dev
+    rm -rfv $pkgdir/usr/lib/libhandle.{a,la}
+}
