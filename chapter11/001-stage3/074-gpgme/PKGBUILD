@@ -1,0 +1,38 @@
+pkgname=gpgme
+pkgver=1.24.3
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://www.gnupg.org/ftp/gcrypt/${pkgname}/${pkgname}-${pkgver}.tar.bz2
+	https://github.com/chimera-linux/cports/raw/master/main/gpgme/patches/drop-file-offset-bits.patch
+	https://github.com/chimera-linux/cports/raw/master/main/gpgme/patches/fix-requires-pkgconfig.patch
+	https://github.com/chimera-linux/cports/raw/master/main/gpgme/patches/lfs64.patch
+	https://github.com/chimera-linux/cports/raw/master/main/gpgme/patches/regen.patch
+	https://github.com/chimera-linux/cports/raw/master/main/gpgme/patches/time_t-is-64-bit.patch)
+
+prepare() {
+    cd $pkgname-$pkgver
+    patch -Np1 -i $srcdir/drop-file-offset-bits.patch
+    patch -Np1 -i $srcdir/fix-requires-pkgconfig.patch
+    patch -Np1 -i $srcdir/lfs64.patch
+    patch -Np1 -i $srcdir/regen.patch
+    patch -Np1 -i $srcdir/time_t-is-64-bit.patch
+}
+
+build() {
+    cd $pkgname-$pkgver
+    mkdir build && continue
+    cd build
+    CC=clang CXX=clang++ ../configure --prefix=/usr     \
+            --sysconfdir=/etc \
+	    --disable-gpg-test
+    make PYTHONS=
+}
+
+package() {
+    cd $pkgname-$pkgver/build
+    make DESTDIR=$pkgdir PYTHONS= install
+}

@@ -1,0 +1,36 @@
+pkgname=uasm
+_pkgname=UASM
+pkgver=2.57
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://github.com/Terraspace/UASM/archive/refs/tags/v${pkgver}r.tar.gz
+	https://github.com/chimera-linux/cports/raw/master/main/uasm/patches/modernize.patch
+	https://gitlab.archlinux.org/archlinux/packaging/packages/uasm/-/raw/main/uasm-nocolor)
+
+prepare() {
+    cd ${_pkgname}-${pkgver}r
+    patch -Np1 -i $srcdir/modernize.patch
+}
+
+build() {
+    cd ${_pkgname}-${pkgver}r
+    make -f Makefile-Linux-GCC-64.mak CC=clang
+}
+
+package() {
+    cd ${_pkgname}-${pkgver}r
+    install -vDm755 -t "$pkgdir/usr/bin" GccUnixR/uasm "$srcdir/uasm-nocolor"
+
+  # documentation
+    install -vDm644 -t "$pkgdir/usr/share/doc/$pkgname" {Readme,History}.txt \
+    README.md \
+    Doc/* 
+
+  # license
+    install -vDm644 -t "$pkgdir/usr/share/licenses/$pkgname" License.txt
+
+}

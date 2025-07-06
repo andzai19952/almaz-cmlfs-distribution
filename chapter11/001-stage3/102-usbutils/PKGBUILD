@@ -1,0 +1,25 @@
+pkgname=usbutils
+pkgver=018
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://kernel.org/pub/linux/utils/usb/${pkgname}/${pkgname}-${pkgver}.tar.xz)
+
+build() {
+    cd $pkgname-$pkgver
+    mkdir build && continue
+    cd    build
+
+    meson setup ..            \
+      --prefix=/usr       \
+      --buildtype=release 
+    ninja
+}
+
+package() {
+    cd $pkgname-$pkgver
+    DESTDIR=${pkgdir} ninja -C build install
+}

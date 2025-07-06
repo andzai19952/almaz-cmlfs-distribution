@@ -1,0 +1,83 @@
+change-id = 140732
+
+[llvm]
+ninja = false
+link-shared = false
+static-libstdcpp = false
+use-libcxx = true
+
+[build]
+
+description = 'Almaz Linux'
+
+build = x86_64-pc-linux-musl
+host = x86_64-pc-linux-musl
+target = x86_64-pc-linux-musl
+
+cargo = '/usr/bin/cargo'
+rustc = '/usr/bin/rustc'
+
+docs = false
+
+python = 'python'
+
+locked-deps = true
+vendor = true
+
+extended = false
+
+tools = ["cargo",
+  "rustdoc",
+  "rust-analyzer-proc-macro-srv",
+  "analysis",
+]
+
+profiler = false
+
+local-rebuild = false
+
+[install]
+
+prefix = '/usr'
+
+[rust]
+
+optimize = true
+debug = false
+backtrace-on-ice = true
+codegen-units = 1
+codegen-units-std = 1
+
+debuginfo-level = 0
+debuginfo-level-std = 0
+
+lto = thin
+
+incremental = false
+
+channel = 'stable'
+
+rpath = true
+
+frame-pointers = true
+
+deny-warnings = false
+
+llvm-libunwind = 'system'
+
+[dist]
+
+vendor = false
+src-tarball = true
+compression-formats = ['gz']
+compression-profile = 'fast'
+
+[target.x86_64-pc-linux-musl]
+
+cc = '/usr/bin/clang'
+cxx = '/usr/bin/clang++'
+ar = '/usr/bin/llvm-ar'
+ranlib = '/usr/bin/llvm-ranlib'
+linker = '/usr/bin/ld.lld'
+llvm-config = '/usr/bin/llvm-config'
+crt-static = false

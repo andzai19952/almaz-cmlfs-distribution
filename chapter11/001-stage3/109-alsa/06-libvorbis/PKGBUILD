@@ -1,0 +1,21 @@
+pkgname=libvorbis
+pkgver=1.3.7
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://downloads.xiph.org/releases/vorbis/${pkgname}-${pkgver}.tar.xz)
+
+build() {
+    cd $pkgname-$pkgver
+    CC=clang CXX=clang++ ./configure --prefix=/usr \
+		--disable-static
+    make
+}
+
+package() {
+    cd $pkgname-$pkgver
+    make DESTDIR=$pkgdir install
+}

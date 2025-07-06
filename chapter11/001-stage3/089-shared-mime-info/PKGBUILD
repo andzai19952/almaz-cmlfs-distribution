@@ -1,0 +1,22 @@
+pkgname=shared-mime-info
+pkgver=2.4
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://gitlab.freedesktop.org/xdg/$pkgname/-/archive/$pkgver/$pkgname-$pkgver.tar.gz)
+
+build() {
+    cd $pkgname-$pkgver
+    mkdir build && continue
+    cd build
+    meson setup .. --prefix=/usr --buildtype=release -D update-mimedb=true
+    ninja
+}
+
+package() {
+    cd $pkgname-$pkgver
+    DESTDIR=$pkgdir ninja -C build install
+}

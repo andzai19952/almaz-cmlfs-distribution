@@ -1,0 +1,46 @@
+pkgname=mesa
+pkgver=25.1.4
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://mesa.freedesktop.org/archive/${pkgname}-${pkgver}.tar.xz
+	https://github.com/chimera-linux/cports/raw/master/main/mesa/patches/0001-radeonsi-On-Aarch64-force-persistent-buffers-to-GTT.patch
+	https://github.com/chimera-linux/cports/raw/master/main/mesa/patches/disable-ppc64-asm.patch
+	https://github.com/chimera-linux/cports/raw/master/main/mesa/patches/musl-stacksize.patch
+	https://github.com/chimera-linux/cports/raw/master/main/mesa/patches/vec-clang.patch)
+
+prepare() {
+    cd $pkgname-$pkgver
+    patch -Np1 -i $srcdir/0001-radeonsi-On-Aarch64-force-persistent-buffers-to-GTT.patch
+    patch -Np1 -i $srcdir/disable-ppc64-asm.patch
+    patch -Np1 -i $srcdir/musl-stacksize.patch
+    patch -Np1 -i $srcdir/vec-clang.patch
+}
+
+build() {
+    cd $pkgname-$pkgver
+    mkdir build && continue
+    cd build
+
+    meson setup ..                 \
+      --prefix=/usr    \
+      --buildtype=release      \
+      -D platforms=x11,wayland \
+      -D gallium-drivers=auto  \
+      -D vulkan-drivers=auto   \
+      -D valgrind=disabled     \
+      -D video-codecs=all      \
+      -D libunwind=disabled 
+    ninja
+}
+
+package() {
+    cd $pkgname-$pkgver
+    DESTDIR=$pkgdir ninja -C build install
+    #mv ${pkgdir}/usr/lib{64,}
+    #mkdir -pv $pkgdir/usr/lib/pkgconfig
+    #cp build/meson-private/*.pc $pkgdir/usr/lib/pkgconfig/
+}

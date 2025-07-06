@@ -1,0 +1,35 @@
+pkgname=7z
+_pkgname=7zip
+pkgver=24.09
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://github.com/ip7z/7zip/archive/${pkgver}/${_pkgname}-${pkgver}.tar.gz
+	#https://github.com/chimera-linux/cports/raw/master/main/7zip/patches/7-zip-flags.patch
+	flags.patch)
+
+prepare() {
+    cd $_pkgname-$pkgver
+    patch -Np1 -i ${srcdir}/flags.patch
+}
+
+build() {
+    cd $_pkgname-$pkgver
+    for i in Bundles/{Alone,Alone7z,Format7zF,SFXCon} UI/Console; do make -C CPP/7zip/$i -f ../../cmpl_clang_x64.mak ; done
+}
+
+package() {
+    cd $_pkgname-$pkgver
+    install -vDm755 CPP/7zip/Bundles/Alone{/b/g/7za,7z/b/g/7zr} \
+                CPP/7zip/Bundles/Format7zF/b/g/7z.so        \
+                CPP/7zip/UI/Console/b/g/7z                  \
+                -t ${pkgdir}/usr/lib/7zip/                             
+
+    install -vm755 CPP/7zip/Bundles/SFXCon/b/g/7zCon \
+               ${pkgdir}/usr/lib/7zip/7zCon.sfx          
+
+    cp -rv DOC -T ${pkgdir}/usr/share/doc/7zip-24.09
+}

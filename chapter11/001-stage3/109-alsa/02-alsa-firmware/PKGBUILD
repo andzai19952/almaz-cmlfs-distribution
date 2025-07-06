@@ -1,0 +1,25 @@
+pkgname=alsa-firmware
+pkgver=1.2.4
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://www.alsa-project.org/files/pub/firmware/${pkgname}-${pkgver}.tar.bz2
+	https://gitweb.gentoo.org/repo/gentoo.git/plain/sys-firmware/alsa-firmware/files/alsa-firmware-1.2.4-musl.patch)
+prepare() {
+    cd $pkgname-$pkgver
+    patch -Np1 -i $srcdir/alsa-firmware-1.2.4-musl.patch
+}
+
+build() {
+    cd $pkgname-$pkgver
+    CC=clang CXX=clang++ ./configure --prefix=/usr
+    make
+}
+
+package() {
+    cd $pkgname-$pkgver
+    make DESTDIR=$pkgdir install
+}

@@ -1,0 +1,27 @@
+pkgname=docbook-xsl-ns
+_pkgname=docbook-xsl
+pkgver=1.79.2
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://github.com/docbook/xslt10-stylesheets/releases/download/release/1.79.2/$_pkgname-$pkgver.tar.bz2
+	https://github.com/docbook/xslt10-stylesheets/releases/download/release/1.79.2/$_pkgname-doc-$pkgver.tar.bz2
+	https://www.linuxfromscratch.org/patches/blfs/12.3/$_pkgname-$pkgver-stack_fix-1.patch)
+
+prepare() {
+    cd $_pkgname-$pkgver
+    patch -Np1 -i $srcdir/$_pkgname-$pkgver-stack_fix-1.patch
+}
+
+package() {
+    cd $_pkgname-$pkgver
+    install -v -m755 -d $pkgdir/usr/share/xml/docbook/xsl-stylesheets-$pkgver
+    cp -v -R VERSION assembly common eclipse epub epub3 extensions fo        \
+         highlighting html htmlhelp images javahelp lib manpages params  \
+         profiling roundtrip slides template tests tools webhelp website \
+         xhtml xhtml-1_1 xhtml5 $pkgdir/usr/share/xml/docbook/xsl-stylesheets-$pkgver
+    ln -sv VERSION $pkgdir/usr/share/xml/docbook/xsl-stylesheets-$pkgver/VERSION.xsl
+}

@@ -1,0 +1,28 @@
+pkgname=libxcvt
+pkgver=0.1.3
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://www.x.org/archive/individual/lib/${pkgname}-${pkgver}.tar.xz)
+
+prepare() {
+    cd $pkgname-$pkgver
+}
+
+build() {
+    cd $pkgname-$pkgver
+    mkdir build && continue
+    cd build
+    meson setup .. --prefix=/usr --buildtype=release
+    ninja
+}
+
+package() {
+    cd $pkgname-$pkgver
+    DESTDIR=$pkgdir ninja -C build install
+    mkdir -pv $pkgdir/usr/lib/pkgconfig
+    cp build/meson-private/*.pc $pkgdir/usr/lib/pkgconfig/
+}

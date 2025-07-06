@@ -1,0 +1,33 @@
+pkgname=libjpeg-turbo
+pkgver=3.0.1
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://downloads.sourceforge.net/libjpeg-turbo/${pkgname}-${pkgver}.tar.gz)
+
+prepare() {
+    cd $pkgname-$pkgver
+}
+
+build() {
+    cd $pkgname-$pkgver
+    mkdir build && continue
+    cd build
+    cmake -G Ninja -D CMAKE_INSTALL_PREFIX=/usr  \
+      -D CMAKE_BUILD_TYPE=RELEASE         \
+      -D CMAKE_POLICY_VERSION_MINIMUM=4.0 \
+      -D ENABLE_STATIC=FALSE              \
+      -D CMAKE_INSTALL_DEFAULT_LIBDIR=lib \
+      -D CMAKE_SKIP_INSTALL_RPATH=ON      \
+      -D CMAKE_INSTALL_DOCDIR=/usr/share/doc/${pkgname}-${pkgver} \
+      .. 
+    ninja
+}
+
+package() {
+    cd $pkgname-$pkgver
+    DESTDIR=$pkgdir ninja -C build install
+}

@@ -1,0 +1,30 @@
+pkgname=libtiff
+_pkgname=tiff
+pkgver=4.7.0
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://download.osgeo.org/libtiff/${_pkgname}-${pkgver}.tar.gz)
+
+prepare() {
+    cd ${_pkgname}-${pkgver}
+}
+
+build() {
+    cd ${_pkgname}-${pkgver}
+    mkdir -p libtiff-build
+    cd       libtiff-build
+
+    cmake -G Ninja .. -D CMAKE_INSTALL_PREFIX=/usr \
+	-D CMAKE_INSTALL_DOCDIR=/usr/share/doc/${pkgname}-${pkgver} \
+	-D CMAKE_POLICY_VERSION_MINIMUM=4.0
+    ninja
+}
+
+package() {
+    cd ${_pkgname}-${pkgver}
+    DESTDIR=$pkgdir ninja -C libtiff-build install
+}

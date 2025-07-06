@@ -1,0 +1,33 @@
+pkgname=lm-sensors
+pkgver=3.6.0
+_pkgver=3-6-0
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://github.com/lm-sensors/lm-sensors/archive/V${_pkgver}/${pkgname}-${_pkgver}.tar.gz
+	https://github.com/chimera-linux/cports/raw/master/main/lm-sensors/patches/clang.patch)
+
+prepare() {
+    cd $pkgname-$_pkgver
+    patch -Np1 -i ${srcdir}/clang.patch
+}
+
+build() {
+    cd $pkgname-$_pkgver
+    make PREFIX=/usr           \
+     BUILD_STATIC_LIB=0    \
+     MANDIR=/usr/share/man \
+     EXLDFLAGS=
+}
+
+package() {
+    cd $pkgname-$_pkgver
+    make PREFIX=/usr        \
+     BUILD_STATIC_LIB=0 \
+     MANDIR=/usr/share/man DESTDIR=${pkgdir} install
+    install -v -m755 -d ${pkgdir}/usr/share/doc/${pkgname}-${_pkgver} &&
+    cp -rv README INSTALL doc/* ${pkgdir}/usr/share/doc/${pkgname}-${_pkgver}
+}

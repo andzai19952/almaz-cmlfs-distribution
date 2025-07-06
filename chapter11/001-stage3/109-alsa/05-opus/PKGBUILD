@@ -1,0 +1,28 @@
+pkgname=opus
+pkgver=1.5.2
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://downloads.xiph.org/releases/opus/${pkgname}-${pkgver}.tar.gz)
+
+build() {
+    cd $pkgname-$pkgver
+    mkdir build && continue
+    cd    build
+
+    meson setup --prefix=/usr        \
+            --buildtype=release  \
+            -D docdir=/usr/share/doc/${pkgname}-${pkgver}
+    ninja
+}
+
+package() {
+    cd $pkgname-$pkgver
+    DESTDIR=$pkgdir ninja -C build install
+    mv -v ${pkgdir}/usr/lib{64,}
+    mkdir -pv $pkgdir/usr/lib/pkgconfig
+    cp -v build/meson-private/opus.pc $pkgdir/usr/lib/pkgconfig/
+}

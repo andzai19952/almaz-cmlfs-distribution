@@ -1,0 +1,29 @@
+pkgname=rust-bindgen
+pkgver=0.71.1
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://github.com/rust-lang/rust-bindgen/archive/v${pkgver}/${pkgname}-${pkgver}.tar.gz)
+
+prepare() {
+    cd $pkgname-$pkgver
+}
+
+build() {
+    cd $pkgname-$pkgver
+    cargo build --release
+}
+
+package() {
+    cd $pkgname-$pkgver
+    mkdir -pv ${pkgdir}/usr/bin
+    install -Dm755 target/release/bindgen ${pkgdir}/usr/bin/
+    mkdir -pv ${pkgdir}/usr/share/{bash-completion/completions,zsh/site-functions}
+    ${pkgdir}/usr/bin/bindgen --generate-shell-completions bash \
+    > ${pkgdir}/usr/share/bash-completion/completions/bindgen
+    ${pkgdir}/usr/bin/bindgen --generate-shell-completions zsh  \
+    > ${pkgdir}/usr/share/zsh/site-functions/_bindgen
+}

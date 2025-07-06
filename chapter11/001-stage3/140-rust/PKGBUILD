@@ -1,0 +1,86 @@
+pkgname=rust
+pkgver=1.88.0
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://static.rust-lang.org/dist/rustc-${pkgver}-src.tar.xz
+	https://github.com/chimera-linux/cports/raw/master/main/rust/patches/0001-add-chimera-targets-always-dynamic-musl-static-pie.patch
+	https://github.com/chimera-linux/cports/raw/master/main/rust/patches/0002-remove-a-bunch-of-unused-junk.patch
+	https://github.com/chimera-linux/cports/raw/master/main/rust/patches/0003-move-debugger-scripts-to-usr-share-rust.patch
+	https://github.com/chimera-linux/cports/raw/master/main/rust/patches/0004-fix-shebang-on-install-template.sh.patch
+	https://github.com/chimera-linux/cports/raw/master/main/rust/patches/0005-get-rid-of-wrong-linkage.patch
+	https://github.com/chimera-linux/cports/raw/master/main/rust/patches/0006-do-not-install-libunwind-source-removed.patch
+	https://github.com/chimera-linux/cports/raw/master/main/rust/patches/0007-fix-rustdoc-when-cross-compiling.patch
+	https://github.com/chimera-linux/cports/raw/master/main/rust/patches/0008-link-stage-2-tools-dynamically-to-libstd.patch
+	https://github.com/chimera-linux/cports/raw/master/main/rust/patches/0009-use-CBUILD_TARGET_SYSROOT-to-locate-llvm-when-cross-.patch
+	https://github.com/chimera-linux/cports/raw/master/main/rust/patches/0010-do-not-export-LD_LIBRARY_PATH.patch
+	https://github.com/chimera-linux/cports/raw/master/main/rust/patches/0011-drop-latomic-on-riscv-and-elsewhere.patch
+	https://github.com/chimera-linux/cports/raw/master/main/rust/patches/0012-use-system-lld-for-wasm.patch
+	https://github.com/chimera-linux/cports/raw/master/main/rust/patches/0013-linker-when-emitting-static-executables-explicitly-h.patch
+	https://github.com/chimera-linux/cports/raw/master/main/rust/patches/0014-disable-f16-for-riscv64.patch
+	https://github.com/chimera-linux/cports/raw/master/main/rust/patches/0015-patch-out-some-broken-code.patch
+	config.toml)
+
+prepare() {
+    cd rustc-$pkgver-src
+    for patch in ${srcdir}/*.patch ; do patch -Np1 -i $patch ; done
+    cp -v ${srcdir}/config.toml ./bootstrap.toml
+}
+
+_pick() {
+  local p="$1" f d; shift
+  for f; do
+    d="$srcdir/$p/${f#$pkgdir/}"
+    mkdir -p "$(dirname "$d")"
+    mv "$f" "$d"
+    rmdir -p --ignore-fail-on-non-empty "$(dirname "$f")"
+  done
+}
+
+build() {
+  cd rustc-$pkgver-src
+
+  export RUST_BACKTRACE=1
+  unset CFLAGS CXXFLAGS LDFLAGS
+
+  DESTDIR="$srcdir/dest-rust" python ./x.py --build x86_64-unknown-linux-musl install -j "$(nproc)"
+
+  cd ../dest-rust
+
+  # delete unnecessary files, e.g. files only used for the uninstall script
+  rm -v usr/lib/rustlib/{components,install.log,rust-installer-version,uninstall.sh}
+  rm -v usr/lib/rustlib/manifest-*
+
+  # licenses for main rust package
+  local ldir="usr/share/licenses/rust" f d
+  mkdir -p "$ldir"
+  for f in usr/share/doc/*/{COPYRIGHT,LICENSE}*; do
+    d="$(dirname "$f")"
+    case $f in
+      */LICENSE-APACHE) rm -v "$f" ;;
+      *) mv -v "$f" "$ldir/${f##*/}.${d##*/}" ;;
+    esac
+    rmdir -p --ignore-fail-on-non-empty "$d"
+  done
+
+  # rustbuild always installs copies of the shared libraries to /usr/lib,
+  # overwrite them with symlinks to the per-architecture versions
+  mkdir -pv usr/lib32
+  ln -srvft usr/lib   usr/lib/rustlib/x86_64-unknown-linux-musl/lib/*.so
+  # ln -srvft usr/lib32 usr/lib/rustlib/i686-unknown-linux-musl/lib/*.so
+
+  #_pick dest-i686 usr/lib/rustlib/i686-unknown-linux-gnu usr/lib32
+  _pick dest-musl usr/lib/rustlib/x86_64-unknown-linux-musl
+  #_pick dest-aarch64-gnu usr/lib/rustlib/aarch64-unknown-linux-gnu
+  #_pick dest-aarch64-musl usr/lib/rustlib/aarch64-unknown-linux-musl
+  #_pick dest-wasm usr/lib/rustlib/wasm32{,v1}-*
+  _pick dest-src  usr/lib/rustlib/src
+}
+
+package() {
+    cd rustc-$pkgver-src
+    cp -a dest-rust/* "$pkgdir"
+}

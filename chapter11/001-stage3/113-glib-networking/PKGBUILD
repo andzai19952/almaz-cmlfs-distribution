@@ -1,0 +1,30 @@
+pkgname=glib-networking
+pkgver=2.80.1
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://gitlab.gnome.org/GNOME/${pkgname}/-/archive/${pkgver}/${pkgname}-${pkgver}.tar.gz)
+
+prepare() {
+    cd $pkgname-$pkgver
+}
+
+build() {
+    cd $pkgname-$pkgver
+    mkdir build && continue
+    cd build
+    meson setup .. --prefix=/usr --buildtype=release \
+	-D libproxy=disabled
+    ninja
+}
+
+package() {
+    cd $pkgname-$pkgver
+    DESTDIR=$pkgdir ninja -C build install
+    mv ${pkgdir}/usr/lib{64,}
+    #mkdir -pv $pkgdir/usr/lib/pkgconfig
+    #cp build/meson-private/*.pc $pkgdir/usr/lib/pkgconfig/
+}

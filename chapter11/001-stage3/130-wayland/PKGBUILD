@@ -1,0 +1,30 @@
+pkgname=wayland
+pkgver=1.23.93
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://gitlab.freedesktop.org/wayland/wayland/-/archive/${pkgver}/${pkgname}-${pkgver}.tar.gz)
+
+prepare() {
+    cd ${pkgname}-${pkgver}
+}
+
+build() {
+    cd ${pkgname}-${pkgver}
+    mkdir build && continue
+    cd build
+    meson setup ..            \
+      --prefix=/usr       \
+      --buildtype=release \
+      -D documentation=false
+    ninja
+}
+
+package() {
+    cd $pkgname-$pkgver
+    DESTDIR=$pkgdir ninja -C build install
+    #mv -v $pkgdir/usr/lib{64,}
+}

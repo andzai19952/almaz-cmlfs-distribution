@@ -1,0 +1,32 @@
+pkgname=spirv-llvm-translator
+pkgver=20.1.3
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://github.com/KhronosGroup/SPIRV-LLVM-Translator/archive/v${pkgver}/SPIRV-LLVM-Translator-${pkgver}.tar.gz)
+
+prepare() {
+    cd SPIRV-LLVM-Translator-$pkgver
+}
+
+build() {
+    cd SPIRV-LLVM-Translator-$pkgver
+    mkdir build && continue
+    cd build
+    cmake -D CMAKE_INSTALL_PREFIX=/usr                   \
+      -D CMAKE_BUILD_TYPE=Release                    \
+      -D BUILD_SHARED_LIBS=ON                        \
+      -D CMAKE_SKIP_INSTALL_RPATH=ON                 \
+      -D LLVM_EXTERNAL_SPIRV_HEADERS_SOURCE_DIR=/usr \
+      -G Ninja ..                                    
+    ninja
+}
+
+package() {
+    cd SPIRV-LLVM-Translator-$pkgver
+    DESTDIR=$pkgdir ninja -C build install
+    #mv $pkgdir/usr/lib{64,}
+}

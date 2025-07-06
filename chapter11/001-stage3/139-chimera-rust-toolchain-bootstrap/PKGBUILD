@@ -1,0 +1,24 @@
+pkgname=chimera-rust-toolchain-bootstrap
+pkgver=1.87.0
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://repo.chimera-linux.org/distfiles/cargo-${pkgver}-x86_64-chimera-linux-musl.tar.xz
+	https://repo.chimera-linux.org/distfiles/rust-std-${pkgver}-x86_64-chimera-linux-musl.tar.xz
+	https://repo.chimera-linux.org/distfiles/rustc-${pkgver}-x86_64-chimera-linux-musl.tar.xz)
+
+package() {
+    cd $srcdir/cargo-${pkgver}-x86_64-chimera-linux-musl
+    mkdir -pv ${pkgdir}/usr/bin
+    cp -v cargo ${pkgdir}/usr/bin
+    chmod +x ${pkgdir}/usr/bin/cargo
+
+    cd $srcdir/rust-std-${pkgver}-x86_64-chimera-linux-musl
+    cp -Rfv rust-std-x86_64-chimera-linux-musl/* ${pkgdir}/usr/
+    
+    cd $srcdir/rustc-${pkgver}-x86_64-chimera-linux-musl
+    cp -Rfv rustc/* ${pkgdir}/usr/    
+}

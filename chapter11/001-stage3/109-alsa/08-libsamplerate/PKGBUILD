@@ -1,0 +1,22 @@
+pkgname=libsamplerate
+pkgver=0.2.2
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://github.com/libsndfile/libsamplerate/releases/download/${pkgver}/${pkgname}-${pkgver}.tar.xz)
+
+build() {
+    cd $pkgname-$pkgver
+    CC=clang CXX=clang++ ./configure --prefix=/usr \
+		--disable-static \
+		--docdir=/usr/share/doc/${pkgname}-${pkgver}
+    make
+}
+
+package() {
+    cd $pkgname-$pkgver
+    make DESTDIR=$pkgdir install
+}

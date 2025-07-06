@@ -1,0 +1,24 @@
+pkgname=cbindgen
+pkgver=0.29.0
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://github.com/mozilla/cbindgen/archive/v${pkgver}/${pkgname}-${pkgver}.tar.gz)
+
+prepare() {
+    cd $pkgname-$pkgver
+}
+
+build() {
+    cd $pkgname-$pkgver
+    cargo build --release
+}
+
+package() {
+    cd $pkgname-$pkgver
+    mkdir -pv ${pkgdir}/usr/bin
+    install -Dm755 target/release/cbindgen ${pkgdir}/usr/bin/
+}

@@ -1,0 +1,30 @@
+pkgname=pciutils
+pkgver=3.14.0
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://mj.ucw.cz/download/linux/pci/$pkgname-$pkgver.tar.gz)
+
+prepare() {
+    cd $pkgname-$pkgver
+    sed -r '/INSTALL/{/PCI_IDS|update-pciids /d; s/update-pciids.8//}' -i Makefile
+}
+
+build() {
+    cd $pkgname-$pkgver
+    make PREFIX=/usr                \
+     SHAREDIR=/usr/share/hwdata \
+     SHARED=yes
+}
+
+package() {
+    cd $pkgname-$pkgver
+    make PREFIX=/usr                \
+     SHAREDIR=/usr/share/hwdata \
+     SHARED=yes                 \
+     DESTDIR=$pkgdir install install-lib
+    chmod -v 755 $pkgdir/usr/lib/libpci.so
+}

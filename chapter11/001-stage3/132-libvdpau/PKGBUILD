@@ -1,0 +1,27 @@
+pkgname=libvdpau
+pkgver=1.5
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://gitlab.freedesktop.org/vdpau/libvdpau/-/archive/${pkgver}/${pkgname}-${pkgver}.tar.bz2)
+
+prepare() {
+    cd ${pkgname}-${pkgver}
+}
+
+build() {
+    cd ${pkgname}-${pkgver}
+    mkdir build && continue
+    cd build
+    meson setup .. --prefix=/usr --buildtype=release
+    ninja
+}
+
+package() {
+    cd $pkgname-$pkgver
+    DESTDIR=$pkgdir ninja -C build install
+    #mv -v $pkgdir/usr/lib{64,}
+}

@@ -1,0 +1,37 @@
+pkgname=libical
+pkgver=3.0.20
+pkgrel=1
+pkgdesc="Implementaion of iCalendar protocol"
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://github.com/libical/libical/releases/download/v${pkgver}/${pkgname}-${pkgver}.tar.gz
+	https://github.com/chimera-linux/cports/raw/master/main/libical/patches/fix-cross.patch
+	https://github.com/chimera-linux/cports/raw/master/main/libical/patches/ub.patch)
+prepare() {
+    cd $pkgname-$pkgver
+    patch -Np1 -i $srcdir/fix-cross.patch
+    patch -Np1 -i $srcdir/ub.patch
+}
+
+build() {
+    cd $pkgname-$pkgver
+    mkdir build && continue
+    cd build
+    cmake -G Ninja -D CMAKE_INSTALL_PREFIX=/usr  \
+      -D CMAKE_BUILD_TYPE=Release   \
+      -D SHARED_ONLY=yes            \
+      -D ICAL_BUILD_DOCS=false      \
+      -D ICAL_BUILD_EXAMPLES=false  \
+      -D GOBJECT_INTROSPECTION=true \
+      -D ICAL_GLIB_VAPI=true        \
+      -D LIBICAL_BUILD_EXAMPLES=OFF \
+      .. 
+    ninja
+}
+
+package() {
+    cd $pkgname-$pkgver
+    DESTDIR=$pkgdir ninja -C build install
+}

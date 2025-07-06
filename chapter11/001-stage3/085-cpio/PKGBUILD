@@ -1,0 +1,30 @@
+pkgname=cpio
+pkgver=2.15
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://ftp.gnu.org/gnu/${pkgname}/${pkgname}-${pkgver}.tar.bz2)
+
+build() {
+    cd $pkgname-$pkgver
+    CC=clang CXX=clang++ ./configure --prefix=/usr     \
+	    --enable-mt   \
+            --with-rmt=/usr/libexec/rmt
+    make
+    makeinfo --html            -o doc/html      doc/cpio.texi
+    makeinfo --html --no-split -o doc/cpio.html doc/cpio.texi
+    makeinfo --plaintext       -o doc/cpio.txt  doc/cpio.texi
+}
+
+package() {
+    cd $pkgname-$pkgver
+    make DESTDIR=$pkgdir install
+    install -v -m755 -d $pkgdir/usr/share/doc/${pkgname}-${pkgver}/html &&
+    install -v -m644    doc/html/* \
+                    $pkgdir/usr/share/doc/${pkgname}-${pkgver}/html &&
+    install -v -m644    doc/cpio.{html,txt} \
+                    $pkgdir/usr/share/doc/${pkgname}-${pkgver}
+}

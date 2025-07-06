@@ -1,0 +1,55 @@
+pkgname=elogind
+pkgver=255.17
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://github.com/elogind/elogind/archive/v${pkgver}/$pkgname-$pkgver.tar.gz
+	https://github.com/chimera-linux/cports/raw/master/main/elogind/patches/dbus-activation.patch
+	https://github.com/chimera-linux/cports/raw/master/main/elogind/patches/getdents.patch
+	https://github.com/chimera-linux/cports/raw/master/main/elogind/patches/gshadow.patch
+	https://github.com/chimera-linux/cports/raw/master/main/elogind/patches/linger-path.patch
+	https://github.com/chimera-linux/cports/raw/master/main/elogind/patches/no-bash.patch
+	https://github.com/chimera-linux/cports/raw/master/main/elogind/patches/no-runtime-dir.patch
+	https://github.com/chimera-linux/cports/raw/master/main/elogind/patches/ppc64-bad-tuple.patch
+	https://github.com/chimera-linux/cports/raw/master/main/elogind/patches/rlim-max.patch
+	https://github.com/chimera-linux/cports/raw/master/main/elogind/patches/sleep.patch
+	https://github.com/chimera-linux/cports/raw/master/main/elogind/patches/strerror_r.patch
+	https://github.com/chimera-linux/cports/raw/master/main/elogind/patches/strerror_r_1.patch
+	https://github.com/chimera-linux/cports/raw/master/main/elogind/patches/xxx-musl-fixes.patch
+	https://github.com/chimera-linux/cports/raw/master/main/elogind/patches/tests.patch)
+
+prepare() {
+    cd $pkgname-$pkgver
+    for i in $srcdir/*.patch ; do patch -Np1 -i $i ; done
+}
+
+build() {
+    cd $pkgname-$pkgver
+    mkdir build && continue
+    cd build
+    meson setup .. --prefix=/usr --buildtype=release \
+	--libexecdir=/usr/lib/elogind \
+    	-Dman=disabled \
+    	-Dpamconfdir=/usr/lib/pam.d \
+    	-Dpamlibdir=/usr/lib/security \
+    	-Dhalt-path=/usr/sbin/halt \
+    	-Dreboot-path=/usr/sbin/reboot \
+    	-Dcgroup-controller=elogind \
+    	-Ddefault-hierarchy=unified \
+    	-Ddefault-kill-user-processes=false \
+    	-Dutmp=false \
+    	-Dpolkit=enabled 
+    ninja
+}
+
+package() {
+    cd $pkgname-$pkgver
+    DESTDIR=${pkgdir} ninja -C build install
+    mkdir -pv $pkgdir/usr/lib/pkgconfig
+    cp -v build/src/libelogind/libelogind.pc $pkgdir/usr/lib/pkgconfig
+    ln -sfv  libelogind.pc $pkgdir/usr/lib/pkgconfig/libsystemd.pc
+    ln -sfvn elogind $pkgdir/usr/include/systemd
+}

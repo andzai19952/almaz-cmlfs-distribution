@@ -1,0 +1,26 @@
+pkgname=spirv-headers
+pkgver=1.4.313.0
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://github.com/KhronosGroup/SPIRV-Headers/archive/vulkan-sdk-${pkgver}/SPIRV-Headers-vulkan-sdk-${pkgver}.tar.gz)
+
+prepare() {
+    cd SPIRV-Headers-vulkan-sdk-$pkgver
+}
+
+build() {
+    cd SPIRV-Headers-vulkan-sdk-$pkgver
+    mkdir build && continue
+    cd build
+    cmake -D CMAKE_INSTALL_PREFIX=/usr -G Ninja ..
+    ninja
+}
+
+package() {
+    cd SPIRV-Headers-vulkan-sdk-$pkgver
+    DESTDIR=$pkgdir ninja -C build install
+}

@@ -1,0 +1,33 @@
+pkgname=dhcpcd
+pkgver=10.2.4
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://github.com/NetworkConfiguration/dhcpcd/releases/download/v${pkgver}/${pkgname}-${pkgver}.tar.xz
+	https://github.com/chimera-linux/cports/raw/master/main/dhcpcd/patches/enable-controlgroup.patch)
+
+prepare() {
+    cd $pkgname-$pkgver
+    patch -Np1 -i $srcdir/enable-controlgroup.patch
+}
+
+build() {
+    cd $pkgname-$pkgver
+    CC=clang CXX=clang++ ./configure --libexecdir=/usr/lib \
+    	--prefix=/usr \
+    	--sbindir=/usr/bin \
+    	--sysconfdir=/etc \
+    	--rundir=/run/dhcpcd \
+    	--dbdir=/var/lib/dhcpcd \
+    	--privsepuser=_dhcpcd \
+    	--enable-privsep 
+    make
+}
+
+package() {
+    cd $pkgname-$pkgver
+    make DESTDIR=${pkgdir} install
+}

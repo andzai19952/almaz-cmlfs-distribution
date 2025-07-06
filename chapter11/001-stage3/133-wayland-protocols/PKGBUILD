@@ -1,0 +1,31 @@
+pkgname=wayland-protocols
+pkgver=1.45
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://gitlab.freedesktop.org/wayland/wayland-protocols/-/archive/${pkgver}/${pkgname}-${pkgver}.tar.gz
+	https://github.com/chimera-linux/cports/raw/master/main/wayland-protocols/patches/sketchy-test.patch)
+
+prepare() {
+    cd ${pkgname}-${pkgver}
+    patch -Np1 -i $srcdir/sketchy-test.patch
+}
+
+build() {
+    cd ${pkgname}-${pkgver}
+    mkdir build && continue
+    cd build
+    meson setup ..            \
+      --prefix=/usr       \
+      --buildtype=release
+    ninja
+}
+
+package() {
+    cd $pkgname-$pkgver
+    DESTDIR=$pkgdir ninja -C build install
+    #mv -v $pkgdir/usr/lib{64,}
+}

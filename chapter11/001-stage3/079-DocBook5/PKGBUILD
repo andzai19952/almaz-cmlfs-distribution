@@ -1,0 +1,19 @@
+pkgname=docbook50-xml
+_pkgname=docbook-xml
+pkgver=5.0
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://docbook.org/xml/5.0/docbook-$pkgver.zip)
+
+package() {
+    cd $srcdir/docbook-$pkgver
+    install -vdm755 $pkgdir/usr/share/xml/docbook/schema/{dtd,rng,sch,xsd}/5.0
+    install -vm644  dtd/* $pkgdir/usr/share/xml/docbook/schema/dtd/5.0         
+    install -vm644  rng/* $pkgdir/usr/share/xml/docbook/schema/rng/5.0         
+    install -vm644  sch/* $pkgdir/usr/share/xml/docbook/schema/sch/5.0         
+    install -vm644  xsd/* $pkgdir/usr/share/xml/docbook/schema/xsd/5.0
+}

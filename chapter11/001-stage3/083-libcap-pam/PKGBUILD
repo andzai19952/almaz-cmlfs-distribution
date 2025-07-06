@@ -1,0 +1,37 @@
+pkgname=libcap
+pkgver=2.76
+pkgrel=1
+pkgdesc="POSIX 1003.1e capabilities"
+arch=('x86_64')
+url="https://sites.google.com/site/fullycapable/"
+license=('GPL2')
+source=(${pkgname}-${pkgver}.tar.xz
+	no-bash.patch
+	remove-so-main.patch)
+
+prepare() {
+    cd "${pkgname}-${pkgver}"
+    patch -Np1 -i $srcdir/no-bash.patch
+    patch -Np1 -i $srcdir/remove-so-main.patch
+    sed -i '/install -m.*STA/d' libcap/Makefile
+}
+
+build() {
+    cd "${pkgname}-${pkgver}"
+    make lib=lib PKGCONFIGDIR=/usr/lib/pkgconfig SBINDIR=/usr/bin LIBDIR=/usr/lib exec_prefix=/usr RAISE_SETFCAP=no
+    make -C pam_cap
+}
+
+package() {
+    cd "${pkgname}-${pkgver}"
+
+    make DESTDIR="$pkgdir" RAISE_SETFCAP=no lib=lib prefix=/usr PKGCONFIGDIR=/usr/lib/pkgconfig install
+    chmod -v 755 ${pkgdir}/usr/lib/libcap.so
+    
+    mkdir -pv ${pkgdir}/{usr/lib,etc}/security
+    install -v -m755 pam_cap/pam_cap.so ${pkgdir}/usr/lib/security &&
+    install -v -m644 pam_cap/capability.conf ${pkgdir}/etc/security
+    install -vdm755 ${pkgdir}/lib
+    mv -v ${pkgdir}/usr/lib/libcap.so.* ${pkgdir}/lib
+    ln -sfv ../../lib/$(readlink ${pkgdir}/usr/lib/libcap.so) ${pkgdir}/usr/lib/libcap.so
+}

@@ -1,0 +1,36 @@
+pkgname=gdk-pixbuf
+pkgver=2.42.12
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://gitlab.gnome.org/GNOME/${pkgname}/-/archive/${pkgver}/${pkgname}-${pkgver}.tar.gz
+	https://github.com/chimera-linux/cports/raw/master/main/gdk-pixbuf/patches/no-pixbuf-fail.patch
+	https://github.com/chimera-linux/cports/raw/master/main/gdk-pixbuf/patches/pixbuf-randomly-modified-test.patch
+	https://github.com/chimera-linux/cports/raw/master/main/gdk-pixbuf/patches/xpm.patch)
+prepare() {
+    cd $pkgname-$pkgver
+    patch -Np1 -i $srcdir/no-pixbuf-fail.patch
+    patch -Np1 -i $srcdir/pixbuf-randomly-modified-test.patch
+    patch -Np1 -i $srcdir/xpm.patch
+}
+
+build() {
+    cd $pkgname-$pkgver
+    mkdir build && continue
+    cd build
+    meson setup .. --prefix=/usr --buildtype=release \
+	    --wrap-mode=nofallback   \
+            -D others=enabled
+    ninja
+}
+
+package() {
+    cd $pkgname-$pkgver
+    DESTDIR=$pkgdir ninja -C build install
+    mv ${pkgdir}/usr/lib{64,}
+    mkdir -pv $pkgdir/usr/lib/pkgconfig
+    cp build/meson-private/*.pc $pkgdir/usr/lib/pkgconfig/
+}

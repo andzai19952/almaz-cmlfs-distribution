@@ -1,0 +1,34 @@
+pkgname=ntfs-3g
+pkgver=2022.10.3
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(#https://tuxera.com/opensource/ntfs-3g_ntfsprogs-${pkgver}.tgz
+	https://fossies.org/linux/misc/ntfs-3g_ntfsprogs-${pkgver}.tgz)
+
+prepare() {
+    cd ${pkgname}_ntfsprogs-${pkgver}  
+    autoreconf -fvi
+}
+
+build() {
+    cd ${pkgname}_ntfsprogs-${pkgver}
+    CC=clang CXX=clang++ ./configure --prefix=/usr     \
+            --sysconfdir=/etc \
+	    --libdir=/usr/lib \
+	    --disable-static     \
+            --with-fuse=internal \
+            --docdir=/usr/share/doc/${pkgname}-${pkgver}
+    make
+    make DESTDIR=$(pwd)/almaz-pkg install
+}
+
+package() {
+    cd ${pkgname}_ntfsprogs-${pkgver}
+    cp $(pwd)/almaz-pkg/* $pkgdir/
+    ln -sv ../bin/ntfs-3g $pkgdir/usr/sbin/mount.ntfs &&
+    ln -sv ntfs-3g.8 $pkgdir/usr/share/man/man8/mount.ntfs.8
+}

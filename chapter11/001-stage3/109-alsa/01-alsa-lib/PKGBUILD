@@ -1,0 +1,28 @@
+pkgname=alsa-lib
+pkgver=1.2.14
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://www.alsa-project.org/files/pub/lib/${pkgname}-${pkgver}.tar.bz2
+	https://github.com/chimera-linux/cports/raw/master/main/alsa-lib/patches/test-oldapi.patch)
+
+prepare() {
+    cd $pkgname-$pkgver
+    patch -Np1 -i $srcdir/test-oldapi.patch
+    autoreconf -fvi
+}
+
+build() {
+    cd $pkgname-$pkgver
+    CC=clang CXX=clang++ ./configure --prefix=/usr     \
+            --sysconfdir=/etc 
+    make
+}
+
+package() {
+    cd $pkgname-$pkgver
+    make DESTDIR=$pkgdir install
+}

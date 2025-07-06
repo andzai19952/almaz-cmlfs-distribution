@@ -1,0 +1,26 @@
+pkgname=libyaml
+_pkgname=yaml
+pkgver=0.2.5
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://github.com/yaml/libyaml/releases/download/${pkgver}/${_pkgname}-${pkgver}.tar.gz)
+
+prepare() {
+    cd $_pkgname-$pkgver
+}
+
+build() {
+    cd $_pkgname-$pkgver
+    CC=clang CXX=clang++ ./configure --prefix=/usr     \
+            --sysconfdir=/etc
+    make
+}
+
+package() {
+    cd $_pkgname-$pkgver
+    make DESTDIR=$pkgdir install
+}

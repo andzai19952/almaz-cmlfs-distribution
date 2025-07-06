@@ -1,0 +1,41 @@
+pkgname=polkit
+pkgver=126
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://github.com/polkit-org/polkit/archive/${pkgver}/${pkgname}-${pkgver}.tar.gz
+	https://github.com/chimera-linux/cports/raw/master/main/polkit/patches/dbus-activation.patch
+	https://github.com/chimera-linux/cports/raw/master/main/polkit/patches/disable-sd-pidfd.patch
+	https://github.com/chimera-linux/cports/raw/master/main/polkit/patches/readiness.patch
+	https://github.com/chimera-linux/cports/raw/master/main/polkit/patches/turnstile.patch)
+
+prepare() {
+    cd $pkgname-$pkgver
+    patch -Np1 -i $srcdir/dbus-activation.patch
+    patch -Np1 -i $srcdir/disable-sd-pidfd.patch
+    patch -Np1 -i $srcdir/readiness.patch
+    patch -Np1 -i $srcdir/turnstile.patch
+}
+
+build() {
+    cd $pkgname-$pkgver
+    mkdir build && continue
+    cd    build
+
+    meson setup ..                     \
+      --prefix=/usr                \
+      --buildtype=release          \
+      -D man=false                  \
+      -D session_tracking=elogind  \
+      -D systemdsystemunitdir=/tmp \
+      -D tests=true
+    ninja
+}
+
+package() {
+    cd $pkgname-$pkgver
+    ninja -C build install
+}

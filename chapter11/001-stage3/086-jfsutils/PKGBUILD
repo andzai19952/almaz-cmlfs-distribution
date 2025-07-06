@@ -1,0 +1,54 @@
+pkgname=jfsutils
+pkgver=1.1.15
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://jfs.sourceforge.net/project/pub/${pkgname}-${pkgver}.tar.gz
+	https://github.com/chimera-linux/cports/raw/master/main/jfsutils/patches/devices_h-fix.patch
+	https://github.com/chimera-linux/cports/raw/master/main/jfsutils/patches/fsck_message-fix.patch
+	https://github.com/chimera-linux/cports/raw/master/main/jfsutils/patches/fscklog-fix.patch
+	#https://github.com/chimera-linux/cports/raw/master/main/jfsutils/patches/jfsutils-1.1.15-format-security-errors.patch
+	#https://github.com/chimera-linux/cports/raw/master/main/jfsutils/patches/jfsutils-1.1.15-gcc10.patch
+	#https://github.com/chimera-linux/cports/raw/master/main/jfsutils/patches/jfsutils-1.1.15-sysmacros.patch
+	#https://github.com/chimera-linux/cports/raw/master/main/jfsutils/patches/no-hardlinks.patch
+	#https://gitlab.archlinux.org/archlinux/packaging/packages/jfsutils/-/raw/main/inttypes.patch
+	#https://gitlab.archlinux.org/archlinux/packaging/packages/jfsutils/-/raw/main/jfsutils-1.1.15-missing-includes.patch
+	#https://www.linuxfromscratch.org/patches/blfs/12.3/jfsutils-1.1.15-gcc10_fix-1.patch
+	https://gitweb.gentoo.org/repo/gentoo.git/plain/sys-fs/jfsutils/files/jfsutils-1.1.15-check-for-ar.patch
+	https://gitweb.gentoo.org/repo/gentoo.git/plain/sys-fs/jfsutils/files/jfsutils-1.1.15-format-security-errors.patch
+	https://gitweb.gentoo.org/repo/gentoo.git/plain/sys-fs/jfsutils/files/jfsutils-1.1.15-gcc10.patch
+	https://gitweb.gentoo.org/repo/gentoo.git/plain/sys-fs/jfsutils/files/jfsutils-1.1.15-linux-headers.patch
+	https://gitweb.gentoo.org/repo/gentoo.git/plain/sys-fs/jfsutils/files/jfsutils-1.1.15-musl-fix-includes.patch
+	https://gitweb.gentoo.org/repo/gentoo.git/plain/sys-fs/jfsutils/files/jfsutils-1.1.15-sysmacros.patch)
+
+prepare() {
+    cd $pkgname-$pkgver
+    patch -Np1 -i $srcdir/jfsutils-1.1.15-check-for-ar.patch
+    patch -Np1 -i $srcdir/jfsutils-1.1.15-format-security-errors.patch
+    patch -Np1 -i $srcdir/jfsutils-1.1.15-gcc10.patch
+    patch -Np1 -i $srcdir/jfsutils-1.1.15-linux-headers.patch
+    patch -Np1 -i $srcdir/jfsutils-1.1.15-musl-fix-includes.patch
+    patch -Np1 -i $srcdir/jfsutils-1.1.15-sysmacros.patch
+    patch -Np1 -i $srcdir/devices_h-fix.patch
+    patch -Np1 -i $srcdir/fsck_message-fix.patch
+    patch -Np1 -i $srcdir/fscklog-fix.patch
+    #for patch in $srcdir/*.patch ; do patch -Np1 -i $patch ; done
+    autoreconf -fvi
+    #sed -i "/unistd.h/a#include <sys/types.h>"    fscklog/extract.c
+    #sed -i "/ioctl.h/a#include <sys/sysmacros.h>" libfs/devices.c   
+}
+
+build() {
+    cd $pkgname-$pkgver
+    export LDFLAGS=-Wl,--undefined-version
+    CC=clang CXX=clang++ CFLAGS="-Wno-error " ./configure --prefix=/usr ax_cv_check_vscript_flag=--version-script
+    make
+}
+
+package() {
+    cd $pkgname-$pkgver
+    make DESTDIR=$pkgdir install
+}

@@ -1,0 +1,26 @@
+pkgname=duktape
+pkgver=2.7.0
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://duktape.org/${pkgname}-${pkgver}.tar.xz
+	https://github.com/chimera-linux/cports/raw/master/main/duktape/patches/fix-up-makefile.patch)
+
+prepare() {
+    cd $pkgname-$pkgver
+    patch -Np1 -i $srcdir/fix-up-makefile.patch
+    sed -i 's/-Os/-O2/' Makefile.sharedlibrary
+}
+
+build() {
+    cd $pkgname-$pkgver
+    make -f Makefile.sharedlibrary INSTALL_PREFIX=/usr
+}
+
+package() {
+    cd $pkgname-$pkgver
+    make -f Makefile.sharedlibrary INSTALL_PREFIX=/usr DESTDIR=$pkgdir install
+}

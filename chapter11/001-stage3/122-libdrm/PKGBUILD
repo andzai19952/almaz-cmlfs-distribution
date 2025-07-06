@@ -1,0 +1,33 @@
+pkgname=libdrm
+pkgver=2.4.124
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://dri.freedesktop.org/libdrm/${pkgname}-${pkgver}.tar.xz
+	https://github.com/chimera-linux/cports/raw/master/main/libdrm/patches/tests.patch)
+
+prepare() {
+    cd $pkgname-$pkgver
+    patch -Np1 -i $srcdir/tests.patch
+}
+
+build() {
+    cd $pkgname-$pkgver
+    mkdir build && continue
+    cd build
+    meson setup .. --prefix=/usr --buildtype=release \
+	    -D udev=true          \
+            -D valgrind=enabled  
+    ninja
+}
+
+package() {
+    cd $pkgname-$pkgver
+    DESTDIR=$pkgdir ninja -C build install
+    mv ${pkgdir}/usr/lib{64,}
+    mkdir -pv $pkgdir/usr/lib/pkgconfig
+    cp build/meson-private/*.pc $pkgdir/usr/lib/pkgconfig/
+}

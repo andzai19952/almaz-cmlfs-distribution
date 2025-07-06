@@ -1,0 +1,44 @@
+pkgname=wpa-supplicant
+_pkgname=wpa_supplicant
+pkgver=2.11
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://w1.fi/releases/${_pkgname}-${pkgver}.tar.gz
+	https://github.com/chimera-linux/cports/raw/master/main/wpa_supplicant/patches/001-dbus-policy.patch
+	https://github.com/chimera-linux/cports/raw/master/main/wpa_supplicant/patches/002-dbus-syslog.patch
+	https://github.com/chimera-linux/cports/raw/master/main/wpa_supplicant/patches/003-allow-tlsv1.patch
+	https://github.com/chimera-linux/cports/raw/master/main/wpa_supplicant/patches/004-disable-eapol-werror.patch
+	https://github.com/chimera-linux/cports/raw/master/main/wpa_supplicant/patches/005-nl80211-add-extra-ies-only-if-allowed-by-driver.patch
+	https://github.com/chimera-linux/cports/raw/master/main/wpa_supplicant/patches/008-allow-legacy-renegotiation.patch
+	https://github.com/chimera-linux/cports/raw/master/main/wpa_supplicant/patches/defaults.patch
+	https://github.com/chimera-linux/cports/raw/master/main/wpa_supplicant/patches/patch-src_utils_eloop_c.patch
+	https://github.com/chimera-linux/cports/raw/master/main/wpa_supplicant/patches/wpa_supplicant-Revert-Mark-authorization-completed-on-driver-indica.patch
+	config
+	https://github.com/chimera-linux/cports/raw/master/main/wpa_supplicant/files/wpa_supplicant.conf)
+
+prepare() {
+    cd $_pkgname-$pkgver
+    for patch in $srcdir/*.patch ; do patch -Np1 -i $patch ; done
+}
+
+build() {
+    cd $_pkgname-$pkgver
+    cp -v $srcdir/config wpa_supplicant/.config
+    cd wpa_supplicant
+    make BINDIR=/usr/sbin LIBDIR=/usr/lib
+}
+
+package() {
+    cd $_pkgname-$pkgver/wpa_supplicant
+    mkdir -pv $pkgdir/usr/{sbin,share/{man/man{5,8},dbus-1/system-services}}
+    install -v -m755 wpa_{cli,passphrase,supplicant} $pkgdir/usr/sbin/ 
+    install -v -m644 doc/docbook/wpa_supplicant.conf.5 $pkgdir/usr/share/man/man5/
+    install -v -m644 doc/docbook/wpa_{cli,passphrase,supplicant}.8 $pkgdir/usr/share/man/man8/
+    install -v -m644 dbus/fi.w1.wpa_supplicant1.service $pkgdir/usr/share/dbus-1/system-services/ 
+    install -v -d -m755 $pkgdir/etc/dbus-1/system.d 
+    install -v -m644 dbus/dbus-wpa_supplicant.conf ${pkgdir}/etc/dbus-1/system.d/wpa_supplicant.conf
+}

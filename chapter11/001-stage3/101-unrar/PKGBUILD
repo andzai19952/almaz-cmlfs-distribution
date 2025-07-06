@@ -1,0 +1,26 @@
+pkgname=unrar
+pkgver=7.1.5
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://www.rarlab.com/rar/${pkgname}src-${pkgver}.tar.gz
+	https://github.com/chimera-linux/cports/raw/master/user/unrar/patches/flags.patch)
+
+prepare() {
+    cd ${pkgname}
+    patch -Np1 -i $srcdir/flags.patch
+}
+
+build() {
+    cd ${pkgname}
+    make -f makefile
+}
+
+package() {
+    cd ${pkgname}
+    mkdir -pv $pkgdir/usr/bin
+    install -v -m755 unrar $pkgdir/usr/bin
+}

@@ -1,0 +1,25 @@
+pkgname=libnl
+pkgver=3.11.0
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://github.com/thom311/libnl/releases/download/libnl3_11_0/${pkgname}-${pkgver}.tar.gz
+	https://github.com/thom311/libnl/releases/download/libnl3_11_0/${pkgname}-doc-${pkgver}.tar.gz)
+
+build() {
+    cd $pkgname-$pkgver
+    CC=clang CXX=clang++ ./configure --prefix=/usr \
+    	--sysconfdir=/etc \
+    	--disable-static
+    make
+}
+
+package() {
+    cd $pkgname-$pkgver
+    make DESTDIR=${pkgdir} install
+    mkdir -vp ${pkgdir}/usr/share/doc/${pkgname}-${pkgver} 
+    cp -Rfv $srcdir/${pkgname}-doc-${pkgver}/* ${pkgdir}/usr/share/doc/${pkgname}-${pkgver}/
+}
