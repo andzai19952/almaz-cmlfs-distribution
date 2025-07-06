@@ -1,0 +1,36 @@
+pkgname=p11-kit
+pkgver=0.25.5
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=($pkgname-$pkgver.tar.xz
+	trust-extract-compat.patch)
+
+prepare() {
+    cd $pkgname-$pkgver
+
+    patch -Np1 -i $srcdir/trust-extract-compat.patch
+}
+
+build() {
+    cd $pkgname-$pkgver
+    mkdir p11-build
+    cd    p11-build
+
+    meson setup ..            \
+      --prefix=/usr       \
+      --buildtype=release \
+      -D trust_paths=/etc/pki/anchors
+    ninja
+}
+
+package() {
+    cd $pkgname-$pkgver/p11-build
+    DESTDIR=$pkgdir ninja -C . install
+    ln -sfv ../../usr/libexec/p11-kit/trust-extract-compat \
+        $pkgdir/usr/bin/update-ca-certificates
+    ln -sfv ./pkcs11/p11-kit-trust.so $pkgdir/usr/lib/libnssckbi.so
+}
