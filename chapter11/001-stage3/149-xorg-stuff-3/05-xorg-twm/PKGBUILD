@@ -1,0 +1,27 @@
+pkgname=xorg-twm
+_pkgname=twm
+_xorg_prefix=/usr
+pkgver=1.0.13
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://www.x.org/pub/individual/app/${_pkgname}-${pkgver}.tar.xz)
+
+prepare() {
+    cd $_pkgname-$pkgver
+    sed -i -e '/^rcdir =/s,^\(rcdir = \).*,\1/etc/X11/app-defaults,' src/Makefile.in
+}
+
+build() {
+    cd $_pkgname-$pkgver
+    CC=clang CXX=clang++ ./configure --prefix=${_xorg_prefix} 
+    make
+}
+
+package() {
+    cd $_pkgname-$pkgver
+    make DESTDIR=$pkgdir install
+}

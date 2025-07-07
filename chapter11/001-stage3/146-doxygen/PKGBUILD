@@ -1,0 +1,33 @@
+pkgname=doxygen
+pkgver=1.14.0
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://doxygen.nl/files/${pkgname}-${pkgver}.src.tar.gz
+	https://github.com/chimera-linux/cports/raw/master/main/doxygen/patches/xmllint-expected-xml.patch)
+
+prepare() {
+    cd $pkgname-$pkgver
+    patch -Np1 -i $srcdir/xmllint-expected-xml.patch
+}
+
+build() {
+    cd $pkgname-$pkgver
+    mkdir -v build && continue
+    cd       build 
+
+    cmake -G "Ninja"          \
+      -D CMAKE_BUILD_TYPE=Release  \
+      -D CMAKE_INSTALL_PREFIX=/usr \
+      -D build_wizard=OFF           \
+      -W no-dev .. 
+    ninja
+}
+
+package() {
+    cd $pkgname-$pkgver
+    DESTDIR=$pkgdir ninja -C build install
+}

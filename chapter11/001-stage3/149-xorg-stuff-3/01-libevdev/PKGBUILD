@@ -1,0 +1,30 @@
+pkgname=libevdev
+_xorg_prefix=/usr
+pkgver=1.13.4
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://www.freedesktop.org/software/${pkgname}/${pkgname}-${pkgver}.tar.xz)
+
+prepare() {
+    cd $pkgname-$pkgver
+}
+
+build() {
+    cd $pkgname-$pkgver
+    mkdir build && continue
+    cd    build
+
+    meson setup .. --prefix=${_xorg_prefix} \
+	--buildtype=release \
+	-D documentation=disabled
+    ninja
+}
+
+package() {
+    cd $pkgname-$pkgver
+    DESTDIR=$pkgdir ninja -C build install
+}

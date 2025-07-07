@@ -1,0 +1,35 @@
+pkgname=libinput
+_pkgname=libinput
+_xorg_prefix=/usr
+pkgver=1.28.1
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://gitlab.freedesktop.org/libinput/libinput/-/archive/${pkgver}/${_pkgname}-${pkgver}.tar.gz)
+
+prepare() {
+    cd $_pkgname-$pkgver
+}
+
+build() {
+    cd $_pkgname-$pkgver
+    mkdir build && continue
+    cd    build
+
+    meson setup ..                  \
+      --prefix=${_xorg_prefix}     \
+      --buildtype=release       \
+      -D debug-gui=false        \
+      -D tests=false            \
+      -D libwacom=false         \
+      -D udev-dir=/usr/lib/udev 
+    ninja
+}
+
+package() {
+    cd $_pkgname-$pkgver
+    DESTDIR=$pkgdir ninja -C build install
+}

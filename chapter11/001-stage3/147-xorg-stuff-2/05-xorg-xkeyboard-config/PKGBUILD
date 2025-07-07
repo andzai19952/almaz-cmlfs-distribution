@@ -1,0 +1,29 @@
+pkgname=xorg-xkeyboard-config
+_pkgname=xkeyboard-config
+_xorg_prefix=/usr
+pkgver=2.45
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://www.x.org/pub/individual/data/${_pkgname}/${_pkgname}-${pkgver}.tar.xz)
+
+prepare() {
+    cd $_pkgname-$pkgver
+}
+
+build() {
+    cd $_pkgname-$pkgver
+    mkdir build && continue
+    cd    build
+
+    meson setup --prefix=${_xorg_prefix} --buildtype=release ..
+    ninja
+}
+
+package() {
+    cd $_pkgname-$pkgver
+    DESTDIR=$pkgdir ninja -C build install
+}

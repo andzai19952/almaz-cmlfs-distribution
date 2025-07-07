@@ -1,0 +1,30 @@
+pkgname=git
+pkgver=2.50.0
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://www.kernel.org/pub/software/scm/${pkgname}/${pkgname}-${pkgver}.tar.xz
+	https://github.com/chimera-linux/cports/raw/master/main/git/patches/t4201-tr-workaround.patch
+	https://github.com/chimera-linux/cports/raw/master/main/git/patches/t4301-gsed.patch
+	https://github.com/chimera-linux/cports/raw/master/main/git/patches/t7422-fix-invalid-printf.patch)
+
+prepare() {
+    cd $pkgname-$pkgver
+    for patch in $srcdir/*.patch ; do patch -Np1 -i $patch ; done
+}
+
+build() {
+    cd $pkgname-$pkgver
+    CC=clang CXX=clang++ ./configure --prefix=/usr     \
+            --with-gitconfig=/etc/gitconfig \
+            --with-python=python3
+    make
+}
+
+package() {
+    cd $pkgname-$pkgver
+    make DESTDIR=$pkgdir perllibdir=/usr/lib/perl5/site_perl install
+}

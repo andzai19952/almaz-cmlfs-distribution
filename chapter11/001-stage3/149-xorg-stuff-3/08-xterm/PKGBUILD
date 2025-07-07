@@ -1,0 +1,30 @@
+pkgname=xterm
+_xorg_prefix=/usr
+pkgver=401
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://invisible-mirror.net/archives/${pkgname}/${pkgname}-${pkgver}.tgz)
+
+prepare() {
+    cd $pkgname-$pkgver
+    sed -i '/v0/{n;s/new:/new:kb=^?:/}' termcap
+    printf '\tkbs=\\177,\n' >> terminfo
+}
+
+build() {
+    cd $pkgname-$pkgver
+    CC=clang CXX=clang++ TERMINFO=/usr/share/terminfo ./configure --prefix=${_xorg_prefix} \
+		--sysconfdir=/etc --localstatedir=/var --disable-static 
+    make
+}
+
+package() {
+    cd $pkgname-$pkgver
+    make DESTDIR=$pkgdir install
+    mkdir -pv ${pkgdir}/usr/share/applications &&
+    cp -v *.desktop ${pkgdir}/usr/share/applications/
+}
