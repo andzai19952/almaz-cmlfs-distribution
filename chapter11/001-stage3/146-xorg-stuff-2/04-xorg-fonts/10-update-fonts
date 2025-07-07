@@ -1,0 +1,8 @@
+#!/bin/sh
+
+/usr/bin/mkfontscale /usr/share/fonts/X11/Type1
+/usr/bin/mkfontdir /usr/share/fonts/X11/Type1
+/usr/bin/mkfontscale /usr/share/fonts/X11/TTF
+/usr/bin/mkfontdir /usr/share/fonts/X11/TTF
+
+

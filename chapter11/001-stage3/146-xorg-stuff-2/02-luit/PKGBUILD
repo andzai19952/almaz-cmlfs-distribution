@@ -1,0 +1,28 @@
+pkgname=luit
+_xorg_prefix=/usr
+pkgver=20240910
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://invisible-mirror.net/archives/${pkgname}/${pkgname}-${pkgver}.tgz)
+
+prepare() {
+    cd $pkgname-$pkgver
+}
+
+build() {
+    cd $pkgname-$pkgver
+    CC=clang CXX=clang++ ./configure --prefix=${_xorg_prefix}     \
+            --sysconfdir=/etc \
+	    --localstatedir=/var \
+            --disable-static 
+    make
+}
+
+package() {
+    cd $pkgname-$pkgver
+    make DESTDIR=$pkgdir install
+}

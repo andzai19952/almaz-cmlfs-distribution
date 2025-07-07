@@ -1,0 +1,29 @@
+pkgname=xorg-xkbevd
+_pkgname=xkbevd
+_xorg_prefix=/usr
+pkgver=1.1.6
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://www.x.org/pub/individual/app/${_pkgname}-${pkgver}.tar.xz)
+
+prepare() {
+    cd $_pkgname-$pkgver
+}
+
+build() {
+    cd $_pkgname-$pkgver
+    CC=clang CXX=clang++ ./configure --prefix=${_xorg_prefix}     \
+            --sysconfdir=/etc \
+	    --localstatedir=/var \
+            --disable-static 
+    make
+}
+
+package() {
+    cd $_pkgname-$pkgver
+    make DESTDIR=$pkgdir install
+}
