@@ -1,0 +1,29 @@
+pkgname=font-isas-misc
+_xorg_prefix=/usr
+pkgver=1.0.4
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://www.x.org/pub/individual/font/${pkgname}-${pkgver}.tar.xz)
+
+prepare() {
+    cd $pkgname-$pkgver
+}
+
+build() {
+    cd $pkgname-$pkgver
+    CC=clang CXX=clang++ ./configure --prefix=${_xorg_prefix}     \
+            --sysconfdir=/etc \
+	    --localstatedir=/var \
+            --disable-static 
+    make
+}
+
+package() {
+    cd $pkgname-$pkgver
+    make DESTDIR=$pkgdir install
+    rm -Rfv $pkgdir/$_xorg_prefix/share/fonts/X11/misc/fonts.{dir,scale}
+}
