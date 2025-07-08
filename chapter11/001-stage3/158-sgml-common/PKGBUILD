@@ -1,0 +1,29 @@
+pkgname=sgml-common
+pkgver=0.6.3
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://sourceware.org/ftp/docbook-tools/new-trials/SOURCES/${pkgname}-${pkgver}.tgz
+	https://www.linuxfromscratch.org/patches/blfs/12.3/sgml-common-0.6.3-manpage-1.patch)
+
+prepare() {
+    cd $pkgname-$pkgver
+    patch -Np1 -i $srcdir/sgml-common-0.6.3-manpage-1.patch
+    autoreconf -fiv
+}
+
+build() {
+    cd $pkgname-$pkgver
+    CC=clang CXX=clang++ ./configure --prefix=/usr     \
+            --sysconfdir=/etc \
+            --disable-static 
+    make
+}
+
+package() {
+    cd $pkgname-$pkgver
+    make DESTDIR=$pkgdir docdir=/usr/share/doc install
+}

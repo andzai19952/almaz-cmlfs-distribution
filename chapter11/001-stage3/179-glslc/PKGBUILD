@@ -1,0 +1,37 @@
+pkgname=glslc
+pkgver=2025.3
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://github.com/google/shaderc/archive/v${pkgver}/shaderc-${pkgver}.tar.gz
+	https://github.com/chimera-linux/cports/raw/master/main/shaderc/patches/drop-build-versions.patch
+	https://github.com/chimera-linux/cports/raw/master/main/shaderc/patches/unbundle.patch)
+
+prepare() {
+    cd shaderc-$pkgver
+    patch -Np1 -i $srcdir/drop-build-versions.patch
+    patch -Np1 -i $srcdir/unbundle.patch
+    sed '/build-version/d'   -i glslc/CMakeLists.txt            
+    sed '/third_party/d'     -i CMakeLists.txt                  
+    sed 's|SPIRV|glslang/&|' -i libshaderc_util/src/compiler.cc 
+
+    echo '"$pkgver"' > glslc/src/build-version.inc
+}
+
+build() {
+    cd shaderc-$pkgver
+    cmake -D CMAKE_INSTALL_PREFIX=/usr \
+      -D CMAKE_BUILD_TYPE=Release  \
+      -D SHADERC_SKIP_TESTS=ON     \
+      -G Ninja -B build
+    ninja -C build
+}
+
+package() {
+    cd shaderc-$pkgver
+    mkdir -pv ${pkgdir}/usr/bin
+    install -vm755 build/glslc/glslc $pkgdir/usr/bin/
+}

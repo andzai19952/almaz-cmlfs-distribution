@@ -1,0 +1,26 @@
+pkgname=adwaita-icon-theme
+pkgver=48.1
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://download.gnome.org/sources/adwaita-icon-theme/48/${pkgname}-${pkgver}.tar.xz)
+
+prepare() {
+    cd $pkgname-$pkgver
+}
+
+build() {
+    cd $pkgname-$pkgver
+    meson build . --prefix=/usr --buildtype=release
+    ninja -C build
+}
+
+package() {
+    cd $pkgname-$pkgver
+    DESTDIR=$pkgdir ninja -C build install
+    #mv -v $pkgdir/usr/lib64/* $pkgdir/usr/lib/ 
+    #rm -Rfv $pkgdir/usr/lib64
+}

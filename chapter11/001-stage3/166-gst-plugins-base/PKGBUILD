@@ -1,0 +1,34 @@
+pkgname=gst-plugins-base
+pkgver=1.26.3
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://gstreamer.freedesktop.org/src/${pkgname}/${pkgname}-${pkgver}.tar.xz
+	tests.patch) # Chimera Linux maintainers don't update their patches to the working state but take part in Chimera (formerly known as woke or LGBTQ+-) agenda
+
+prepare() {
+    cd $pkgname-$pkgver
+    patch -Np1 -i $srcdir/tests.patch
+}
+
+build() {
+    cd $pkgname-$pkgver
+    mkdir build && continue
+    cd    build 
+
+    meson setup ..            \
+      --prefix=/usr       \
+      --buildtype=release \
+      -D wrap_mode=nodownload 
+    ninja
+}
+
+package() {
+    cd $pkgname-$pkgver
+    DESTDIR=$pkgdir ninja -C build install
+    #mv -v $pkgdir/usr/lib64/* $pkgdir/usr/lib/ 
+    #rm -Rfv $pkgdir/usr/lib64
+}

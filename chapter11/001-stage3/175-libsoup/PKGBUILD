@@ -1,0 +1,33 @@
+pkgname=libsoup
+pkgver=2.74.3
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://download.gnome.org/sources/${pkgname}/2.74/${pkgname}-${pkgver}.tar.xz)
+
+prepare() {
+    cd $pkgname-$pkgver
+}
+
+build() {
+    cd $pkgname-$pkgver
+    mkdir build && continue
+    cd    build 
+    meson setup --prefix=/usr       \
+            --buildtype=release \
+            -D vapi=enabled     \
+            -D gssapi=disabled  \
+            -D sysprof=disabled \
+            ..
+    ninja
+}
+
+package() {
+    cd $pkgname-$pkgver
+    DESTDIR=$pkgdir ninja -C build install
+    #mv -v $pkgdir/usr/lib64/* $pkgdir/usr/lib/ 
+    #rm -Rfv $pkgdir/usr/lib64
+}

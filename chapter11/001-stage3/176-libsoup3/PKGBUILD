@@ -1,0 +1,35 @@
+pkgname=libsoup3
+_pkgname=libsoup
+pkgver=3.6.5
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://download.gnome.org/sources/${_pkgname}/3.6/${_pkgname}-${pkgver}.tar.xz
+	https://github.com/chimera-linux/cports/raw/master/main/libsoup/patches/strlen.patch)
+
+prepare() {
+    cd $_pkgname-$pkgver
+    patch -Np1 -i $srcdir/strlen.patch
+    sed 's/apiversion/soup_version/' -i docs/reference/meson.build
+}
+
+build() {
+    cd $_pkgname-$pkgver
+    mkdir build && continue
+    cd    build 
+    meson setup --prefix=/usr          \
+            --buildtype=release    \
+            --wrap-mode=nofallback \
+            ..
+    ninja
+}
+
+package() {
+    cd $_pkgname-$pkgver
+    DESTDIR=$pkgdir ninja -C build install
+    #mv -v $pkgdir/usr/lib64/* $pkgdir/usr/lib/ 
+    #rm -Rfv $pkgdir/usr/lib64
+}

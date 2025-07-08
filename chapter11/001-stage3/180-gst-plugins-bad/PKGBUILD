@@ -1,0 +1,32 @@
+pkgname=gst-plugins-bad
+pkgver=1.26.3
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://gstreamer.freedesktop.org/src/${pkgname}/${pkgname}-${pkgver}.tar.xz)
+
+prepare() {
+    cd $pkgname-$pkgver
+}
+
+build() {
+    cd $pkgname-$pkgver
+    mkdir build && continue
+    cd    build 
+
+    meson setup ..            \
+      --prefix=/usr       \
+      --buildtype=release \
+      -D gpl=enabled     
+    ninja
+}
+
+package() {
+    cd $pkgname-$pkgver
+    DESTDIR=$pkgdir ninja -C build install
+    #mv -v $pkgdir/usr/lib64/* $pkgdir/usr/lib/ 
+    #rm -Rfv $pkgdir/usr/lib64
+}

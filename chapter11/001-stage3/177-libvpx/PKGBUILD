@@ -1,0 +1,35 @@
+pkgname=libvpx
+pkgver=1.15.2
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://github.com/webmproject/libvpx/archive/v${pkgver}/${pkgname}-${pkgver}.tar.gz
+	https://github.com/chimera-linux/cports/raw/master/main/libvpx/patches/link-with-cflags.patch
+	https://github.com/chimera-linux/cports/raw/master/main/libvpx/patches/remove-dumb-checks.patch)
+
+prepare() {
+    cd $pkgname-$pkgver
+    patch -Np1 -i $srcdir/link-with-cflags.patch
+    patch -Np1 -i $srcdir/remove-dumb-checks.patch
+    sed -i 's/cp -p/cp/' build/make/Makefile 
+}
+
+build() {
+    cd $pkgname-$pkgver
+    mkdir libvpx-build && continue
+    cd    libvpx-build 
+
+
+    CC=clang CXX=clang++ ../configure --prefix=/usr \
+	     --enable-shared  \
+             --disable-static
+    make
+}
+
+package() {
+    cd $pkgname-$pkgver
+    make DESTDIR=$pkgdir -C libvpx-build install
+}

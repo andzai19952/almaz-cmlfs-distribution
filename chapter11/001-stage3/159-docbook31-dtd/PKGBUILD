@@ -1,0 +1,16 @@
+pkgname=docbook31
+pkgver=3.1
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://www.docbook.org/sgml/3.1/docbk31.zip)
+
+package() {
+    cd $srcdir
+    install -v -d -m755 ${pkgdir}/usr/share/sgml/docbook/sgml-dtd-3.1
+    install -v docbook.cat ${pkgdir}/usr/share/sgml/docbook/sgml-dtd-3.1/catalog
+    cp -v -af *.dtd *.mod *.dcl ${pkgdir}/usr/share/sgml/docbook/sgml-dtd-3.1
+}

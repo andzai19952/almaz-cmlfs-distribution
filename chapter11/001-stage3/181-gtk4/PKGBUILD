@@ -1,0 +1,40 @@
+pkgname=gtk4
+_pkgname=gtk
+pkgver=4.18.6
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://download.gnome.org/sources/gtk/4.18/${_pkgname}-${pkgver}.tar.xz
+	https://github.com/chimera-linux/cports/raw/master/main/gtk4/patches/int.patch
+	https://github.com/chimera-linux/cports/raw/master/main/gtk4/patches/no-gsk-test.patch
+	https://github.com/chimera-linux/cports/raw/master/main/gtk4/patches/test-timeouts.patch
+	https://github.com/chimera-linux/cports/raw/master/main/gtk4/patches/tests-no-execinfo.patch
+	https://github.com/chimera-linux/cports/raw/master/main/gtk4/patches/tests-nodeparser-ref.patch)
+
+prepare() {
+    cd $_pkgname-$pkgver
+    for patch in $srcdir/*.patch ; do patch -Np1 -i $patch ; done
+}
+
+build() {
+    cd $_pkgname-$pkgver
+    mkdir build && continue
+    cd    build
+    meson setup --prefix=/usr            \
+            --buildtype=release      \
+            -D broadway-backend=true \
+            -D introspection=enabled \
+            -D vulkan=enabled        \
+            ..
+    ninja
+}
+
+package() {
+    cd $_pkgname-$pkgver
+    DESTDIR=$pkgdir ninja -C build install
+    #mv -v $pkgdir/usr/lib64/* $pkgdir/usr/lib/ 
+    #rm -Rfv $pkgdir/usr/lib64
+}

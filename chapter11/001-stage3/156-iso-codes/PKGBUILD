@@ -1,0 +1,24 @@
+pkgname=iso-codes
+pkgver=4.1
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://salsa.debian.org/iso-codes-team/iso-codes/-/archive/${pkgname}-${pkgver}/${pkgname}-${pkgname}-${pkgver}.tar.gz)
+
+prepare() {
+    cd $pkgname-$pkgname-$pkgver
+}
+
+build() {
+    cd $pkgname-$pkgname-$pkgver
+    CC=clang CXX=clang++ ./configure --prefix=/usr 
+    make
+}
+
+package() {
+    cd $pkgname-$pkgname-$pkgver
+    make DESTDIR=$pkgdir install LN_S='ln -sfn'
+}

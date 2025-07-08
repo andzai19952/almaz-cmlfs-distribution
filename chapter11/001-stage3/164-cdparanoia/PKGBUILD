@@ -1,0 +1,34 @@
+pkgname=cdparanoia
+pkgver=10.2
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://downloads.xiph.org/releases/cdparanoia/${pkgname}-III-${pkgver}.src.tgz
+	https://github.com/chimera-linux/cports/raw/master/main/cdparanoia/patches/autoconf-init-ac_cv_objext.patch
+	https://github.com/chimera-linux/cports/raw/master/main/cdparanoia/patches/byteswap-null-check.patch
+	https://github.com/chimera-linux/cports/raw/master/main/cdparanoia/patches/fix-clang-17.patch
+	https://github.com/chimera-linux/cports/raw/master/main/cdparanoia/patches/gcc.patch
+	https://github.com/chimera-linux/cports/raw/master/main/cdparanoia/patches/makefile.in-install.patch
+	https://github.com/chimera-linux/cports/raw/master/main/cdparanoia/patches/musl.patch)
+
+prepare() {
+    cd $pkgname-III-$pkgver
+    for patch in $srcdir/*.patch ; do patch -Np1 -i $patch ; done
+    autoreconf -fvi
+}
+
+build() {
+    cd $pkgname-III-$pkgver
+    CC=clang CXX=clang++ ./configure --prefix=/usr --mandir=/usr/share/man
+    make -j1
+}
+
+package() {
+    cd $pkgname-III-$pkgver
+    make DESTDIR=$pkgdir install
+    chmod -v 755 ${pkgdir}/usr/lib/libcdda_*.so.0.10.2 
+    rm -fv ${pkgdir}/usr/lib/libcdda_*.a
+}

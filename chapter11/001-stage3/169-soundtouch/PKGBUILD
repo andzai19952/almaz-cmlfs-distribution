@@ -1,0 +1,28 @@
+pkgname=soundtouch
+pkgver=2.4.0
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://www.surina.net/soundtouch/${pkgname}-${pkgver}.tar.gz)
+
+prepare() {
+    cd $pkgname
+}
+
+build() {
+    cd $pkgname
+    cmake -G Ninja -B build -D CMAKE_INSTALL_PREFIX=/usr  \
+      -D CMAKE_BUILD_TYPE=Release   \
+      -DCMAKE_POLICY_VERSION_MINIMUM=4.0 \
+      -DBUILD_SHARED_LIBS=ON
+    ninja -C build
+}
+
+package() {
+    cd $pkgname
+    DESTDIR=$pkgdir ninja -C build install
+    mv -v $pkgdir/usr/lib{64,}
+}

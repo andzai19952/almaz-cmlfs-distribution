@@ -1,0 +1,26 @@
+pkgname=soundtouch
+pkgver=2.4.0
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://www.surina.net/soundtouch/${pkgname}-${pkgver}.tar.gz)
+
+prepare() {
+    cd $pkgname
+}
+
+build() {
+    cd $pkgname
+    CC=clang CXX=clang++ ./bootstrap
+    CC=clang CXX=clang++ ./configure --prefix=/usr \
+            --docdir=/usr/share/doc/${pkgname}-${pkgver}
+    make
+}
+
+package() {
+    cd $pkgname
+    make DESTDIR=$pkgdir install
+}

@@ -1,0 +1,33 @@
+pkgname=fltk
+pkgver=1.4.3
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://github.com/fltk/fltk/releases/download/release-${pkgver}/${pkgname}-${pkgver}-source.tar.gz
+	https://github.com/chimera-linux/cports/raw/master/main/fltk/patches/gross-hack.patch)
+
+prepare() {
+    cd $pkgname-$pkgver
+    patch -Np1 -i $srcdir/gross-hack.patch
+    sed -i -e '/cat./d' documentation/Makefile
+}
+
+build() {
+    cd $pkgname-$pkgver
+
+    CC=clang CXX=clang++ ./configure --prefix=/usr \
+	     --enable-shared  
+    make
+    make -C documentation html
+}
+
+package() {
+    cd $pkgname-$pkgver
+    make DESTDIR=$pkgdir docdir=/usr/share/doc/${pkgname}-${pkgver} install
+    rm -vf #{pkgdir}/usr/lib/libfltk*.a
+    make -C test         DESTDIR=$pkgdir  docdir=/usr/share/doc/${pkgname}-${pkgver} install-linux
+    make -C documentation DESTDIR=$pkgdir docdir=/usr/share/doc/${pkgname}-${pkgver} install-linux
+}

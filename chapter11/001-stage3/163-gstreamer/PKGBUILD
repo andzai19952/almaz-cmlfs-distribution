@@ -1,0 +1,36 @@
+pkgname=gstreamer
+pkgver=1.26.3
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://gstreamer.freedesktop.org/src/${pkgname}/${pkgname}-${pkgver}.tar.xz
+	https://github.com/chimera-linux/cports/raw/master/main/gstreamer/patches/disable-gst-leaks-test.patch
+	https://github.com/chimera-linux/cports/raw/master/main/gstreamer/patches/tests.patch)
+
+prepare() {
+    cd $pkgname-$pkgver
+    patch -Np1 -i $srcdir/disable-gst-leaks-test.patch
+    patch -Np1 -i $srcdir/tests.patch
+}
+
+build() {
+    cd $pkgname-$pkgver
+    mkdir build && continue
+    cd    build 
+
+    meson setup ..            \
+      --prefix=/usr       \
+      --buildtype=release \
+      -D gst_debug=false  &&
+    ninja
+}
+
+package() {
+    cd $pkgname-$pkgver
+    DESTDIR=$pkgdir ninja -C build install
+    #mv -v $pkgdir/usr/lib64/* $pkgdir/usr/lib/ 
+    #rm -Rfv $pkgdir/usr/lib64
+}
