@@ -1,0 +1,21 @@
+pkgname=perl-test-fatal
+_pkgname=Test-Fatal
+pkgver=0.017
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=( https://cpan.metacpan.org/authors/id/R/RJ/RJBS/${_pkgname}-${pkgver}.tar.gz)
+
+build() {
+    cd $_pkgname-$pkgver
+    yes '' | perl Makefile.PL
+    make
+}
+
+package() {
+    cd $_pkgname-$pkgver
+    make DESTDIR=$pkgdir install
+}

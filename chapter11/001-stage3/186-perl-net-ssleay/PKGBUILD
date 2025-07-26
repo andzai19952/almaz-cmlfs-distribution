@@ -1,0 +1,21 @@
+pkgname=perl-net-ssleay
+_pkgname=Net-SSLeay
+pkgver=1.94
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://cpan.metacpan.org/authors/id/C/CH/CHRISN/${_pkgname}-${pkgver}.tar.gz)
+
+build() {
+    cd $_pkgname-$pkgver
+    yes '' | perl Makefile.PL
+    make
+}
+
+package() {
+    cd $_pkgname-$pkgver
+    make DESTDIR=$pkgdir install
+}

@@ -1,0 +1,21 @@
+pkgname=perl-try-tiny
+_pkgname=Try-Tiny
+pkgver=0.32
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://cpan.metacpan.org/authors/id/E/ET/ETHER/${_pkgname}-${pkgver}.tar.gz)
+
+build() {
+    cd $_pkgname-$pkgver
+    yes '' | perl Makefile.PL
+    make
+}
+
+package() {
+    cd $_pkgname-$pkgver
+    make DESTDIR=$pkgdir install
+}

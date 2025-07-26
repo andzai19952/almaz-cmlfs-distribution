@@ -1,0 +1,21 @@
+pkgname=perl-uri
+_pkgname=URI
+pkgver=5.31
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://cpan.metacpan.org/authors/id/O/OA/OALDERS/${_pkgname}-${pkgver}.tar.gz)
+
+build() {
+    cd $_pkgname-$pkgver
+    yes '' | perl Makefile.PL
+    make
+}
+
+package() {
+    cd $_pkgname-$pkgver
+    make DESTDIR=$pkgdir install
+}

@@ -1,0 +1,74 @@
+# Maintainer: Levente Polyak <anthraxx[at]archlinux[dot]org>
+# Contributor: Eric Bélanger <eric@archlinux.org>
+
+pkgbase=jasper
+pkgname=(jasper jasper-doc)
+pkgver=4.2.5
+pkgrel=1
+pkgdesc='Software-based implementation of the codec specified in the emerging JPEG-2000 Part-1 standard'
+url='https://www.ece.uvic.ca/~frodo/jasper/'
+arch=(x86_64)
+license=('LicenseRef-JasPer2.0')
+makedepends=(
+  cmake
+  doxygen
+  musl-libc
+  libjpeg-turbo
+  libxmu
+)
+source=(https://github.com/mdadams/jasper/archive/version-${pkgver}/${pkgname}-${pkgver}.tar.gz
+	https://github.com/chimera-linux/cports/raw/master/main/jasper/patches/test.patch)
+sha512sums=('379b992b694cde4ec084b1fcbdb71991be378ecf83640d954c623994f75431b7c701b4afb83e9d12e31bf228eb24c0704e5c40af64387eb74e77bd18414e6ae8')
+b2sums=('48d9ddefdc747114661d96cee29984e754bbaff9d6da7c3709dc9f0ac124136189c0613ac6cf7c7450a8a655e2cf77079ea619d601422f67fb534298cb57a6e2')
+
+prepare() {
+  cd ${pkgbase}-version-${pkgver}
+  sed -r 's|(CMAKE_SKIP_BUILD_RPATH) FALSE|\1 TRUE|g' -i CMakeLists.txt
+  patch -Np1 -i $srcdir/test.patch
+}
+
+build() {
+  cmake \
+    -B buildx -S ${pkgbase}-version-${pkgver} \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_C_FLAGS="$CFLAGS -ffat-lto-objects" \
+    -DJAS_ENABLE_OPENGL=ON \
+    -DJAS_ENABLE_LIBJPEG=ON \
+    -DJAS_ENABLE_AUTOMATIC_DEPENDENCIES=OFF \
+    -DCMAKE_SKIP_RPATH=ON \
+    -DJAS_ENABLE_SHARED=ON
+  cmake --build buildx
+}
+
+#check() {
+#  export LD_LIBRARY_PATH="$(pwd)/buildx/src/libjasper/"
+#  make -C buildx -j1 test
+#}
+
+package_jasper() {
+  depends=(
+    musl-libc
+    libjpeg-turbo
+  )
+  optdepends=('jasper-doc: documentation')
+  provides=('libjasper.so')
+
+  make -C buildx DESTDIR="${pkgdir}" install
+  rm -r "${pkgdir}/usr/share/doc"
+
+  install -Dm 644 ${pkgbase}-version-${pkgver}/{NEWS.txt,README.md}  -t "${pkgdir}/usr/share/doc/${pkgname}"
+  install -Dm 644 ${pkgbase}-version-${pkgver}/LICENSE.txt  -t "${pkgdir}/usr/share/licenses/${pkgname}"
+  mv -v $pkgdir/usr/lib{64,}
+}
+
+package_jasper-doc() {
+  pkgdesc+=' (documentation)'
+  optdepends=('jasper')
+
+  make -C buildx DESTDIR="${pkgdir}" install
+  rm -rf "${pkgdir}/usr/"{bin,include,lib64,share/man}
+
+  install -Dm 644 ${pkgbase}-version-${pkgver}/LICENSE.txt -t "${pkgdir}/usr/share/licenses/${pkgname}"
+}
+
+# vim: ts=2 sw=2 et:

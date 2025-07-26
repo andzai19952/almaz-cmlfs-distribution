@@ -1,0 +1,11 @@
+diff -ruN newt-0.52.25.orig/form.c newt-0.52.25/form.c
+--- newt-0.52.25.orig/form.c	2025-03-10 16:29:06.000000000 +0300
++++ newt-0.52.25/form.c	2025-07-08 21:04:09.033469469 +0300
+@@ -19,6 +19,7 @@
+ #include <sys/stat.h>      /* stat() */
+ #include <termios.h>       /* winsize */
+ #include <unistd.h>
++#include <string.h>
+ #include <sys/kd.h>        /* KDGETMODE */
+ #include <signal.h>
+ #include <stdio.h>

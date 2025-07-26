@@ -1,0 +1,4 @@
+# Add next line to ~/.bashrc and source it
+
+export XML_CATALOG_FILES=/etc/xml/catalog
+source ~/.bashrc

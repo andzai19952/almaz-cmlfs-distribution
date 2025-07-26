@@ -1,0 +1,21 @@
+pkgname=perl-mime-base32
+_pkgname=MIME-Base32
+pkgver=1.303
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://cpan.metacpan.org/authors/id/R/RE/REHSACK/${_pkgname}-${pkgver}.tar.gz)
+
+build() {
+    cd $_pkgname-$pkgver
+    yes '' | perl Makefile.PL
+    make
+}
+
+package() {
+    cd $_pkgname-$pkgver
+    make DESTDIR=$pkgdir install
+}

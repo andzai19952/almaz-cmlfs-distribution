@@ -1,0 +1,26 @@
+pkgname=sdl2
+_pkgname=SDL2
+pkgver=2.32.8
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://www.libsdl.org/release/${_pkgname}-$pkgver.tar.gz)
+
+prepare() {
+    cd $_pkgname-$pkgver
+}
+
+build() {
+    cd $_pkgname-$pkgver
+    CC=clang CXX=clang++ ./configure --prefix=/usr
+    make
+}
+
+package() {
+    cd $_pkgname-$pkgver
+    make DESTDIR=$pkgdir install
+    rm -v $pkgdir/usr/lib/libSDL2*.a
+}

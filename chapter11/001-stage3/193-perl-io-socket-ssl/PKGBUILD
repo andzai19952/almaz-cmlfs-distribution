@@ -1,0 +1,21 @@
+pkgname=perl-io-socket-ssl
+_pkgname=IO-Socket-SSL
+pkgver=2.089
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://cpan.metacpan.org/authors/id/S/SU/SULLR/${_pkgname}-${pkgver}.tar.gz)
+
+build() {
+    cd $_pkgname-$pkgver
+    yes '' | perl Makefile.PL
+    make
+}
+
+package() {
+    cd $_pkgname-$pkgver
+    make DESTDIR=$pkgdir install
+}

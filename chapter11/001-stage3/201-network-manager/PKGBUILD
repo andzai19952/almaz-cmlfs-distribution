@@ -1,0 +1,58 @@
+pkgname=network-manager
+_pkgname=NetworkManager
+pkgver=1.52.1
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://gitlab.freedesktop.org/${_pkgname}/${_pkgname}/-/archive/${pkgver}/${_pkgname}-${pkgver}.tar.gz
+	https://github.com/chimera-linux/cports/raw/master/main/networkmanager/patches/libnm-wwan-soname.patch
+	https://github.com/chimera-linux/cports/raw/master/main/networkmanager/patches/pygobject-3.52.patch
+	https://github.com/chimera-linux/cports/raw/master/main/networkmanager/files/50-org.freedesktop.NetworkManager.rules)
+
+prepare() {
+    cd $_pkgname-$pkgver
+    for patch in $srcdir/*.patch ; do patch -Np1 -i $patch ; done
+    grep -rl '^#!.*python$' | xargs sed -i '1s/python/&3/'
+}
+
+build() {
+    cd $_pkgname-$pkgver
+    mkdir build && continue
+    cd build
+    export LDFLAGS=-Wl,--undefined-version
+    meson setup ..                    \
+      --prefix=/usr               \
+      --buildtype=release         \
+      -D libaudit=no              \
+      -D nmtui=true               \
+      -D ovs=false                \
+      -D ppp=false                \
+      -D selinux=false            \
+      -D session_tracking=elogind \
+      -D modem_manager=false      \
+      -D systemdsystemunitdir=no  \
+      -D systemd_journal=false    \
+      -D nm_cloud_setup=false     \
+      -D qt=false                 \
+      -D session_tracking=elogind \
+      -D suspend_resume=elogind \
+      -D config_wifi_backend_default=wpa_supplicant \
+      -D config_dhcp_default=internal \
+      -D config_dns_rc_manager_default=resolvconf
+    ninja
+}
+
+package() {
+    cd $_pkgname-$pkgver
+    DESTDIR=$pkgdir ninja -C build install
+    mkdir -pv ${pkgdir}/etc/NetworkManager/system-connections
+    mkdir -pv ${pkgdir}/etc/NetworkManager/dispatcher.d/pre-up.d
+    mkdir -pv ${pkgdir}/etc/NetworkManager/dispatcher.d/pre-down.d
+    mkdir -pv ${pkgdir}/etc/NetworkManager/VPN
+    mkdir -pv ${pkgdir}/var/lib/NetworkManager
+    mkdir -pv ${pkgdir}/usr/share/polkit-1/rules.d
+    cp -v $srcdir/50-org.freedesktop.NetworkManager.rules ${pkgdir}/usr/share/polkit-1/rules.d/
+}

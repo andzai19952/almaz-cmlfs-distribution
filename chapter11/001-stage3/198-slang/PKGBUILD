@@ -1,0 +1,32 @@
+pkgname=slang
+pkgver=2.3.3
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://www.jedsoft.org/releases/slang/${pkgname}-${pkgver}.tar.bz2
+	https://github.com/chimera-linux/cports/raw/master/main/slang/patches/failing-tests.patch
+	https://github.com/chimera-linux/cports/raw/master/main/slang/patches/rpath.patch)
+
+prepare() {
+    cd $pkgname-$pkgver
+    for patch in $srcdir/*.patch ; do patch -Np1 -i $patch ; done
+}
+
+build() {
+    cd $pkgname-$pkgver
+    export LDFLAGS=-Wl,--undefined-version
+    CC=clang CXX=clang++ ./configure --prefix=/usr \
+            --sysconfdir=/etc \
+            --with-readline=gnu
+    make -j1 RPATH=
+}
+
+package() {
+    cd $pkgname-$pkgver
+    make install_doc_dir=/usr/share/doc/${pkgname}-${pkgver}   \
+     SLSH_DOC_DIR=/usr/share/doc/${pkgname}-${pkgver}/slsh \
+     RPATH= DESTDIR=$pkgdir install
+}

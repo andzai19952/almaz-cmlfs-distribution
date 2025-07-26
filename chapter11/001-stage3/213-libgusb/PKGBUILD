@@ -1,0 +1,42 @@
+# Maintainer: Maxime Gauduin <alucryd@archlinux.org>
+# Contributor: Ionut Biru <ibiru@archlinux.org>
+
+pkgbase=libgusb
+pkgname=(
+  libgusb
+)
+pkgver=0.4.9
+pkgrel=2
+pkgdesc='GObject wrapper for libusb1'
+url=https://github.com/hughsie/libgusb
+arch=(x86_64)
+license=(LGPL-2.1-or-later)
+depends=(
+  glib
+)
+makedepends=(
+  git
+  gobject-introspection
+  meson
+  vala
+)
+source=(git+https://github.com/hughsie/libgusb.git#tag=${pkgver})
+sha256sums=('27ac4dd41aa0279416bc74f8d195339d439bd9fc0a9f6a0dc9745a07d251c942')
+
+build() {
+  mkdir build && continue
+  cd    build
+
+  meson setup --prefix=/usr --buildtype=release -D docs=false ../libgusb
+  ninja
+}
+
+check() {
+  meson test -C build --print-errorlogs
+}
+
+package_libgusb() {
+  DESTDIR="${pkgdir}" ninja -C build install
+}
+
+# vim: ts=2 sw=2 et:

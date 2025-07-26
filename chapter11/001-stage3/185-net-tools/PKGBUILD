@@ -1,0 +1,25 @@
+pkgname=net-tools
+pkgver=2.10
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://downloads.sourceforge.net/project/${pkgname}/${pkgname}-${pkgver}.tar.xz)
+
+build() {
+    cd $pkgname-$pkgver
+    export BINDIR='/usr/bin' SBINDIR='/usr/bin' 
+    yes "" | make -j1                           
+}
+
+package() {
+    cd $pkgname-$pkgver
+    make DESTDIR=$pkgdir -j1 install
+    rm    ${pkgdir}/usr/bin/{nis,yp}domainname    
+    rm    ${pkgdir}/usr/bin/{hostname,dnsdomainname,domainname,ifconfig} 
+    rm -r ${pkgdir}/usr/share/man/man1            
+    rm    ${pkgdir}/usr/share/man/man8/ifconfig.8 
+    unset BINDIR SBINDIR
+}

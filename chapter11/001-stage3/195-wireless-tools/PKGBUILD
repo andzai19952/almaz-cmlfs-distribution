@@ -1,0 +1,36 @@
+pkgname=wireless-tools
+_pkgname=wireless_tools
+pkgver=29
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://hewlettpackard.github.io/wireless-tools/${_pkgname}.${pkgver}.tar.gz
+	https://www.linuxfromscratch.org/patches/blfs/12.3/wireless_tools-29-fix_iwlist_scanning-1.patch
+	https://github.com/chimera-linux/cports/raw/master/main/wireless-tools/patches/basename.patch
+	flags.patch) # Chimera Linux devs, scrю ю!
+
+prepare() {
+    cd $_pkgname.$pkgver
+    patch -Np1 -i $srcdir/wireless_tools-29-fix_iwlist_scanning-1.patch
+    patch -Np1 -i $srcdir/basename.patch
+    patch -Np1 -i $srcdir/flags.patch
+}
+
+build() {
+    cd $_pkgname.$pkgver
+    make
+}
+
+package() {
+    cd $_pkgname.$pkgver
+    make \
+		INSTALL_DIR="${pkgdir}/usr/bin" \
+		INSTALL_LIB="${pkgdir}/usr/lib" \
+		INSTALL_INC="${pkgdir}/usr/include" \
+		INSTALL_MAN="${pkgdir}/usr/share/man" \
+		install
+
+}

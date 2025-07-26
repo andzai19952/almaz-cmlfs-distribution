@@ -1,0 +1,34 @@
+pkgname=newt
+pkgver=0.52.25
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://releases.pagure.org/newt/${pkgname}-${pkgver}.tar.gz
+	https://github.com/chimera-linux/cports/raw/master/main/newt/patches/gnu-ld.patch
+	add-string-h-include.patch)
+
+prepare() {
+    cd $pkgname-$pkgver
+    sed -e '/install -m 644 $(LIBNEWT)/ s/^/#/' \
+      -e '/$(LIBNEWT):/,/rv/ s/^/#/'          \
+      -e 's/$(LIBNEWT)/$(LIBNEWTSH)/g'        \
+      -i Makefile.in                  
+    patch -Np1 -i $srcdir/gnu-ld.patch
+    patch -Np1 -i $srcdir/add-string-h-include.patch
+}
+
+build() {
+    cd $pkgname-$pkgver
+    CC=clang CXX=clang++ LD=lld CFLAGS="-Wno-error " CXXFLAGS="-Wno-error " ./configure --prefix=/usr           \
+            --with-gpm-support      \
+            --with-python=python3.13 
+    make -j1
+}
+
+package() {
+    cd $pkgname-$pkgver
+    make DESTDIR=$pkgdir install
+}

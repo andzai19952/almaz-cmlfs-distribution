@@ -1,0 +1,81 @@
+pkgname=boost
+pkgver=1.88.0
+_pkgver=${pkgver//./_}
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://github.com/boostorg/boost/releases/download/${pkgname}-${pkgver}/${pkgname}-${pkgver}-b2-nodocs.tar.xz
+	https://github.com/chimera-linux/cports/raw/master/main/boost/patches/0001-revert-cease-dependence-on-range.patch
+	https://github.com/chimera-linux/cports/raw/master/main/boost/patches/boost-1.57.0-python-abi_letters.patch
+	https://github.com/chimera-linux/cports/raw/master/main/boost/patches/boost-1.57.0-python-libpython_dep.patch
+	https://github.com/chimera-linux/cports/raw/master/main/boost/patches/fix-x86-build.patch
+	https://github.com/chimera-linux/cports/raw/master/main/boost/patches/install-strip-destdir.patch
+	https://github.com/chimera-linux/cports/raw/master/main/boost/patches/python-3.11.patch
+	https://github.com/chimera-linux/cports/raw/master/main/boost/patches/safe-numeric-no-example.patch
+	https://github.com/chimera-linux/cports/raw/master/main/boost/patches/skip-toolset-test.patch
+	https://github.com/chimera-linux/cports/raw/master/main/boost/patches/toolset-default-clang.patch)
+
+prepare() {
+    cd $pkgname-${pkgver}
+    for patch in $srcdir/*.patch ; do patch -Np1 -i $patch ; done
+    case $(uname -m) in
+     i?86)
+          sed -e "s/defined(__MINGW32__)/& || defined(__i386__)/" \
+                -i ./libs/stacktrace/src/exception_headers.h ;;
+    esac
+}
+
+build() {
+    cd $pkgname-${pkgver}
+    local JOBS="$(sed 's/.*\(-j *[0-9]\+\).*/\1/' <<<$MAKEFLAGS)"
+    local python_version=$(python -c 'import sys; print(".".join(map(str, sys.version_info[:2])))')
+    
+    pushd $(pwd)/tools/build
+      ./bootstrap.sh --cxxflags="$CXXFLAGS $LDFLAGS"
+      ./b2 install --prefix="$srcdir"/fakeinstall
+      ln -s b2 "$srcdir"/fakeinstall/bin/bjam
+    popd
+    
+    ./bootstrap.sh --with-toolset=clang --with-icu --with-python=python3
+    echo "using mpi ;" >>project-config.jam
+    install -dm755 "$srcdir"/fakeinstall/share/boostbook
+    cp -a tools/boostbook/{xsl,dtd} "$srcdir"/fakeinstall/share/boostbook/
+
+    
+    ./b2 install \
+    variant=release \
+    debug-symbols=off \
+    threading=multi \
+    runtime-link=shared \
+    link=shared,static \
+    toolset=clang \
+    cxxstd=23 \
+    python=$python_version \
+    cflags="$CPPFLAGS $CFLAGS -fPIC -O3 -ffat-lto-objects" \
+    cxxflags="$CPPFLAGS $CXXFLAGS -fPIC -O3 -ffat-lto-objects" \
+    linkflags="$LDFLAGS" \
+    --layout=system \
+    $JOBS \
+    \
+    --prefix="$srcdir"/fakeinstall
+}
+
+package() {
+    install -d "$pkgdir"/usr/lib
+    cp -av fakeinstall/lib/*.{a,so} "$pkgdir"/usr/lib/
+    cp -av fakeinstall/lib/cmake "$pkgdir"/usr/lib/
+    cp -av fakeinstall/{bin,include,share} "$pkgdir"/usr/
+    for _lib in python numpy; do
+        ln -srLv "$pkgdir"/usr/lib/libboost_${_lib}{${python_version/.},${python_version%.*}}.so
+    done
+    
+    cp -av fakeinstall/lib/*.so.* "$pkgdir"/usr/lib/
+    local site_packages=$(python -c 'import site; print(site.getsitepackages()[0])')
+    install -d "$pkgdir"$site_packages/boost
+    touch "$pkgdir"$site_packages/boost/__init__.py
+    python -m compileall -o 0 -o 1 -o 2 "$pkgdir"$site_packages/boost
+    #cp -v fakeinstall/lib/boost-python*/mpi.so "$pkgdir"$site_packages/boost/mpi.so
+}

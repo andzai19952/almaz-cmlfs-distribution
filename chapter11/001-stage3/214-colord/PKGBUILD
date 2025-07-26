@@ -1,0 +1,121 @@
+# Maintainer: Jan Alexander Steffens (heftig) <heftig@archlinux.org>
+# Contributor: Ionut Biru <ibiru@archlinux.org>
+
+pkgbase=colord
+pkgname=(
+  colord
+  libcolord
+  colord-docs
+)
+pkgver=1.4.8
+pkgrel=1
+pkgdesc="System daemon for managing color devices"
+url="https://www.freedesktop.org/software/colord/"
+arch=(x86_64)
+license=(GPL-2.0-or-later)
+depends=(
+  dbus
+  glib
+  musl-libc
+  lcms2
+  libgudev
+  libgusb
+  polkit
+  shared-mime-info
+  sqlite
+)
+makedepends=(
+  bash-completion
+  docbook-xsl
+  git
+  gobject-introspection
+  gtk-doc
+  meson
+  vala
+)
+options=(!emptydirs)
+source=("git+https://github.com/hughsie/colord?signed#tag=$pkgver"
+	https://github.com/chimera-linux/cports/raw/master/main/colord/patches/disable-udev-hwdb-tests.patch
+	https://github.com/chimera-linux/cports/raw/master/main/colord/patches/use-host-utils.patch)
+b2sums=('451c9571241278fb3347dd928370f3e350645c1cb2736beda37e7e5d3c1d374d49626298f0ab96d457de6ec3633fda1057d992aa833bf4f8042e29fcc4162a66')
+validpgpkeys=(
+  163EB50119225DB3DF8F49EA17ACBA8DFA970E17 # Richard Hughes <richard@hughsie.com>
+)
+
+prepare() {
+  cd colord
+  for patch in $srcdir/*.patch ; do patch -Np1 -i $patch ; done
+}
+
+build() {
+  local meson_options=(
+      --prefix=/usr             \
+      --buildtype=release       \
+      -D daemon_user=colord     \
+      -D vapi=true              \
+      -D systemd=false          \
+      -D libcolordcompat=true   \
+      -D argyllcms_sensor=false \
+      -D bash_completion=false  \
+      -D docs=false             \
+      -D man=false              
+  )
+  
+  mkdir $srcdir/build && continue
+  cd $srcdir/build
+  meson setup ../colord "${meson_options[@]}"
+  cd ..
+  meson compile -C build
+}
+
+check() {
+  meson test -C build --print-errorlogs
+}
+
+_pick() {
+  local p="$1" f d; shift
+  for f; do
+    d="$srcdir/$p/${f#$pkgdir/}"
+    mkdir -p "$(dirname "$d")"
+    mv "$f" "$d"
+    rmdir -p --ignore-fail-on-non-empty "$(dirname "$f")"
+  done
+}
+
+package_colord() {
+  depends+=("libcolord=$pkgver-$pkgrel")
+  optdepends=(
+    'argyllcms: color profiling'
+  )
+  provides=(libcolorhug.so)
+  replaces=(shared-color-profiles)
+
+  meson install -C build --destdir "$pkgdir"
+
+  cd "$pkgdir"
+
+  _pick lib usr/include/colord-1/colord{,.h}
+  _pick lib usr/lib/libcolord{,compat}.so*
+  _pick lib usr/lib/girepository-1.0/Colord-1.0.typelib
+  _pick lib usr/lib/pkgconfig/colord.pc
+  _pick lib usr/share/gir-1.0/Colord-1.0.gir
+}
+
+package_libcolord() {
+  pkgdesc+=" (client library)"
+  depends=(
+    glib
+    musl-libc
+    lcms2
+  )
+  provides=(libcolord.so)
+  mv lib/* "$pkgdir"
+}
+
+package_colord-docs() {
+  pkgdesc+=" (API documentation)"
+  depends=()
+  mv docs/* "$pkgdir"
+}
+
+# vim:set sw=2 sts=-1 et:

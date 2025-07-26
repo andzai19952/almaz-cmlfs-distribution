@@ -1,0 +1,32 @@
+pkgname=openresolv
+pkgver=3.16.5
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://github.com/NetworkConfiguration/openresolv/releases/download/v${pkgver}/${pkgname}-${pkgver}.tar.xz
+	https://github.com/chimera-linux/cports/raw/master/main/openresolv/patches/dinit.patch
+	https://github.com/chimera-linux/cports/raw/master/main/openresolv/patches/use-run-default.patch)
+
+prepare() {
+    cd $pkgname-$pkgver
+    #for patch in $srcdir/*.patch ; do patch -Np1 $patch ; done
+}
+
+build() {
+    cd $pkgname-$pkgver
+    CC=clang CXX=clang++ ./configure --prefix=/usr     \
+            --sysconfdir=/etc \
+	    --libexecdir=/usr/libexec/resolvconf \
+            --disable-static 
+    make
+}
+
+package() {
+    cd $pkgname-$pkgver
+    make DESTDIR=$pkgdir install
+    #mv -v $pkgdir/usr/bin/resolvconf{-openresolv,}
+    #mv -v $pkgdir/usr/share/man/man8/resolvconf{-openresolv,}.8                                                        
+}

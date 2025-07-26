@@ -1,0 +1,25 @@
+pkgname=whois
+pkgver=5.6.2
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://github.com/rfc1036/whois/archive/v${pkgver}/$pkgname-$pkgver.tar.gz)
+
+prepare() {
+    cd $pkgname-$pkgver
+}
+
+build() {
+    cd $pkgname-$pkgver
+    make
+}
+
+package() {
+    cd $pkgname-$pkgver
+    make DESTDIR=$pkgdir prefix=/usr install-whois
+    make DESTDIR=$pkgdir prefix=/usr install-mkpasswd
+    make DESTDIR=$pkgdir prefix=/usr install-pos
+}
