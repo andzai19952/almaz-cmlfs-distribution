@@ -1,0 +1,153 @@
+# Maintainer: Antonio Rojas <arojas@archlinux.org>
+# Maintainer: Felix Yan <felixonmars@archlinux.org>
+
+pkgname=qt6-webengine
+_pkgver=6.9.1
+pkgver=${_pkgver/-/}
+pkgrel=1
+_chromium=
+arch=(x86_64)
+url='https://www.qt.io'
+license=(GPL-3.0-only
+         LGPL-3.0-only
+         LicenseRef-Qt-Commercial
+         Qt-GPL-exception-1.0)
+pkgdesc='Provides support for web applications using the Chromium browser project'
+depends=(alsa-lib
+         dbus
+         expat
+         ffmpeg
+         fontconfig
+         freetype
+         glib
+         musl-libc
+         harfbuzz
+         icu
+         lcms2
+         libdrm
+         libevent
+         libjpeg-turbo
+         libpng
+         libtiff
+         libwebp
+         libx11
+         libxcb
+         libxcomposite
+         libxfixes
+         libxkbcommon
+         libxkbfile
+         libxdamage
+         libxext
+         libxml2
+         libxrandr
+         libxslt
+         libxtst
+         mesa
+         minizip-ng
+         nspr
+         nss
+         openjpeg2
+         opus
+         qt6-base
+         qt6-declarative
+         qt6-positioning
+         qt6-webchannel
+         re2
+         snappy
+         zlib-ng)
+       # pciutils
+       # libvpx disabled if VA-API is used
+makedepends=(cmake
+             git
+             gperf
+             jsoncpp
+             libepoxy
+             pulseaudio
+             libva
+             libxcursor
+             samurai
+             nodejs
+             pipewire
+             qt6-tools
+             qt6-websockets)
+optdepends=('pipewire: WebRTC desktop sharing under Wayland')
+groups=(qt6)
+_pkgfn=${pkgname/6-/}
+source=(git+https://code.qt.io/qt/$_pkgfn#tag=v$_pkgver
+        git+https://code.qt.io/qt/qtwebengine-chromium
+	https://github.com/chimera-linux/cports/raw/master/main/qt6-qtwebengine/patches/0001-01-Enable-building-on-musl.patch
+	https://github.com/chimera-linux/cports/raw/master/main/qt6-qtwebengine/patches/0001-02-toolchain.patch
+	https://github.com/chimera-linux/cports/raw/master/main/qt6-qtwebengine/patches/0001-03-extra-gn.patch
+	https://github.com/chimera-linux/cports/raw/master/main/qt6-qtwebengine/patches/0001-04-gn-boot.patch
+	https://github.com/chimera-linux/cports/raw/master/main/qt6-qtwebengine/patches/0001-05-no-widevine.patch
+	https://github.com/chimera-linux/cports/raw/master/main/qt6-qtwebengine/patches/0001-06-ppc64.patch
+	https://github.com/chimera-linux/cports/raw/master/main/qt6-qtwebengine/patches/003-revert-system-java.patch
+	https://github.com/chimera-linux/cports/raw/master/main/qt6-qtwebengine/patches/004-compiler.patch
+	https://github.com/chimera-linux/cports/raw/master/main/qt6-qtwebengine/patches/006-fc-cache-version.patch
+	https://github.com/chimera-linux/cports/raw/master/main/qt6-qtwebengine/patches/008-fstatat64.patch
+	https://github.com/chimera-linux/cports/raw/master/main/qt6-qtwebengine/patches/009-gdbinit.patch
+	https://github.com/chimera-linux/cports/raw/master/main/qt6-qtwebengine/patches/015-musl-auxv.patch
+	https://github.com/chimera-linux/cports/raw/master/main/qt6-qtwebengine/patches/016-musl-sandbox.patch
+	https://github.com/chimera-linux/cports/raw/master/main/qt6-qtwebengine/patches/017-musl-tid-caching.patch
+	https://github.com/chimera-linux/cports/raw/master/main/qt6-qtwebengine/patches/018-musl-pthread-monotonic.patch
+	https://github.com/chimera-linux/cports/raw/master/main/qt6-qtwebengine/patches/019-musl-no-execinfo.patch
+	https://github.com/chimera-linux/cports/raw/master/main/qt6-qtwebengine/patches/020-musl-no-mallinfo.patch
+	https://github.com/chimera-linux/cports/raw/master/main/qt6-qtwebengine/patches/021-musl-no-res-ninit.patch
+	https://github.com/chimera-linux/cports/raw/master/main/qt6-qtwebengine/patches/022-no-sandbox-settls.patch
+	https://github.com/chimera-linux/cports/raw/master/main/qt6-qtwebengine/patches/023-aarch64-no-memtag.patch
+	https://github.com/chimera-linux/cports/raw/master/main/qt6-qtwebengine/patches/024-pvalloc.patch
+	https://github.com/chimera-linux/cports/raw/master/main/qt6-qtwebengine/patches/026-quiche-array.patch
+	https://github.com/chimera-linux/cports/raw/master/main/qt6-qtwebengine/patches/027-temp-failure-retry.patch
+	https://github.com/chimera-linux/cports/raw/master/main/qt6-qtwebengine/patches/032-dawn-platform-ppc64.patch
+	https://github.com/chimera-linux/cports/raw/master/main/qt6-qtwebengine/patches/033-perfetto-get-thread-name.patch
+	https://github.com/chimera-linux/cports/raw/master/main/qt6-qtwebengine/patches/035-breakpad-no-getcontext.patch
+	https://github.com/chimera-linux/cports/raw/master/main/qt6-qtwebengine/patches/038-misc-fixes.patch
+	https://github.com/chimera-linux/cports/raw/master/main/qt6-qtwebengine/patches/041-ffmpeg-opus.patch
+	https://github.com/chimera-linux/cports/raw/master/main/qt6-qtwebengine/patches/042-disable-mei-preload.patch
+	https://github.com/chimera-linux/cports/raw/master/main/qt6-qtwebengine/patches/999-ppc64le-support.patch
+	https://github.com/chimera-linux/cports/raw/master/main/qt6-qtwebengine/patches/9999-no-asm-testsupport.patch
+	https://github.com/chimera-linux/cports/raw/master/main/qt6-qtwebengine/patches/disable-dns_config_service.patch
+	https://github.com/chimera-linux/cports/raw/master/main/qt6-qtwebengine/patches/fort3.patch
+	https://github.com/chimera-linux/cports/raw/master/main/qt6-qtwebengine/patches/libyuv-arm64.patch
+	https://github.com/chimera-linux/cports/raw/master/main/qt6-qtwebengine/patches/match-result-grow.patch
+	https://github.com/chimera-linux/cports/raw/master/main/qt6-qtwebengine/patches/noclanglibs.patch
+	https://github.com/chimera-linux/cports/raw/master/main/qt6-qtwebengine/patches/ppc-hwy.patch
+	https://github.com/chimera-linux/cports/raw/master/main/qt6-qtwebengine/patches/qt6-6.7.patch
+	https://github.com/chimera-linux/cports/raw/master/main/qt6-qtwebengine/patches/qt6-no-qt5.patch
+	https://github.com/chimera-linux/cports/raw/master/main/qt6-qtwebengine/patches/rust-tgt.patch
+	https://github.com/chimera-linux/cports/raw/master/main/qt6-qtwebengine/patches/terminal-fdset.patch)
+sha256sums=('299e854b5cf904c13e481908e264ad8a9fe86193d9dfefad4c842d1b8c695677'
+            'SKIP')
+
+prepare() {
+  cd $_pkgfn
+  git submodule init
+  git submodule set-url src/3rdparty "$srcdir"/qtwebengine-chromium
+  git -c protocol.file.allow=always submodule update
+
+  # Bump chromium to head of stable branch
+  cd src/3rdparty
+  [[ -n $_chromium ]] && git checkout $_chromium || true
+  cd $srcdir/$_pkgfn
+  for patch in $srcdir/*.patch ; do patch -Np1 -i $patch ; done
+}
+
+build() {
+  cmake -B build -S $_pkgfn -G "Unix Makefiles" \
+    -DCMAKE_MESSAGE_LOG_LEVEL=STATUS \
+    -DCMAKE_TOOLCHAIN_FILE=/usr/lib/cmake/Qt6/qt.toolchain.cmake \
+    -DQT_FEATURE_webengine_system_ffmpeg=ON \
+    -DQT_FEATURE_webengine_system_icu=ON \
+    -DQT_FEATURE_webengine_system_libevent=ON \
+    -DQT_FEATURE_webengine_system_re2=ON \
+    -DQT_FEATURE_webengine_proprietary_codecs=ON \
+    -DQT_FEATURE_webengine_kerberos=ON \
+    -DQT_FEATURE_webengine_webrtc_pipewire=ON
+  make -j6 -C build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+
+  install -Dm644 "$srcdir"/${_pkgfn}/src/3rdparty/chromium/LICENSE "$pkgdir"/usr/share/licenses/${pkgname}/LICENSE.chromium
+}

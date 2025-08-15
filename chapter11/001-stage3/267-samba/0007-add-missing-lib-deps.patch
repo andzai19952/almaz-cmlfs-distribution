@@ -1,0 +1,21 @@
+diff -ruN samba-4.22.3.orig/source3/wscript_build samba-4.22.3/source3/wscript_build
+--- samba-4.22.3.orig/source3/wscript_build	2025-02-20 15:58:50.541505000 +0300
++++ samba-4.22.3/source3/wscript_build	2025-07-30 11:32:30.829908919 +0300
+@@ -192,7 +192,7 @@
+                           passdb/pdb_ldap_schema.c
+                           passdb/pdb_ldap_util.c
+                           ''',
+-                   deps='smbldap secrets3 samba-security samba3-util',
++                   deps='smbldap secrets3 replace samba-security samba3-util',
+                    allow_undefined_symbols=True,
+                    enabled=bld.CONFIG_SET('HAVE_LDAP'),
+                    private_library=True)
+@@ -500,7 +500,7 @@
+ 
+ bld.SAMBA3_LIBRARY('smbldap',
+                     source='lib/smbldap.c',
+-                    deps='ldap lber samba-util smbconf samba-security genrand smbd_shim',
++                    deps='ldap lber samba-util smbconf replace samba-debug samba-security genrand smbd_shim',
+                     enabled=bld.CONFIG_SET("HAVE_LDAP"),
+                     private_library=False,
+                     abi_directory='lib/ABI',

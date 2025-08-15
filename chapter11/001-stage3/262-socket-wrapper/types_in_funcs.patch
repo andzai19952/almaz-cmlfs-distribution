@@ -1,0 +1,21 @@
+diff -ruN socket_wrapper-1.5.0.orig/src/socket_wrapper.c socket_wrapper-1.5.0/src/socket_wrapper.c
+--- socket_wrapper-1.5.0.orig/src/socket_wrapper.c	2025-05-06 11:09:04.000000000 +0300
++++ socket_wrapper-1.5.0/src/socket_wrapper.c	2025-07-30 17:59:09.395999367 +0300
+@@ -7766,7 +7766,7 @@
+ int recvmmsg(int sockfd, struct mmsghdr *msgvec, unsigned int vlen, int flags, const struct timespec *timeout)
+ #else
+ /* Linux glibc >= 2.21 */
+-int recvmmsg(int sockfd, struct mmsghdr *msgvec, unsigned int vlen, int flags, struct timespec *timeout)
++int recvmmsg(int sockfd, struct mmsghdr *msgvec, unsigned int vlen, unsigned int flags, struct timespec *timeout)
+ #endif
+ {
+ 	return swrap_recvmmsg(sockfd, msgvec, vlen, flags, timeout);
+@@ -8180,7 +8180,7 @@
+ ssize_t sendmmsg(int s, struct mmsghdr *msgvec, size_t vlen, int flags)
+ #else
+ /* Linux */
+-int sendmmsg(int s, struct mmsghdr *msgvec, unsigned int vlen, int flags)
++int sendmmsg(int s, struct mmsghdr *msgvec, unsigned int vlen, unsigned int flags)
+ #endif
+ {
+ 	return swrap_sendmmsg(s, msgvec, vlen, flags);

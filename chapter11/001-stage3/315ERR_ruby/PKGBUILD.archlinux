@@ -1,0 +1,376 @@
+# Maintainer: Anatol Pomozov <anatol.pomozov@gmail.com>
+# Maintainer: Andreas 'Segaja' Schleifer <segaja at archlinux dot org>
+# Maintainer: Tim Meusel <tim@bastelfreak.de>
+# Contributor: Thomas Dziedzic <gostrc@gmail.com>
+# Contributor: Allan McRae <allan@archlinux.org>
+# Contributor: John Proctor <jproctor@prium.net>
+# Contributor: Jeramy Rutley <jrutley@gmail.com>
+
+# Do not re-package default gems (see https://stdgems.org/). Trying to do that will lead to multiple problems
+
+pkgname=(
+  ruby
+  ruby-docs
+  ruby-default-gems
+  ruby-bundled-gems
+  ruby-stdlib
+)
+pkgver=3.4.5
+pkgrel=1
+pkgdesc='An object-oriented language for quick and easy programming'
+url='https://www.ruby-lang.org/en/'
+arch=(x86_64)
+license=(BSD-2-Clause)
+makedepends=(
+  doxygen
+  gdbm
+  musl-libc
+  gmp
+  graphviz
+  libffi
+  libxcrypt
+  libyaml
+  openssl
+  readline
+  #rust
+  tk
+  zlib-ng
+)
+checkdepends=(
+  procps-ng
+)
+options=('!emptydirs')
+source=("https://cache.ruby-lang.org/pub/ruby/${pkgver:0:3}/ruby-${pkgver}.tar.xz"
+	https://github.com/chimera-linux/cports/raw/master/main/ruby/patches/align-builtin-binaries-ibf_header.patch
+	https://github.com/chimera-linux/cports/raw/master/main/ruby/patches/fix-riscv64-build.patch
+	https://github.com/chimera-linux/cports/raw/master/main/ruby/patches/musl-fix-get_main_stack.patch
+	https://github.com/chimera-linux/cports/raw/master/main/ruby/patches/ppc-no-setjmp.patch
+	https://github.com/chimera-linux/cports/raw/master/main/ruby/patches/rubygems-avoid-platform-specific-gems.patch
+	https://github.com/chimera-linux/cports/raw/master/main/ruby/patches/test_insns-lower-recursion-depth.patch)
+sha512sums=('1f5d2fd527d15bd81ca8f49767d6426533367c1018a1d275d34721a96410b51204236173224e5198a42b56162c6e7a7b0c060fc032a9fd7f250b44e05c7af560')
+b2sums=('79042684a91f1595925f81d53d00db7b8864af56ecd9e4a4e9a68b3d315d823a652cda59449d4fffce5caf10ee050aba4eb3c205626e32564044330e645e0ee7')
+
+_bootstrap=0
+_rubyver="${pkgver:0:3}.0"
+_bundled_gems=(
+  abbrev
+  base64
+  bigdecimal
+  csv
+  debug
+  drb
+  getoptlong
+  matrix
+  minitest
+  mutex_m
+  net-ftp
+  net-imap
+  net-pop
+  net-smtp
+  nkf
+  observer
+  power_assert
+  prime
+  racc
+  rake
+  rbs
+  repl_type_completor
+  resolv-replace
+  rexml
+  rinda
+  rss
+  test-unit
+  syslog
+  typeprof
+)
+_bundled_gems_bins=(
+  racc
+  rake
+  rbs
+  rdbg
+  typeprof
+)
+_default_gems=(
+  benchmark
+  cgi
+  date
+  delegate
+  did_you_mean
+  digest
+  english
+  error_highlight
+  etc
+  fcntl
+  fiddle
+  fileutils
+  find
+  forwardable
+  io-console
+  io-nonblock
+  io-wait
+  ipaddr
+  json
+  logger
+  net-http
+  net-protocol
+  open-uri
+  open3
+  openssl
+  optparse
+  ostruct
+  pathname
+  prism
+  pp
+  prettyprint
+  pstore
+  psych
+  readline
+  reline
+  resolv
+  ruby2_keywords
+  securerandom
+  set
+  shellwords
+  singleton
+  stringio
+  strscan
+  syntax_suggest
+  tempfile
+  time
+  timeout
+  tmpdir
+  tsort
+  un
+  uri
+  weakref
+  yaml
+  zlib
+)
+_default_tool_gems=(
+  bundler
+  erb
+  irb
+  rdoc
+  rubygems
+)
+_default_tool_gems_bins=(
+  bundle
+  bundler
+  erb
+  gem
+  irb
+  rdoc
+  ri
+)
+
+prepare() {
+  cd $srcdir/ruby-${pkgver}
+  patch -Np1 -i $srcdir/align-builtin-binaries-ibf_header.patch
+  patch -Np1 -i $srcdir/fix-riscv64-build.patch
+  patch -Np1 -i $srcdir/musl-fix-get_main_stack.patch
+  patch -Np1 -i $srcdir/ppc-no-setjmp.patch
+  patch -Np1 -i $srcdir/rubygems-avoid-platform-specific-gems.patch
+  patch -Np1 -i $srcdir/test_insns-lower-recursion-depth.patch
+  #for patch in $srcdir/*.patch ; do patch -Np1 $patch ; done
+  #autoreconf -fiv
+}
+
+build() {
+  cd $srcdir/ruby-${pkgver}
+
+  # this uses malloc_usable_size, which is incompatible with fortification level 3
+  export CFLAGS="${CFLAGS/_FORTIFY_SOURCE=3/_FORTIFY_SOURCE=2}"
+  export CXXFLAGS="${CXXFLAGS/_FORTIFY_SOURCE=3/_FORTIFY_SOURCE=2}"
+  CC=clang CXX=clang++ ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var \
+    --sharedstatedir=/var/lib \
+    --libexecdir=/usr/lib/ruby \
+    --disable-shared \
+    --without-baseruby \
+    --disable-rpath \
+    --disable-install-doc \
+    ac_cv_func_isnan=yes \
+    ac_cv_func_isinf=yes \
+    ac_cv_func_qsort_r=no \
+    --enable-yjit 
+  ./autogen.sh
+  make
+  make all capi
+}
+
+check() {
+  cd $srcdir/ruby-${pkgver}
+
+  # this uses malloc_usable_size, which is incompatible with fortification level 3
+  export CFLAGS="${CFLAGS/_FORTIFY_SOURCE=3/_FORTIFY_SOURCE=2}"
+  export CXXFLAGS="${CXXFLAGS/_FORTIFY_SOURCE=3/_FORTIFY_SOURCE=2}"
+
+  make check
+}
+
+package_ruby() {
+  depends=(
+    gdbm
+    musl-libc
+    libffi
+    libxcrypt
+    libyaml
+    openssl
+    readline
+    zlib-ng
+  )
+  optdepends=(
+    'tk: for Ruby/TK'
+    'ruby-docs: Documentation for Ruby'
+    'ruby-default-gems: Default gems which are part of Ruby StdLib'
+    'ruby-bundled-gems: Bundled gems which are part of Ruby StdLib'
+    'ruby-stdlib: Full Ruby StdLib including default gems, bundled gems and tools'
+  )
+  provides=(
+    libruby.so
+  )
+  replaces=(
+    ruby-benchmark
+    ruby-cgi
+    ruby-date
+    ruby-delegate
+    ruby-did_you_mean
+    ruby-digest
+    ruby-english
+    ruby-etc
+    ruby-fcntl
+    ruby-fiddle
+    ruby-fileutils
+    ruby-find
+    ruby-forwardable
+    ruby-io-console
+    ruby-io-nonblock
+    ruby-io-wait
+    ruby-ipaddr
+    ruby-json
+    ruby-logger
+    ruby-net-http
+    ruby-open-uri
+    ruby-prism
+    ruby-psych
+    ruby-reline
+    ruby-ruby2_keywords
+    ruby-set
+    ruby-stringio
+    ruby-time
+    ruby-tmpdir
+    ruby-uri
+  )
+  conflicts=("${replaces[@]}")
+  provides+=("${_default_gems[@]/#/ruby-}")
+
+  cd $srcdir/ruby-${pkgver}
+
+  make DESTDIR="${pkgdir}" install-nodoc
+
+  install --verbose -D --mode=0644 BSDL COPYING --target-directory "${pkgdir}/usr/share/licenses/${pkgname}"
+  install --verbose -D --mode=0644 *.md --target-directory "${pkgdir}/usr/share/doc/${pkgname}"
+
+  # remove unrepreducible files
+  rm --recursive --verbose \
+    "${pkgdir}/usr/lib/ruby/gems/${_rubyver}/cache"
+
+  # bootstrap switch
+  if (( _bootstrap )); then
+    # provide everything for a bootstrap build
+    # use a reference to provides to srcinfo generation isn't confused
+    declare -n bootstrap_provides=provides
+    bootstrap_provides+=("${_default_tool_gems[@]/#/ruby-}" rubygems)
+    bootstrap_provides+=("${_bundled_gems[@]/#/ruby-}")
+    declare -n bootstrap_conflicts=conflicts
+    bootstrap_conflicts+=("${_default_tool_gems[@]/#/ruby-}" rubygems)
+    bootstrap_conflicts+=("${_bundled_gems[@]/#/ruby-}")
+  else
+    # remove de-vendored parts
+    _remove_default_tool_gems
+    _remove_bundled_gems
+    # add standard dependencies
+    depends+=(
+      rubygems
+    )
+  fi
+}
+
+# remove bundled gems - they are provided as dedicated packages
+_remove_bundled_gems() {
+  local gem bin
+  for gem in "${_bundled_gems[@]}"; do
+    msg2 "removing bundled gem ${gem}"
+    rm --recursive --verbose \
+      "${pkgdir}/usr/lib/ruby/gems/${_rubyver}/gems/${gem}"-* \
+      "${pkgdir}/usr/lib/ruby/gems/${_rubyver}/specifications/${gem}"-*.gemspec
+    rm --recursive --verbose --force \
+      "${pkgdir}/usr/lib/ruby/gems/${_rubyver}/extensions"/*-linux/"${_rubyver}/${gem}"-*
+  done
+  for bin in "${_bundled_gems_bins[@]}"; do
+    rm --recursive --verbose "${pkgdir}/usr/bin/${bin}"
+    rm --recursive --verbose --force "${pkgdir}/usr/bin/${bin}.lock"
+    rm --recursive --verbose --force "${pkgdir}/usr/share/man/man1/${bin}.1"
+  done
+
+}
+
+# remove default tool gems - they are provided as dedicated packages
+_remove_default_tool_gems() {
+  local gem bin
+  for gem in "${_default_tool_gems[@]}"; do
+    msg2 "removing default gem ${gem}"
+    rm --recursive --verbose \
+      "${pkgdir}/usr/lib/ruby/${_rubyver}/${gem}"*
+    if [[ ${gem} != rubygems ]]; then
+      rm --recursive --verbose \
+        "${pkgdir}/usr/lib/ruby/gems/${_rubyver}/gems/${gem}"-* \
+        "${pkgdir}/usr/lib/ruby/gems/${_rubyver}/specifications/default/${gem}"-*.gemspec
+    fi
+    rm --recursive --verbose --force \
+      "${pkgdir}/usr/lib/ruby/${_rubyver}"/*-linux/"${gem}"
+  done
+  for bin in "${_default_tool_gems_bins[@]}"; do
+    rm --recursive --verbose "${pkgdir}/usr/bin/${bin}"
+    rm --recursive --verbose --force "${pkgdir}/usr/bin/${bin}.lock"
+    rm --recursive --verbose --force "${pkgdir}/usr/share/man/man1/${bin}.1"
+  done
+}
+
+package_ruby-docs() {
+  pkgdesc='Documentation files for Ruby'
+
+  cd $srcdir/ruby-${pkgver}
+  make DESTDIR="${pkgdir}" install-doc install-capi
+  install --verbose -D --mode=0644 BSDL COPYING --target-directory "${pkgdir}/usr/share/licenses/${pkgname}"
+}
+
+package_ruby-bundled-gems() {
+  pkgdesc='Bundled gems which are part of Ruby StdLib'
+  replaces=(ruby-bundledgems)
+  conflicts=(ruby-bundledgems)
+  depends=("${_bundled_gems[@]/#/ruby-}")
+
+  cd $srcdir/ruby-${pkgver}
+  install --verbose -D --mode=0644 BSDL COPYING --target-directory "${pkgdir}/usr/share/licenses/${pkgname}"
+}
+
+package_ruby-default-gems() {
+  pkgdesc='Default gems which are part of Ruby StdLib'
+  depends=("${_default_tool_gems[@]/#/ruby-}")
+
+  cd $srcdir/ruby-${pkgver}
+  install --verbose -D --mode=0644 BSDL COPYING --target-directory "${pkgdir}/usr/share/licenses/${pkgname}"
+}
+
+package_ruby-stdlib() {
+  pkgdesc='Full Ruby StdLib including default gems, bundled gems and tools'
+  depends=(ruby-default-gems ruby-bundled-gems)
+
+  cd $srcdir/ruby-${pkgver}
+  install --verbose -D --mode=0644 BSDL COPYING --target-directory "${pkgdir}/usr/share/licenses/${pkgname}"
+}
+
+# vim: tabstop=2 shiftwidth=2 expandtab:

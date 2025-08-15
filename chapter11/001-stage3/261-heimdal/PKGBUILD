@@ -1,0 +1,62 @@
+pkgname=heimdal
+pkgver=7.8.0
+pkgrel=1
+pkgdesc="Implementation of the Kerberos authentication protocol"
+arch=('x86_64')
+url="https://heimdal.software"
+license=('BSD-3-Clause')
+backup=()
+source=(https://github.com/heimdal/heimdal/releases/download/heimdal-${pkgver}/heimdal-${pkgver}.tar.gz
+	https://github.com/chimera-linux/cports/raw/master/main/heimdal/patches/001-nfs-des.patch
+	https://github.com/chimera-linux/cports/raw/master/main/heimdal/patches/002-openafs.patch
+	https://github.com/chimera-linux/cports/raw/master/main/heimdal/patches/003-installsh.patch
+	https://github.com/chimera-linux/cports/raw/master/main/heimdal/patches/004-link-gssapi.patch
+	https://github.com/chimera-linux/cports/raw/master/main/heimdal/patches/005-no-build-string.patch
+	https://github.com/chimera-linux/cports/raw/master/main/heimdal/patches/006-parallel-build.patch
+	https://github.com/chimera-linux/cports/raw/master/main/heimdal/patches/007-disable-iprop.patch
+	https://github.com/chimera-linux/cports/raw/master/main/heimdal/patches/008-disable-rpath.patch
+	https://github.com/chimera-linux/cports/raw/master/main/heimdal/patches/009-missing-headers.patch
+	https://github.com/chimera-linux/cports/raw/master/main/heimdal/patches/010-musl-warning.patch
+	https://github.com/chimera-linux/cports/raw/master/main/heimdal/patches/011-disable-zip-tests.patch
+	https://github.com/chimera-linux/cports/raw/master/main/heimdal/patches/012-disable-db-tests-sqlite.patch
+	https://github.com/chimera-linux/cports/raw/master/main/heimdal/patches/1085.patch
+	https://github.com/chimera-linux/cports/raw/master/main/heimdal/patches/upstream-001.patch
+	https://github.com/chimera-linux/cports/raw/master/main/heimdal/patches/upstream-002.patch
+	https://github.com/chimera-linux/cports/raw/master/main/heimdal/patches/upstream-003.patch
+	https://github.com/chimera-linux/cports/raw/master/main/heimdal/patches/upstream-004.patch
+	https://github.com/chimera-linux/cports/raw/master/main/heimdal/patches/upstream-005.patch
+	https://github.com/chimera-linux/cports/raw/master/main/heimdal/patches/upstream-006.patch
+	https://github.com/chimera-linux/cports/raw/master/main/heimdal/patches/upstream-007.patch
+	heimdal-missing-rk_getpwnam_r.patch)
+
+prepare() {
+    cd $pkgname-$pkgver
+    for patch in $srcdir/*.patch ; do patch -Np1 -i $patch ; done
+}
+
+build() {
+    cd $pkgname-$pkgver
+    export LDFLAGS=-Wl,--undefined-version    
+    CC=clang CXX=clang++ ./configure --prefix=/usr     \
+            --sysconfdir=/etc \
+            --disable-static \
+	    --enable-kcm \
+    	    --disable-otp \
+            --with-openssl \
+            --with-hcrypto-default-backend=hcrypto \
+            --without-berkeley-db \
+            --with-db-type-preference=sqlite \
+            --with-sqlite3=/usr \
+            --with-libintl=/usr \
+            --with-openldap=/usr \
+            ax_cv_check_vscript_flag=--version-script
+    make
+}
+
+package() {
+    cd $pkgname-$pkgver
+    make DESTDIR=$pkgdir install
+    mv -v $pkgdir/usr/bin/{,heimdal-}su
+    mv -v $pkgdir/usr/share/man/man1/{,heimdal-}su.1
+    mv -v $pkgdir/usr/include/{,heimal-}base64.h
+}

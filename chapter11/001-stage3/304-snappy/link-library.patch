@@ -1,0 +1,12 @@
+diff -ruN build.orig/build.ninja build/build.ninja
+--- build.orig/build.ninja	2025-08-03 02:20:36.864141777 +0300
++++ build/build.ninja	2025-08-03 02:21:07.154920500 +0300
+@@ -163,7 +163,7 @@
+ build libsnappy_test_support.so: CXX_SHARED_LIBRARY_LINKER__snappy_test_support_None CMakeFiles/snappy_test_support.dir/snappy-test.cc.o CMakeFiles/snappy_test_support.dir/snappy_test_data.cc.o | libsnappy.so.1.2.2 || libsnappy.so libsnappy.so
+   CONFIG = None
+   LANGUAGE_COMPILE_FLAGS = -Wall -Wextra -Werror -Wno-sign-compare -fno-exceptions
+-  LINK_LIBRARIES = -Wl,-rpath,/sources/build/snappy/src/build  libsnappy.so.1.2.2  -lz  -llzo2  -llz4
++  LINK_LIBRARIES = -Wl,-rpath,/sources/build/snappy/src/build --ld-path=/usr/bin/ld.lld libsnappy.so.1.2.2  -lz  -llzo2  -llz4
+   OBJECT_DIR = CMakeFiles/snappy_test_support.dir
+   POST_BUILD = :
+   PRE_LINK = :

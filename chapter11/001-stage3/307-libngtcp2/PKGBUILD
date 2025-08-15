@@ -1,0 +1,49 @@
+# Maintainer: kpcyrd <kpcyrd[at]archlinux[dot]org>
+
+pkgname=libngtcp2
+pkgver=1.13.0
+pkgrel=2
+pkgdesc='Implementation of IETF QUIC protocol'
+url='https://github.com/ngtcp2/ngtcp2'
+arch=('x86_64')
+license=('MIT')
+depends=(
+  'musl-libc'
+  'openssl'
+  'gnutls'
+)
+makedepends=(
+  'brotli'
+)
+provides=(
+  'libngtcp2.so'
+  'libngtcp2_crypto_gnutls.so'
+  'libngtcp2_crypto_ossl.so'
+)
+source=("${pkgname}-${pkgver}.tar.gz::https://github.com/ngtcp2/ngtcp2/archive/refs/tags/v${pkgver}.tar.gz")
+sha256sums=('207c0daea888ae35092cd4762606adc2289a054cb4aae893cca8953cfa011442')
+b2sums=('ceba2d11e3e0c90f571cce00849ad64c0b5895b4b3365b80425cbb33fd4835f751dbc3efead51e23cb4b382f9bc9427641c8b9f1d18e303dce9139394b730753')
+
+prepare() {
+  cd ngtcp2-${pkgver}
+  autoreconf -i
+}
+
+build() {
+  cd ngtcp2-${pkgver}
+  ./configure \
+    --prefix=/usr \
+    --with-libbrotlienc \
+    --with-libbrotlidec \
+    --with-gnutls \
+    --enable-lib-only
+  make
+}
+
+package() {
+  cd ngtcp2-${pkgver}
+  make DESTDIR="${pkgdir}" install
+  install -Dm644 ./COPYING -t "${pkgdir}/usr/share/licenses/${pkgname}"
+}
+
+# vim: ts=2 sw=2 et:

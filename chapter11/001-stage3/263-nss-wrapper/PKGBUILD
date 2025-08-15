@@ -1,0 +1,48 @@
+pkgname=nss-wrapper
+_pkgname=nss_wrapper
+pkgver=1.1.16
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://ftp.samba.org/pub/cwrap/${_pkgname}-${pkgver}.tar.gz
+	https://gitlab.alpinelinux.org/alpine/aports/-/raw/master/community/nss_wrapper/tests.patch
+	http://lists.samba.org/pipermail/samba-technical/attachments/20170220/0ad83553/0001-Add-compatibility-for-musl-libc-1.1.bin
+	http://lists.samba.org/pipermail/samba-technical/attachments/20170220/0ad83553/0002-Add-compatibility-for-musl-libc-1.1.bin
+	http://lists.samba.org/pipermail/samba-technical/attachments/20170220/0ad83553/0003-Add-compatibility-for-musl-libc-1.1.bin
+	0003-Add-compatibility-for-musl-libc-1.1.patch
+	http://lists.samba.org/pipermail/samba-technical/attachments/20170220/0ad83553/0004-Add-compatibility-for-musl-libc-1.1.bin
+	http://lists.samba.org/pipermail/samba-technical/attachments/20170220/0ad83553/0005-Add-compatibility-for-musl-libc-1.1.bin
+	0005-Add-compatibility-for-musl-libc-1.1.patch
+	define-libc-getgrent-r.patch)
+prepare() {
+    cd $_pkgname-$pkgver
+    patch -Np1 -i $srcdir/tests.patch
+    #patch -Np1 -i $srcdir/0001-Add-compatibility-for-musl-libc-1.1.bin
+    #patch -Np1 -i $srcdir/0002-Add-compatibility-for-musl-libc-1.1.bin
+    patch -Np1 -i $srcdir/0003-Add-compatibility-for-musl-libc-1.1.patch
+    patch -Np1 -i $srcdir/0004-Add-compatibility-for-musl-libc-1.1.bin
+    patch -Np1 -i $srcdir/0005-Add-compatibility-for-musl-libc-1.1.patch
+    patch -Np1 -i $srcdir/define-libc-getgrent-r.patch
+}
+
+build() {
+    cd $_pkgname-$pkgver
+    mkdir build && continue
+    cd build
+    cmake -G Ninja \
+      -DCMAKE_INSTALL_PREFIX=/usr \
+      -DCMAKE_INSTALL_LIBDIR=lib \
+      -DBUILD_SHARED_LIBS=True \
+      -DUNIT_TESTING="$(want_check && echo ON || echo OFF)" \
+      -D CMAKE_BUILD_TYPE=Release   \
+      .. 
+    ninja
+}
+
+package() {
+    cd $_pkgname-$pkgver
+    DESTDIR=$pkgdir ninja -C build install
+}

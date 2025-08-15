@@ -1,0 +1,14 @@
+diff -ruN ffmpeg.orig/libavformat/mux_utils.c ffmpeg/libavformat/mux_utils.c
+--- ffmpeg.orig/libavformat/mux_utils.c	2025-08-02 14:46:54.651455592 +0300
++++ ffmpeg/libavformat/mux_utils.c	2025-08-02 14:47:55.684794256 +0300
+@@ -31,10 +31,6 @@
+ #include "mux.h"
+ 
+ // Chromium: We use the internal field first_dts vvv
+-int64_t av_stream_get_first_dts(const AVStream *st)
+-{
+-  return cffstream(st)->first_dts;
+-}
+ // Chromium: We use the internal field first_dts ^^^
+ 
+ int avformat_query_codec(const AVOutputFormat *ofmt, enum AVCodecID codec_id,

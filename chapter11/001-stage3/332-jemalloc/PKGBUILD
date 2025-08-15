@@ -1,0 +1,54 @@
+# Maintainer:  Bartłomiej Piotrowski <bpiotrowski@archlinux.org>
+# Contributor: Massimiliano Torromeo <massimiliano.torromeo@gmail.com>
+# Contributor: Kovivchak Evgen <oneonfire@gmail.com>
+
+pkgname=jemalloc
+epoch=1
+pkgver=5.3.0
+pkgrel=5
+pkgdesc='General-purpose scalable concurrent malloc implementation'
+arch=('x86_64')
+license=('BSD')
+url='https://jemalloc.net/'
+depends=('musl-libc')
+makedepends=()
+options=('!lto')
+provides=('libjemalloc.so')
+optdepends=('perl: for jeprof')
+source=("https://github.com/jemalloc/jemalloc/releases/download/${pkgver}/${pkgname}-${pkgver}.tar.bz2"
+	https://github.com/chimera-linux/cports/raw/master/main/jemalloc/patches/exceptionspec.patch
+	https://github.com/chimera-linux/cports/raw/master/main/jemalloc/patches/pkgconf-ver.patch
+	https://github.com/chimera-linux/cports/raw/master/main/jemalloc/patches/skiptest.patch)
+sha256sums=('2db82d1e7119df3e71b7640219b6dfe84789bc0537983c3b7ac4f7189aecfeaa')
+
+prepare() {
+  cd $srcdir/$pkgname-$pkgver
+  patch -Np1 -i $srcdir/exceptionspec.patch 
+  patch -Np1 -i $srcdir/pkgconf-ver.patch 
+  patch -Np1 -i $srcdir/skiptest.patch 
+}
+
+build() {
+  cd $srcdir/$pkgname-$pkgver
+
+  # FS#71745: GCC-built jemalloc causes telegram-desktop to crash a lot. The reason is still not clear.
+  export CC=clang
+  export CXX=clang++
+
+  #./configure \
+  #  --enable-prof \
+  #  --enable-autogen \
+  #  --
+  #  --prefix=/usr
+  ./autogen.sh --prefix=/usr --with-lg-hugepage=21
+  make
+}
+
+package() {
+  cd $srcdir/$pkgname-$pkgver
+
+  make DESTDIR="$pkgdir" install
+
+  install -Dm644 COPYING "$pkgdir/usr/share/licenses/$pkgname/COPYING"
+  chmod 644 "$pkgdir/usr/lib/libjemalloc_pic.a"
+}

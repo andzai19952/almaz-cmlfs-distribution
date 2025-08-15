@@ -1,0 +1,32 @@
+diff -ruN nss_wrapper-1.1.16.orig/src/nss_wrapper.c nss_wrapper-1.1.16/src/nss_wrapper.c
+--- nss_wrapper-1.1.16.orig/src/nss_wrapper.c	2024-07-05 11:31:02.000000000 +0300
++++ nss_wrapper-1.1.16/src/nss_wrapper.c	2025-07-31 12:47:48.704685234 +0300
+@@ -377,18 +377,10 @@
+ 
+ typedef struct group *(*__libc_getgrent)(void);
+ 
+-#ifdef HAVE_GETGRENT_R
+-# ifdef HAVE_SOLARIS_GETGRENT_R
+-typedef struct group *(*__libc_getgrent_r)(struct group *group,
+-					   char *buf,
+-					   size_t buflen);
+-# else /* HAVE_SOLARIS_GETGRENT_R */
+ typedef int (*__libc_getgrent_r)(struct group *group,
+ 				 char *buf,
+ 				 size_t buflen,
+ 				 struct group **result);
+-# endif /* HAVE_SOLARIS_GETGRENT_R */
+-#endif /* HAVE_GETGRENT_R */
+ 
+ typedef void (*__libc_endgrent)(void);
+ 
+@@ -480,9 +472,7 @@
+ 	NWRAP_SYMBOL_ENTRY(getgrgid_r);
+ 	NWRAP_SYMBOL_ENTRY(setgrent);
+ 	NWRAP_SYMBOL_ENTRY(getgrent);
+-#ifdef HAVE_GETGRENT_R
+ 	NWRAP_SYMBOL_ENTRY(getgrent_r);
+-#endif
+ 	NWRAP_SYMBOL_ENTRY(endgrent);
+ 	NWRAP_SYMBOL_ENTRY(getgrouplist);
+ 

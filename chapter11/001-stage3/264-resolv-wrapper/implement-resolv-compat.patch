@@ -1,0 +1,209 @@
+diff -ruN resolv_wrapper-1.1.8.orig/src/resolv_compat.h resolv_wrapper-1.1.8/src/resolv_compat.h
+--- resolv_wrapper-1.1.8.orig/src/resolv_compat.h	1970-01-01 03:00:00.000000000 +0300
++++ resolv_wrapper-1.1.8/src/resolv_compat.h	2025-07-31 13:09:15.460651453 +0300
+@@ -0,0 +1,29 @@
++#if !defined(__GLIBC__)
++/***************************************************************************
++ * resolv_compat.h
++ *
++ * Mimick GLIBC's res_ninit() and res_nclose() for musl libc
++ * Note: res_init() is actually deprecated according to
++ * http://docs.oracle.com/cd/E36784_01/html/E36875/res-nclose-3resolv.html
++ **************************************************************************/
++#include <string.h>
++
++static inline int res_ninit(res_state statp)
++{
++	int rc = res_init();
++	if (statp != &_res) {
++		memcpy(statp, &_res, sizeof(*statp));
++	}
++	return rc;
++}
++
++static inline int res_nclose(res_state statp)
++{
++	if (!statp)
++		return -1;
++	if (statp != &_res) {
++		memset(statp, 0, sizeof(*statp));
++	}
++	return 0;
++}
++#endif
+diff -ruN resolv_wrapper-1.1.8.orig/src/resolv_wrapper.c resolv_wrapper-1.1.8/src/resolv_wrapper.c
+--- resolv_wrapper-1.1.8.orig/src/resolv_wrapper.c	2022-12-20 18:10:14.000000000 +0300
++++ resolv_wrapper-1.1.8/src/resolv_wrapper.c	2025-07-31 13:54:14.070885726 +0300
+@@ -1530,7 +1530,8 @@
+ 
+ 	return rwrap.libresolv.symbols._libc___res_ninit.f(state);
+ #else
+-#error "No res_ninit function"
++#warning "No res_ninit function"
++	return 0;
+ #endif
+ }
+ 
+@@ -1546,8 +1547,9 @@
+ 
+ 	rwrap.libresolv.symbols._libc___res_nclose.f(state);
+ #else
+-#error "No res_nclose function"
++#warning "No res_nclose function"
+ #endif
++
+ }
+ 
+ static int libc_res_nquery(struct __res_state *state,
+@@ -1576,7 +1578,8 @@
+ 							    answer,
+ 							    anslen);
+ #else
+-#error "No res_nquery function"
++#warning "No res_nquery function"
++	return 0;
+ #endif
+ }
+ 
+@@ -1606,7 +1609,8 @@
+ 							     answer,
+ 							     anslen);
+ #else
+-#error "No res_nsearch function"
++#warning "No res_nsearch function"
++	return 0;
+ #endif
+ }
+ 
+@@ -1962,11 +1966,7 @@
+ 	return rc;
+ }
+ 
+-#if !defined(res_ninit) && defined(HAVE_RES_NINIT)
+ int res_ninit(struct __res_state *state)
+-#elif defined(HAVE___RES_NINIT)
+-int __res_ninit(struct __res_state *state)
+-#endif
+ {
+ 	return rwrap_res_ninit(state);
+ }
+@@ -1986,11 +1986,7 @@
+ 	return rc;
+ }
+ 
+-#if !defined(res_ninit) && defined(HAVE_RES_INIT)
+ int res_init(void)
+-#elif defined(HAVE___RES_INIT)
+-int __res_init(void)
+-#endif
+ {
+ 	return rwrap_res_init();
+ }
+@@ -2005,11 +2001,7 @@
+ 	libc_res_nclose(state);
+ }
+ 
+-#if !defined(res_nclose) && defined(HAVE_RES_NCLOSE)
+ void res_nclose(struct __res_state *state)
+-#elif defined(HAVE___RES_NCLOSE)
+-void __res_nclose(struct __res_state *state)
+-#endif
+ {
+ 	rwrap_res_nclose(state);
+ }
+@@ -2023,11 +2015,7 @@
+ 	rwrap_res_nclose(&rwrap_res_state);
+ }
+ 
+-#if defined(HAVE_RES_CLOSE)
+ void res_close(void)
+-#elif defined(HAVE___RES_CLOSE)
+-void __res_close(void)
+-#endif
+ {
+ 	rwrap_res_close();
+ }
+@@ -2066,21 +2054,12 @@
+ 	return rc;
+ }
+ 
+-#if !defined(res_nquery) && defined(HAVE_RES_NQUERY)
+ int res_nquery(struct __res_state *state,
+ 	       const char *dname,
+ 	       int class,
+ 	       int type,
+ 	       unsigned char *answer,
+ 	       int anslen)
+-#elif defined(HAVE___RES_NQUERY)
+-int __res_nquery(struct __res_state *state,
+-		 const char *dname,
+-		 int class,
+-		 int type,
+-		 unsigned char *answer,
+-		 int anslen)
+-#endif
+ {
+ 	return rwrap_res_nquery(state, dname, class, type, answer, anslen);
+ }
+@@ -2112,19 +2091,11 @@
+ 	return rc;
+ }
+ 
+-#if !defined(res_query) && defined(HAVE_RES_QUERY)
+ int res_query(const char *dname,
+ 	      int class,
+ 	      int type,
+ 	      unsigned char *answer,
+ 	      int anslen)
+-#elif defined(HAVE___RES_QUERY)
+-int __res_query(const char *dname,
+-		int class,
+-		int type,
+-		unsigned char *answer,
+-		int anslen)
+-#endif
+ {
+ 	return rwrap_res_query(dname, class, type, answer, anslen);
+ }
+@@ -2162,21 +2133,12 @@
+ 	return rc;
+ }
+ 
+-#if !defined(res_nsearch) && defined(HAVE_RES_NSEARCH)
+ int res_nsearch(struct __res_state *state,
+ 		const char *dname,
+ 		int class,
+ 		int type,
+ 		unsigned char *answer,
+ 		int anslen)
+-#elif defined(HAVE___RES_NSEARCH)
+-int __res_nsearch(struct __res_state *state,
+-		  const char *dname,
+-		  int class,
+-		  int type,
+-		  unsigned char *answer,
+-		  int anslen)
+-#endif
+ {
+ 	return rwrap_res_nsearch(state, dname, class, type, answer, anslen);
+ }
+@@ -2208,19 +2170,11 @@
+ 	return rc;
+ }
+ 
+-#if !defined(res_search) && defined(HAVE_RES_SEARCH)
+ int res_search(const char *dname,
+ 	       int class,
+ 	       int type,
+ 	       unsigned char *answer,
+ 	       int anslen)
+-#elif defined(HAVE___RES_SEARCH)
+-int __res_search(const char *dname,
+-		 int class,
+-		 int type,
+-		 unsigned char *answer,
+-		 int anslen)
+-#endif
+ {
+ 	return rwrap_res_search(dname, class, type, answer, anslen);
+ }

@@ -1,0 +1,77 @@
+# Maintainer: Jan Alexander Steffens (heftig) <heftig@archlinux.org>
+# Contributor: Chocobo1 <chocobo1 AT archlinux DOT net>
+
+pkgbase=aom
+pkgname=(
+  aom
+  aom-docs
+)
+pkgver=3.12.1
+pkgrel=1
+pkgdesc="Alliance for Open Media video codec"
+url="https://aomedia.org/"
+arch=(x86_64)
+license=(BSD-3-Clause)
+depends=(
+  'musl-libc'
+)
+makedepends=(
+  cmake
+  doxygen
+  'samurai'
+  yasm
+)
+source=(
+  https://storage.googleapis.com/aom-releases/libaom-$pkgver.tar.gz{,.asc}
+)
+b2sums=('4fa4ea0620b27013d2c39589ea5bc4333ea26ffe51dad64e95b240cdf5c82fcd0810fecf45410f34b89057d9000c93efae106c49e4017796d7c8b2752357709d'
+        'SKIP')
+validpgpkeys=(
+  B002F08B74A148DAA01F7123A48E86DB0B830498 # AOMedia release signing key <av1-discuss@aomedia.org>
+)
+
+prepare() {
+  cd libaom-$pkgver
+}
+
+build() {
+  local cmake_options=(
+    # Upstream would like Release, adding -O3 and removing assertions
+    # https://gitlab.archlinux.org/archlinux/packaging/packages/aom/-/issues/1
+    -D CMAKE_BUILD_TYPE=Release
+
+    -D CMAKE_INSTALL_PREFIX=/usr
+    -D BUILD_SHARED_LIBS=ON
+    -D ENABLE_TESTS=OFF
+    -D ENABLE_NASM=ON
+  )
+
+  # upstream wants this off
+  CFLAGS=" -D_GNU_SOURCE -DNDEBUG"
+  CXXFLAGS=" -D_GNU_SOURCE -DNDEBUG"
+  LDFLAGS=" -Wl,-z,stack-size=2097152"
+
+  cmake -S libaom-$pkgver -B build -G Ninja "${cmake_options[@]}"
+  cmake --build build
+}
+
+package_aom() {
+  provides=(libaom.so)
+
+  DESTDIR="$pkgdir" cmake --install build
+
+  install -Dt "$pkgdir/usr/share/licenses/$pkgname" -m644 libaom-$pkgver/{LICENSE,PATENTS}
+  mv -v $pkgdir/usr/lib{64,}
+}
+
+package_aom-docs() {
+  pkgdesc+=" (documentation)"
+  depends=()
+
+  mkdir -p "$pkgdir/usr/share/doc"
+  cp -r build/docs/html "$pkgdir/usr/share/doc/$pkgbase"
+
+  install -Dt "$pkgdir/usr/share/licenses/$pkgname" -m644 libaom-$pkgver/{LICENSE,PATENTS}
+}
+
+# vim:set sw=2 sts=-1 et:

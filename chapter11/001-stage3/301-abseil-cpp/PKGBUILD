@@ -1,0 +1,61 @@
+# Maintainer: Massimiliano Torromeo <massimiliano.torromeo@gmail.com>
+# Maintainer: Christian Heusel <gromit@archlinux.org>
+# Contributor: Aleksandar Trifunović <akstrfn at gmail dot com>
+
+pkgname=abseil-cpp
+pkgver=20250512.1
+pkgrel=1
+pkgdesc="Collection of C++ library code designed to augment the C++ standard library"
+arch=('x86_64')
+url='https://abseil.io'
+license=('Apache-2.0')
+depends=('musl-libc' 'googletest')
+makedepends=('cmake')
+source=("https://github.com/abseil/abseil-cpp/archive/$pkgver/$pkgname-$pkgver.tar.gz"
+         https://gitlab.archlinux.org/archlinux/packaging/packages/abseil-cpp/-/raw/main/scoped-mock-log.patch
+	https://github.com/chimera-linux/cports/raw/master/main/abseil-cpp/patches/any-invocable-test.patch
+	https://github.com/chimera-linux/cports/raw/master/main/abseil-cpp/patches/drop-lib-gtest-dep.patch
+	https://github.com/chimera-linux/cports/raw/master/main/abseil-cpp/patches/google-sucks.patch
+	https://github.com/chimera-linux/cports/raw/master/main/abseil-cpp/patches/oom-test-fix-1.patch
+	https://github.com/chimera-linux/cports/raw/master/main/abseil-cpp/patches/oom-test-fix-2.patch
+	https://github.com/chimera-linux/cports/raw/master/main/abseil-cpp/patches/test-printf-precision.patch)
+sha256sums=('9b7a064305e9fd94d124ffa6cc358592eb42b5da588fb4e07d09254aa40086db'
+            'a6cbc612a2b96fcbd52d081e03e8581107ceb4827edb19d96510a31c568e1396')
+
+prepare() {
+  cd "$srcdir/$pkgname-$pkgver"
+  patch -p1 -i ../scoped-mock-log.patch # Install target needed by protobuf
+  patch -Np1 -i $srcdir/any-invocable-test.patch 
+  patch -Np1 -i $srcdir/drop-lib-gtest-dep.patch
+  patch -Np1 -i $srcdir/google-sucks.patch
+  patch -Np1 -i $srcdir/oom-test-fix-1.patch
+  patch -Np1 -i $srcdir/oom-test-fix-2.patch
+  patch -Np1 -i $srcdir/test-printf-precision.patch
+}
+
+build() {
+  cd "$srcdir/$pkgname-$pkgver"
+  cmake -Bbuild \
+    -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+    -DCMAKE_CXX_FLAGS="${CXXFLAGS} -DNDEBUG" \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_CXX_STANDARD=17 \
+    -DBUILD_SHARED_LIBS=ON \
+    -DABSL_BUILD_TEST_HELPERS=ON \
+    -DABSL_USE_EXTERNAL_GOOGLETEST=ON \
+    -DABSL_FIND_GOOGLETEST=ON \
+    -DABSL_BUILD_TESTING=ON
+  cd build
+  cmake --build . --target all
+}
+
+#check() {
+#  cd "$srcdir/$pkgname-$pkgver/build"
+#  ctest
+#}
+
+package() {
+  cd "$srcdir/$pkgname-$pkgver/build"
+  DESTDIR="$pkgdir" cmake --install .
+  mv -v $pkgdir/usr/lib{64,}
+}

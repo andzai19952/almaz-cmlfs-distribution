@@ -1,0 +1,3 @@
+#!/bin/sh
+
+pip3 install sphinx sphinxcontrib_jquery sphinx_rtd_theme furo cairo pyproject-metadata tappy pytest pytest-mock build installer gi-docgen

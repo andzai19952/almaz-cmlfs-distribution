@@ -1,0 +1,11 @@
+diff -ruN heimdal-7.8.0.orig/lib/roken/version-script.map heimdal-7.8.0/lib/roken/version-script.map
+--- heimdal-7.8.0.orig/lib/roken/version-script.map	2022-09-16 02:54:19.000000000 +0300
++++ heimdal-7.8.0/lib/roken/version-script.map	2025-07-30 12:28:12.188265589 +0300
+@@ -72,6 +72,7 @@
+ 		rk_getipnodebyaddr;
+ 		rk_getipnodebyname;
+ 		rk_getnameinfo;
++                rk_getpwnam_r;
+ 		rk_getprogname;
+ 		rk_glob;
+ 		rk_globfree;

@@ -1,0 +1,57 @@
+>From 2643b0e74027266c4641ce69c753aff4c1c8152a Mon Sep 17 00:00:00 2001
+From: Dennis Schridde <dennis.schridde@uni-heidelberg.de>
+Date: Wed, 25 Jan 2017 22:25:24 +0100
+Subject: [PATCH 3/5] Add compatibility for musl-libc 1.1
+
+The tests of getaddrinfo() had to be adapted, because musl-libc, unlike glibc
+ and others, replies with the same canonical name that was used in the original
+ request.
+
+Tested with musl-libc 1.1.15-r5 on Alpine Linux 3.5. Also confirmed to not
+ break with GNU libc 2.24-8 on Debian "Stretch" / 9.
+
+Signed-Off-By: Dennis Schridde <dennis.schridde@uni-heidelberg.de>
+---
+ tests/test_getaddrinfo.c | 12 +++++++++---
+ 1 file changed, 9 insertions(+), 3 deletions(-)
+
+diff --git a/tests/test_getaddrinfo.c b/tests/test_getaddrinfo.c
+index 438ea12..d94c126 100644
+--- a/tests/test_getaddrinfo.c
++++ b/tests/test_getaddrinfo.c
+@@ -207,7 +207,9 @@ static void test_nwrap_getaddrinfo_any(void **state)
+ 	assert_int_equal(res->ai_family, AF_INET);
+ 	assert_int_equal(res->ai_socktype, SOCK_STREAM);
+ 
+-	assert_null(res->ai_canonname);
++	if (res->ai_canonname != NULL) {
++		assert_string_equal(res->ai_canonname, "0.0.0.0"); // musl-libc returns the name passed to getaddrinfo
++	}
+ 
+ 	sinp = (struct sockaddr_in *)res->ai_addr;
+ 
+@@ -233,7 +235,9 @@ static void test_nwrap_getaddrinfo_any(void **state)
+ 	assert_int_equal(res->ai_family, AF_INET6);
+ 	assert_int_equal(res->ai_socktype, SOCK_STREAM);
+ 
+-	assert_null(res->ai_canonname);
++	if (res->ai_canonname != NULL) {
++		assert_string_equal(res->ai_canonname, "::"); // musl-libc returns the name passed to getaddrinfo
++	}
+ 
+ 	sin6p = (struct sockaddr_in6 *)res->ai_addr;
+ 
+@@ -268,7 +272,9 @@ static void test_nwrap_getaddrinfo_local(void **state)
+ 	assert_int_equal(res->ai_family, AF_INET);
+ 	assert_int_equal(res->ai_socktype, SOCK_STREAM);
+ 
+-	assert_null(res->ai_canonname);
++	if (res->ai_canonname != NULL) {
++		assert_string_equal(res->ai_canonname, "127.0.0.1"); // musl-libc returns the name passed to getaddrinfo
++	}
+ 
+ 	sinp = (struct sockaddr_in *)res->ai_addr;
+ 	ip = inet_ntoa(sinp->sin_addr);
+-- 
+2.11.0
+

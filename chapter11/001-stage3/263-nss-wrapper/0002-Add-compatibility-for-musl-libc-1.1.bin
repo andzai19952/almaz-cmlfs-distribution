@@ -1,0 +1,116 @@
+>From a09c114687b975f01b0df5381dbefcb588cb003e Mon Sep 17 00:00:00 2001
+From: Dennis Schridde <dennis.schridde@uni-heidelberg.de>
+Date: Wed, 25 Jan 2017 22:25:24 +0100
+Subject: [PATCH 2/5] Add compatibility for musl-libc 1.1
+
+The major difference is that getpwent_r and getgrent_r do not exist in
+ musl-libc. The testsuite was adapted to skip these tests if the functions
+ themselves are missing.
+
+Tested with musl-libc 1.1.15-r5 on Alpine Linux 3.5. Also confirmed to not
+ break with GNU libc 2.24-8 on Debian "Stretch" / 9.
+
+The functionality was adapted in patch 1 of this series.
+
+Signed-Off-By: Dennis Schridde <dennis.schridde@uni-heidelberg.de>
+---
+ tests/testsuite.c | 22 ++++++++++++++--------
+ 1 file changed, 14 insertions(+), 8 deletions(-)
+
+diff --git a/tests/testsuite.c b/tests/testsuite.c
+index dccdb97..954d44e 100644
+--- a/tests/testsuite.c
++++ b/tests/testsuite.c
+@@ -433,9 +433,11 @@ static bool test_nwrap_enum_passwd(struct passwd **pwd_array_p,
+ static bool test_nwrap_enum_r_passwd(struct passwd **pwd_array_p,
+ 				     size_t *num_pwd_p)
+ {
+-	struct passwd pwd, *pwdp;
+ 	struct passwd *pwd_array = NULL;
+ 	size_t num_pwd = 0;
++/* Skip these tests if the platform does not provide getpwent_r() */
++#ifdef HAVE_GETPWENT_R
++	struct passwd pwd, *pwdp;
+ 	char buffer[4096];
+ 	int ret;
+ 
+@@ -445,12 +447,12 @@ static bool test_nwrap_enum_r_passwd(struct passwd **pwd_array_p,
+ 	while (1) {
+ 		DEBUG("Testing getpwent_r\n");
+ 
+-#ifdef HAVE_SOLARIS_GETPWENT_R
++#  ifdef HAVE_SOLARIS_GETPWENT_R
+ 		pwdp = getpwent_r(&pwd, buffer, sizeof(buffer));
+ 		if (pwdp == NULL) {
+ 			break;
+ 		}
+-#else
++#  else /* HAVE_SOLARIS_GETPWENT_R */
+ 		ret = getpwent_r(&pwd, buffer, sizeof(buffer), &pwdp);
+ 		if (ret != 0) {
+ 			if (ret != ENOENT) {
+@@ -458,7 +460,7 @@ static bool test_nwrap_enum_r_passwd(struct passwd **pwd_array_p,
+ 			}
+ 			break;
+ 		}
+-#endif
++#  endif /* HAVE_SOLARIS_GETPWENT_R */
+ 		print_passwd(&pwd);
+ 		if (pwd_array_p && num_pwd_p) {
+ 			pwd_array = realloc(pwd_array, sizeof(struct passwd) * (num_pwd + 1));
+@@ -470,6 +472,7 @@ static bool test_nwrap_enum_r_passwd(struct passwd **pwd_array_p,
+ 
+ 	DEBUG("Testing endpwent\n");
+ 	endpwent();
++#endif /* HAVE_GETPWENT_R */
+ 
+ 	if (pwd_array_p) {
+ 		*pwd_array_p = pwd_array;
+@@ -598,9 +601,11 @@ static bool test_nwrap_enum_group(struct group **grp_array_p,
+ static bool test_nwrap_enum_r_group(struct group **grp_array_p,
+ 				    size_t *num_grp_p)
+ {
+-	struct group grp, *grpp;
+ 	struct group *grp_array = NULL;
+ 	size_t num_grp = 0;
++/* Skip these tests if the platform does not provide getgrent_r() */
++#ifdef HAVE_GETGRENT_R
++	struct group grp, *grpp;
+ 	char buffer[4096];
+ 	int ret;
+ 
+@@ -610,12 +615,12 @@ static bool test_nwrap_enum_r_group(struct group **grp_array_p,
+ 	while (1) {
+ 		DEBUG("Testing getgrent_r\n");
+ 
+-#ifdef HAVE_SOLARIS_GETGRENT_R
++#  ifdef HAVE_SOLARIS_GETGRENT_R
+ 		grpp = getgrent_r(&grp, buffer, sizeof(buffer));
+ 		if (grpp == NULL) {
+ 			break;
+ 		}
+-#else
++#  else /* HAVE_SOLARIS_GETGRENT_R */
+ 		ret = getgrent_r(&grp, buffer, sizeof(buffer), &grpp);
+ 		if (ret != 0) {
+ 			if (ret != ENOENT) {
+@@ -623,7 +628,7 @@ static bool test_nwrap_enum_r_group(struct group **grp_array_p,
+ 			}
+ 			break;
+ 		}
+-#endif
++#  endif /* HAVE_SOLARIS_GETGRENT_R */
+ 		print_group(&grp);
+ 		if (grp_array_p && num_grp_p) {
+ 			grp_array = realloc(grp_array, sizeof(struct group) * (num_grp + 1));
+@@ -635,6 +640,7 @@ static bool test_nwrap_enum_r_group(struct group **grp_array_p,
+ 
+ 	DEBUG("Testing endgrent\n");
+ 	endgrent();
++#endif /* HAVE_GETGRENT_R */
+ 
+ 	if (grp_array_p) {
+ 		*grp_array_p = grp_array;
+-- 
+2.11.0
+

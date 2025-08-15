@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html class="html-devise-layout gl-light" lang="en">
+<head>
+<meta charset="utf-8">
+<meta content="IE=edge" http-equiv="X-UA-Compatible">
+<meta content="width=device-width, initial-scale=1" name="viewport">
+<title>Sign in · GitLab</title>
+<script>
+//<![CDATA[
+window.gon={};
+//]]>
+</script>
+
+
+
+
+
+
+<link rel="stylesheet" href="/assets/application-f927e854dc587c829c6b64297a7b622564576c8c28aad69a13a93d47b8cbf3f0.css" />
+<link rel="stylesheet" href="/assets/page_bundles/login-cdff322176437bad56e74c858a2193b7db15ee89c503b1407ae6d3407af54c15.css" /><link rel="stylesheet" href="/assets/page_bundles/commit_description-1e2cba4dda3c7b30dd84924809020c569f1308dea51520fe1dd5d4ce31403195.css" /><link rel="stylesheet" href="/assets/page_bundles/work_items-e215c820c2fcf217c48993a02970cc9b73615b383b1759ea74d18973181a4120.css" /><link rel="stylesheet" href="/assets/page_bundles/notes_shared-a4a075916eb03f69149eba8eaf8b8060cdc5a133c37fa9d2aa61ea06604e1104.css" />
+<link rel="stylesheet" href="/assets/application_utilities-f77f86f78d4146d4c2c821bc481cee77b897df284886ad189d8dcb1234cb9651.css" />
+<link rel="stylesheet" href="/assets/tailwind-2bfbb96d9b341fe2264c79d55ef905781100952ba2e07eb5c33fd04cb7df1075.css" />
+
+
+<link rel="stylesheet" href="/assets/fonts-fae5d3f79948bd85f18b6513a025f863b19636e85b09a1492907eb4b1bb0557b.css" />
+<link rel="stylesheet" href="/assets/highlight/themes/white-7e9780941c55edee1d48480ca33f24b1c095e16e92a50641984a6aad5dba580d.css" />
+
+<script src="/assets/webpack/runtime.26028af3.bundle.js" defer="defer"></script>
+<script src="/assets/webpack/main.b4353e8e.chunk.js" defer="defer"></script>
+<script src="/assets/webpack/tracker.8ea2e93a.chunk.js" defer="defer"></script>
+<script>
+//<![CDATA[
+window.snowplowOptions = {"namespace":"gl","hostname":"gitlab.archlinux.org:443","postPath":"/-/collect_events","forceSecureTracker":true,"appId":"gitlab_sm"}
+
+gl = window.gl || {};
+gl.snowplowStandardContext = {"schema":"iglu:com.gitlab/gitlab_standard/jsonschema/1-1-7","data":{"environment":"self-managed","source":"gitlab-rails","correlation_id":"01K13DJ0NGCR6TVPCE83Q9D802","plan":"ultimate","extra":{},"user_id":null,"global_user_id":null,"user_type":null,"is_gitlab_team_member":null,"namespace_id":null,"ultimate_parent_namespace_id":null,"project_id":null,"feature_enabled_by_namespace_ids":null,"realm":"self-managed","instance_id":"ad7f33ef-8855-4ee8-bf55-fa91e5b2db24","unique_instance_id":"4321782c-041c-5c98-bcd8-bc2f82fff1d8","host_name":"gitlab.archlinux.org","instance_version":"18.2.1","context_generated_at":"2025-07-26T13:08:03.911Z"}}
+gl.snowplowPseudonymizedPageUrl = "https://gitlab.archlinux.org/users/sign_in";
+gl.maskedDefaultReferrerUrl = null;
+gl.ga4MeasurementId = 'G-ENFH3X7M5Y';
+gl.duoEvents = ["ai_question_category","perform_completion_worker","process_gitlab_duo_question","ai_response_time","click_purchase_seats_button_group_duo_pro_home_page","default_answer","detected_high_comment_temperature","detected_repeated_high_comment_temperature","error_answer","execute_llm_method","finish_duo_workflow_execution","forced_high_temperature_commenting","i_quickactions_q","request_ask_help","request_duo_chat_response","requested_comment_temperature","retry_duo_workflow_execution","start_duo_workflow_execution","submit_gitlab_duo_question","tokens_per_embedding","tokens_per_user_request_prompt","tokens_per_user_request_response"];
+gl.onlySendDuoEvents = true;
+
+
+//]]>
+</script>
+<link rel="preload" href="/assets/application_utilities-f77f86f78d4146d4c2c821bc481cee77b897df284886ad189d8dcb1234cb9651.css" as="style" type="text/css">
+<link rel="preload" href="/assets/application-f927e854dc587c829c6b64297a7b622564576c8c28aad69a13a93d47b8cbf3f0.css" as="style" type="text/css">
+<link rel="preload" href="/assets/highlight/themes/white-7e9780941c55edee1d48480ca33f24b1c095e16e92a50641984a6aad5dba580d.css" as="style" type="text/css">
+
+
+
+
+<script src="/assets/webpack/commons-pages.admin.application_settings.service_accounts-pages.groups.analytics.dashboards-pages.gr-e678ee4c.ed252a7c.chunk.js" defer="defer"></script>
+<script src="/assets/webpack/commons-pages.search.show-super_sidebar.885730b4.chunk.js" defer="defer"></script>
+<script src="/assets/webpack/super_sidebar.75af1bd9.chunk.js" defer="defer"></script>
+<script src="/assets/webpack/commons-pages.groups.sso-pages.registrations.new-pages.sessions.new-pages.trial_registrations.new.84f855b0.chunk.js" defer="defer"></script>
+<script src="/assets/webpack/commons-pages.admin.sessions-pages.sessions-pages.sessions.new-pages.trial_registrations.new.b997a7b4.chunk.js" defer="defer"></script>
+<script src="/assets/webpack/pages.sessions.new.498bcf37.chunk.js" defer="defer"></script>
+
+
+
+<meta name="csrf-param" content="authenticity_token" />
+<meta name="csrf-token" content="TPw_q6mcvpY0XNnxjM9jOEvz_LwuutMJezZ0vmvPrph1SPo-NUjiVgBnvXh0ctdn2vVJzfCe5gSJt8qQrOH0Mg" />
+<meta name="csp-nonce" />
+<meta name="action-cable-url" content="/-/cable" />
+<link href="/-/manifest.json" rel="manifest">
+<link rel="icon" type="image/png" href="/uploads/-/system/appearance/favicon/1/lol3.png" id="favicon" data-original-href="/uploads/-/system/appearance/favicon/1/lol3.png" />
+<link rel="apple-touch-icon" type="image/x-icon" href="/uploads/-/system/appearance/pwa_icon/1/apple-touch-icon-144x144.png?width=192" />
+<link rel="apple-touch-icon" type="image/x-icon" href="/uploads/-/system/appearance/pwa_icon/1/apple-touch-icon-144x144.png?width=192" sizes="192x192" />
+<link rel="apple-touch-icon" type="image/x-icon" href="/uploads/-/system/appearance/pwa_icon/1/apple-touch-icon-144x144.png?width=512" sizes="512x512" />
+<link href="/search/opensearch.xml" rel="search" title="Search GitLab" type="application/opensearchdescription+xml">
+
+
+
+
+<meta content="GitLab Enterprise Edition" name="description">
+<meta content="#28272d" name="theme-color">
+</head>
+
+<body class="gl-h-full login-page gl-browser-generic gl-platform-other" data-page="sessions:new" data-testid="login-page">
+
+<script>
+//<![CDATA[
+gl = window.gl || {};
+gl.client = {"isGeneric":true,"isOther":true};
+
+
+//]]>
+</script>
+<div class="gl-broadcast-message banner js-broadcast-notification-1 light-red" data-broadcast-banner data-testid="banner-broadcast-message" role="alert">
+<div class="gl-broadcast-message-content">
+<div class="gl-broadcast-message-icon">
+<svg class="s16" data-testid="bullhorn-icon"><use href="/assets/icons-1c5c64be5cac11be3138737844272d2ed9228f75fd5b699f6b060bb1c8193ec5.svg#bullhorn"></use></svg>
+</div>
+<div class="gl-broadcast-message-text">
+<h2 class="gl-sr-only">Admin message</h2>
+<p>Due to an influx of spam, we have had to temporarily disable account registrations. Please write an email to <a href="mailto:accountsupport@archlinux.org">accountsupport@archlinux.org</a>, with your desired username, if you want to get access. Sorry for the inconvenience.</p>
+</div>
+</div>
+<button class="gl-button btn btn-icon btn-sm btn-default btn-default-tertiary gl-broadcast-message-dismiss js-dismiss-current-broadcast-notification" aria-label="Close" data-id="1" data-expire-date="2025-08-28T17:11:54Z" data-cookie-key="hide_broadcast_message_1" type="button"><svg class="s16 gl-icon gl-button-icon " data-testid="close-icon"><use href="/assets/icons-1c5c64be5cac11be3138737844272d2ed9228f75fd5b699f6b060bb1c8193ec5.svg#close"></use></svg>
+
+</button>
+</div>
+
+
+
+
+
+
+<div class="gl-h-full gl-flex gl-flex-wrap">
+<div class="container gl-self-center">
+<div class="content">
+<div class="flash-container flash-container-page sticky" data-testid="flash-container">
+<div class="gl-alert flash-alert gl-alert-danger" data-testid="alert-danger" role="alert">
+<div class="gl-alert-icon-container">
+<svg class="s16 gl-alert-icon gl-alert-icon-no-title" data-testid="error-icon"><use href="/assets/icons-1c5c64be5cac11be3138737844272d2ed9228f75fd5b699f6b060bb1c8193ec5.svg#error"></use></svg>
+</div>
+<button class="gl-button btn btn-icon btn-sm btn-default btn-default-tertiary js-close gl-dismiss-btn " aria-label="Dismiss" type="button"><svg class="s16 gl-icon gl-button-icon " data-testid="close-icon"><use href="/assets/icons-1c5c64be5cac11be3138737844272d2ed9228f75fd5b699f6b060bb1c8193ec5.svg#close"></use></svg>
+
+</button>
+<div class="gl-alert-content" role="alert">
+<div class="gl-alert-body">
+You need to sign in or sign up before continuing.
+
+</div>
+</div>
+</div>
+<div id="js-global-alerts"></div>
+</div>
+
+<div class="row gl-mt-5 gl-gap-y-5">
+<div class="col-md order-12">
+<div class="col-sm-12">
+<h1 class="gl-mb-5 gl-text-size-h2">
+GitLab Enterprise Edition
+</h1>
+<div id="js-custom-sign-in-description"><p data-sourcepos="1:1-1:222" dir="auto">Due to an influx of spam, we have had to temporarily disable account registrations. Please write an email to <a href="mailto:accountsupport@archlinux.org">accountsupport@archlinux.org</a>, with your desired username, if you want to get access. Sorry for the inconvenience.</p></div>
+</div>
+</div>
+<div class="col-md order-md-12">
+<div class="col-sm-12 bar">
+<div class="gl-text-center gl-mb-5">
+<img alt="GitLab Enterprise Edition" class="gl-invisible gl-h-10 js-portrait-logo-detection lazy" data-src="/assets/logo-911de323fa0def29aaf817fca33916653fc92f3ff31647ac41d2c39bbe243edb.svg" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" />
+</div>
+
+<div class="js-non-oauth-login">
+</div>
+<div class="gl-mt-5 gl-text-center gl-flex gl-flex-col gl-gap-3 js-oauth-login">
+<form class="js-omniauth-form" method="post" action="/users/auth/saml"><button class="gl-button btn btn-block btn-md btn-default " data-testid="saml-login-button" type="submit"><span class="gl-button-text">
+<span class="gl-button-text">
+Arch Linux SSO
+</span>
+
+</span>
+
+</button><input type="hidden" name="authenticity_token" value="_EoiqJIEKAQ7lHA6_KH7NtRN5_iYpC9LJCUMkeCIlGfF_uc9DtB0xA-vFLMEHE9pRUtSiUaAGkbWpLK_J6bOzQ" autocomplete="off" /></form>
+<div class="gl-form-checkbox custom-control custom-checkbox">
+<input type="checkbox" name="js-remember-me-omniauth" id="js-remember-me-omniauth" class="custom-control-input" />
+<label class="custom-control-label" for="js-remember-me-omniauth"><span>Remember me
+</span></label>
+</div>
+</div>
+
+
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="footer-container gl-w-full gl-self-end">
+<hr class="gl-m-0">
+<div class="container gl-py-5 gl-flex gl-justify-between gl-items-start">
+<div class="gl-hidden md:gl-flex gl-gap-5 gl-flex-wrap">
+<a href="/explore">Explore</a>
+<a href="/help">Help</a>
+<a href="https://about.gitlab.com">About GitLab</a>
+<a target="_blank" class="text-nowrap" rel="noopener noreferrer" href="https://forum.gitlab.com">GitLab community forum</a>
+</div>
+<div class="js-language-switcher" data-locales="[{&quot;value&quot;:&quot;ga_IE&quot;,&quot;percentage&quot;:100,&quot;text&quot;:&quot;Irish&quot;},{&quot;value&quot;:&quot;en&quot;,&quot;percentage&quot;:100,&quot;text&quot;:&quot;English&quot;},{&quot;value&quot;:&quot;ko&quot;,&quot;percentage&quot;:99,&quot;text&quot;:&quot;한국어&quot;},{&quot;value&quot;:&quot;fr&quot;,&quot;percentage&quot;:99,&quot;text&quot;:&quot;français&quot;},{&quot;value&quot;:&quot;pt_BR&quot;,&quot;percentage&quot;:95,&quot;text&quot;:&quot;português (Brasil)&quot;},{&quot;value&quot;:&quot;de&quot;,&quot;percentage&quot;:95,&quot;text&quot;:&quot;Deutsch&quot;},{&quot;value&quot;:&quot;ja&quot;,&quot;percentage&quot;:94,&quot;text&quot;:&quot;日本語&quot;}]"></div>
+
+</div>
+</div>
+
+
+</div>
+</body>
+</html>

@@ -1,0 +1,47 @@
+>From e031d234528d0fcd62f47ee2f04bf545430a6371 Mon Sep 17 00:00:00 2001
+From: Dennis Schridde <dennis.schridde@uni-heidelberg.de>
+Date: Wed, 25 Jan 2017 22:25:24 +0100
+Subject: [PATCH 5/5] Add compatibility for musl-libc 1.1
+
+The tests of getaddrinfo() had to be adapted, because musl-libc, unlike glibc
+ and others, replies with the same canonical name that was used in the original
+ request.
+
+Also, musl-libc stubs gethostent() and replies with 0 in any case.
+
+Tested with musl-libc 1.1.15-r5 on Alpine Linux 3.5. Also confirmed to not
+ break with GNU libc 2.24-8 on Debian "Stretch" / 9.
+
+Signed-Off-By: Dennis Schridde <dennis.schridde@uni-heidelberg.de>
+---
+ tests/test_nwrap_disabled.c | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/tests/test_nwrap_disabled.c b/tests/test_nwrap_disabled.c
+index 56e1589..feb71c8 100644
+--- a/tests/test_nwrap_disabled.c
++++ b/tests/test_nwrap_disabled.c
+@@ -45,7 +45,9 @@ static void test_nwrap_hostent(void **state)
+ 	sethostent(0);
+ 
+ 	he = gethostent();
++#ifdef HAVE_NONNULL_GETHOSTENT
+ 	assert_non_null(he);
++#endif
+ 
+ 	endhostent();
+ }
+@@ -84,7 +86,9 @@ static void test_nwrap_getaddrinfo_local(void **state)
+ 	assert_int_equal(res->ai_family, AF_INET);
+ 	assert_int_equal(res->ai_socktype, SOCK_STREAM);
+ 
+-	assert_null(res->ai_canonname);
++	if (res->ai_canonname != NULL) {
++		assert_string_equal(res->ai_canonname, "127.0.0.1"); // musl-libc returns the name passed to getaddrinfo
++	}
+ 
+ 	sinp = (struct sockaddr_in *)res->ai_addr;
+ 
+-- 
+2.11.0
+

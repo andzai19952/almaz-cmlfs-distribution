@@ -1,0 +1,32 @@
+pkgname=pam-wrapper
+_pkgname=pam_wrapper
+pkgver=1.1.8
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://ftp.samba.org/pub/cwrap/$_pkgname-$pkgver.tar.gz)
+
+prepare() {
+    cd $_pkgname-$pkgver
+}
+
+build() {
+    cd $_pkgname-$pkgver
+    mkdir build && continue
+    cd build
+    cmake -G Ninja -D CMAKE_INSTALL_PREFIX=/usr  \
+      -D CMAKE_BUILD_TYPE=Release   \
+      ..
+    ninja
+}
+
+package() {
+    cd $_pkgname-$pkgver
+    DESTDIR=$pkgdir ninja -C build install
+    mv -v $pkgdir/usr/lib{64,}
+    mkdir -pv $pkgdir/usr/lib/pkgconfig
+    cp -v build/pam_wrapper.pc $pkgdir/usr/lib/pkgconfig
+}

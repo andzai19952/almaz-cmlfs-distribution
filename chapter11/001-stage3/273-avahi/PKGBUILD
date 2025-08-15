@@ -1,0 +1,126 @@
+# Maintainer: Jan Alexander Steffens (heftig) <jan.steffens@gmail.com>
+# Contributor: Gaetan Bisson <bisson@archlinux.org>
+# Contributor: Douglas Soares de Andrade <douglas@archlinux.org>
+
+pkgname=avahi
+pkgver=0.8+r194+g3f79789c
+pkgrel=1
+epoch=1
+pkgdesc="Service Discovery for Linux using mDNS/DNS-SD (compatible with Bonjour)"
+url="https://github.com/avahi/avahi"
+license=(LGPL)
+arch=(x86_64)
+depends=(
+  dbus
+  expat
+  gdbm
+  glib
+  libcap
+  libdaemon
+)
+makedepends=(
+  doxygen
+  git
+  gobject-introspection
+  graphviz
+  libevent
+  python-dbus
+  #python-gobject
+  xmltoman
+)
+optdepends=(
+  'gtk3: avahi-discover, avahi-discover-standalone, bshell, bssh, bvnc'
+  'libevent: libevent bindings'
+  'nss-mdns: NSS support for mDNS'
+  'python-dbus: avahi-bookmarks, avahi-discover'
+  'python-gobject: avahi-bookmarks, avahi-discover'
+  'python-twisted: avahi-bookmarks'
+  'qt5-base: qt5 bindings'
+)
+provides=(
+  libavahi-{client,common,core,glib,gobject,libevent,qt5,ui-gtk3}.so
+  libdns_sd.so
+)
+backup=(
+  etc/avahi/{hosts,avahi-daemon.conf,avahi-{autoip,dnsconf}d.action}
+  usr/lib/avahi/service-types.db
+)
+_commit=3f79789c484518f82c36ff59c0f45abe7e6580a2  # master
+source=(
+  "git+https://github.com/avahi/avahi#commit=$_commit"
+  https://gitlab.archlinux.org/archlinux/packaging/packages/avahi/-/raw/main/0001-HACK-Install-fixes.patch
+  https://github.com/chimera-linux/cports/raw/master/main/avahi/patches/libevent.patch
+)
+b2sums=('SKIP'
+        'a15b00c05cce3b6a1479d88b1393cd955a80c669fed03be5f624a8e8701f22fe327bbd42f7563a532ae8ebc39408f3aedfc982c42a2b6141ccc22af96f16293c')
+
+pkgver() {
+  cd avahi
+  git describe --tags | sed 's/^v//;s/[^-]*-g/r&/;s/-/+/g'
+}
+
+prepare() {
+  cd avahi
+
+  # https://bugs.archlinux.org/task/47822
+  git apply -3 ../0001-HACK-Install-fixes.patch
+  patch -Np1 -i $srcdir/libevent.patch
+
+  NOCONFIGURE=1 ./autogen.sh
+}
+
+build() {
+  local configure_options=(
+    --prefix=/usr 
+    --sysconfdir=/etc 
+    --localstatedir=/var 
+    --sbindir=/usr/bin 
+    --runstatedir=/run 
+    --disable-qt3 
+    --disable-qt4 
+    --disable-qt5 
+    --disable-gtk 
+    --disable-dbm 
+    --disable-gdbm 
+    --disable-monodoc 
+    --disable-doxygen-doc 
+    --disable-static 
+    --enable-gtk3 
+    --enable-glib 
+    --enable-gobject 
+    --enable-pygobject 
+    --enable-introspection 
+    --enable-compat-libdns_sd 
+    --enable-compat-howl 
+    --enable-python 
+    --enable-xmltoman 
+    --with-xml=expat 
+    --with-avahi-user=avahi 
+    --with-avahi-group=avahi 
+    --with-autoipd-user=avahi 
+    --with-autoipd-group=avahi 
+    --with-avahi-priv-access-group=network 
+    --with-dbus-sys=/usr/share/dbus-1/system.d 
+    --with-distro=none 
+    --with-dbus-system-socket=unix:path=/run/dbus/system_bus_socket 
+    --without-systemdsystemunitdir 
+    ssp_cv_lib=no 
+    --disable-mono
+  )
+
+  cd avahi
+
+  ./configure "${configure_options[@]}"
+  sed -i -e 's/ -shared / -Wl,-O1,--as-needed\0/g' libtool
+  make
+}
+
+package() {
+  cd avahi
+  make DESTDIR="$pkgdir" install
+
+  echo 'u avahi - "Avahi mDNS/DNS-SD daemon"' |
+    install -Dm644 /dev/stdin "$pkgdir/usr/lib/sysusers.d/$pkgname.conf"
+}
+
+# vim:set sw=2 sts=-1 et:

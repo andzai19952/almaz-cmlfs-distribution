@@ -1,0 +1,47 @@
+>From e87f7c7b7c894f727d70a4c2ed48badeacd89a1e Mon Sep 17 00:00:00 2001
+From: Dennis Schridde <dennis.schridde@uni-heidelberg.de>
+Date: Wed, 25 Jan 2017 22:25:24 +0100
+Subject: [PATCH 4/5] Add compatibility for musl-libc 1.1
+
+musl-libc stubs gethostent() and replies with 0 in any case. Thus we have to
+ check the sensibility of the function before performing tests.
+
+Tested with musl-libc 1.1.15-r5 on Alpine Linux 3.5. Also confirmed to not
+ break with GNU libc 2.24-8 on Debian "Stretch" / 9.
+
+Signed-Off-By: Dennis Schridde <dennis.schridde@uni-heidelberg.de>
+---
+ CMakeLists.txt                                 | 3 +++
+ cmake/Modules/CheckHaveNonNullGethostent.cmake | 6 ++++++
+ 2 files changed, 9 insertions(+)
+ create mode 100644 cmake/Modules/CheckHaveNonNullGethostent.cmake
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 5d34dd0..c10b0cb 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -47,6 +47,9 @@ find_package(Threads)
+ include(ConfigureChecks.cmake)
+ configure_file(config.h.cmake ${CMAKE_CURRENT_BINARY_DIR}/config.h)
+ 
++# check for non-NULL gethostent
++include(CheckHaveNonNullGethostent)
++
+ # check subdirectories
+ add_subdirectory(src)
+ 
+diff --git a/cmake/Modules/CheckHaveNonNullGethostent.cmake b/cmake/Modules/CheckHaveNonNullGethostent.cmake
+new file mode 100644
+index 0000000..b5278dc
+--- /dev/null
++++ b/cmake/Modules/CheckHaveNonNullGethostent.cmake
+@@ -0,0 +1,6 @@
++include(CheckCSourceRuns)
++check_c_source_runs("#include <netdb.h>
++int main(void) { sethostent(0); struct hostent *hostent = gethostent(); endhostent(); return hostent == 0; }" HAVE_NONNULL_GETHOSTENT)
++if (HAVE_NONNULL_GETHOSTENT)
++	add_definitions(-DHAVE_NONNULL_GETHOSTENT)
++endif (HAVE_NONNULL_GETHOSTENT)
+-- 
+2.11.0
+

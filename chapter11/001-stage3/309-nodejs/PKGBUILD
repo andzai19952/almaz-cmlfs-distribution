@@ -1,0 +1,118 @@
+# Maintainer: Felix Yan <felixonmars@archlinux.org>
+# Maintainer: Daniel M. Capella <polyzen@archlinux.org>
+# Contributor  Bartłomiej Piotrowski <bpiotrowski@archlinux.org>
+# Contributor: Thomas Dziedzic < gostrc at gmail >
+# Contributor: James Campos <james.r.campos@gmail.com>
+# Contributor: BlackEagle < ike DOT devolder AT gmail DOT com >
+# Contributor: Dongsheng Cai <dongsheng at moodle dot com>
+# Contributor: Masutu Subric <masutu.arch at googlemail dot com>
+# Contributor: TIanyi Cui <tianyicui@gmail.com>
+
+pkgname=nodejs
+pkgver=24.5.0
+pkgrel=1
+pkgdesc='Evented I/O for V8 javascript ("Current" release)'
+arch=('x86_64')
+url='https://nodejs.org/'
+license=('MIT')
+depends=(
+#  'ada'
+  'brotli'
+  'c-ares'
+#  'http-parser'
+  'icu'
+  'nghttp2'
+  'libnghttp3'
+  'libngtcp2'
+  'libuv'
+  'openssl'
+  'simdjson'
+#  'simdutf'
+#  'v8'
+  'zlib-ng'
+)
+makedepends=(
+  'git'
+  'procps-ng'
+  'python'
+)
+optdepends=('npm: nodejs package manager')
+options=('!lto')
+source=("git+https://github.com/nodejs/node.git#tag=v$pkgver?signed"
+	https://github.com/chimera-linux/cports/raw/master/main/nodejs/patches/clang-ppc64.patch
+	https://github.com/chimera-linux/cports/raw/master/main/nodejs/patches/google-sucks.patch
+	https://github.com/chimera-linux/cports/raw/master/main/nodejs/patches/hwy-no-rvv.patch
+	https://github.com/chimera-linux/cports/raw/master/main/nodejs/patches/loongarch.patch
+	https://github.com/chimera-linux/cports/raw/master/main/nodejs/patches/no-libatomic.patch
+	https://github.com/chimera-linux/cports/raw/master/main/nodejs/patches/ppc64-be.patch
+	https://github.com/chimera-linux/cports/raw/master/main/nodejs/patches/shared-uv.patch
+	https://github.com/chimera-linux/cports/raw/master/main/nodejs/patches/simdjson-no-ppc64.patch)
+sha512sums=('21b1bd89d6230d018e0155e8bf9be186ca1597fa0d521ffc463310d6dca5209e0fe940704ca892e1433e701b2e573ea8af51010c21d4c16ab21ca8a25629d30b')
+validpgpkeys=(
+  '8FCCA13FEF1D0C2E91008E09770F7A9A5AE15600' # Michaël Zasso (Targos) <targos@protonmail.com>
+  '890C08DB8579162FEE0DF9DB8BEAB4DFCF555EF4' # RafaelGSS <rafael.nunu@hotmail.com>
+  'C82FA3AE1CBEDC6BE46B9360C43CEC45C17AB93C' # Richard Lau <rlau@redhat.com>
+  'C0D6248439F1D5604AAFFB4021D900FFDB233756' # Antoine du Hamel <duhamelantoine1995@gmail.com>
+  '5BE8A3F6C8A5C01D106C0AD820B1A390B168D356' # Antoine du Hamel <antoine.duhamel@rosa.be>
+)
+
+_set_flags() {
+  # /usr/lib/libnode.so uses malloc_usable_size, which is incompatible with fortification level 3
+  CFLAGS="${CFLAGS/_FORTIFY_SOURCE=3/_FORTIFY_SOURCE=2}"
+  CXXFLAGS="${CXXFLAGS/_FORTIFY_SOURCE=3/_FORTIFY_SOURCE=2}"
+}
+
+prepare() {
+  cd node
+  patch -Np1 -i $srcdir/clang-ppc64.patch
+  patch -Np1 -i $srcdir/google-sucks.patch
+  patch -Np1 -i $srcdir/hwy-no-rvv.patch
+  patch -Np1 -i $srcdir/loongarch.patch
+  patch -Np1 -i $srcdir/no-libatomic.patch
+  patch -Np1 -i $srcdir/ppc64-be.patch
+  patch -Np1 -i $srcdir/shared-uv.patch
+  patch -Np1 -i $srcdir/simdjson-no-ppc64.patch
+}
+
+build() {
+  _set_flags
+  cd node
+
+  ./configure \
+    --prefix=/usr \
+    --without-npm \
+    --with-intl=system-icu \
+    --shared-brotli \
+    --shared-cares \
+    --shared-libuv \
+    --shared-nghttp2 \
+    --shared-nghttp3 \
+    --shared-ngtcp2 \
+    --shared-openssl \
+    --shared-simdjson \
+    --shared-zlib 
+    # --shared-ada
+    # --shared-http-parser
+    # --shared-simdutf
+    # --shared-v8
+  make -j4
+}
+
+#check() {
+#  _set_flags
+#  cd node
+  # ignore failing tests, they work when compiled locally
+#  rm test/parallel/test-http2-client-set-priority.js
+#  rm test/parallel/test-http2-priority-event.js
+#  rm test/parallel/test-http-outgoing-end-cork.js
+#  make test-only
+#}
+
+package() {
+  _set_flags
+  cd node
+  make DESTDIR="$pkgdir" install
+  install -Dm644 LICENSE -t "$pkgdir"/usr/share/licenses/nodejs/
+}
+
+# vim:set ts=2 sw=2 et:

@@ -1,0 +1,35 @@
+pkgname=pipewire
+pkgver=1.4.7
+pkgrel=1
+pkgdesc="Library to interact with dinit's client protocol"
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://gitlab.freedesktop.org/pipewire/pipewire/-/archive/$pkgver/$pkgname-$pkgver.bz2
+	https://github.com/chimera-linux/cports/raw/master/main/pipewire/patches/lol.patch
+	https://github.com/chimera-linux/cports/raw/master/main/pipewire/patches/readiness.patch)
+
+prepare() {
+    cd $pkgname-$pkgver
+    patch -Np1 -i $srcdir/lol.patch
+    patch -Np1 -i $srcdir/readiness.patch
+}
+
+build() {
+    cd $pkgname-$pkgver
+    mkdir build && continue
+    cd    build 
+
+    meson setup ..                 \
+      --prefix=/usr            \
+      --buildtype=release      \
+      -D session-managers="[]" 
+    cd ..
+    ninja -C build
+}
+
+package() {
+    cd $pkgname-$pkgver/build
+    DESTDIR=$pkgdir ninja install
+}
