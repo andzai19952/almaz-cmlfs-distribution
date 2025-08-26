@@ -1,0 +1,40 @@
+# Maintainer: Antonio Rojas <arojas@archlinux.org>
+# Maintainer: Maxime Arthaud <maxime@arthaud.me>
+
+pkgname=zxing-cpp
+pkgver=2.3.0
+pkgrel=5
+pkgdesc='An open-source, multi-format linear/matrix barcode image processing library implemented in C++'
+arch=(x86_64)
+url='https://github.com/zxing-cpp/zxing-cpp'
+license=(Apache-2.0)
+depends=(musl-libc)
+makedepends=(cmake
+             git)
+checkdepends=(googletest)
+source=(git+https://github.com/zxing-cpp/zxing-cpp#tag=v$pkgver)
+sha256sums=('1042010b960c29e6d7c5cd99e8c2a887cf84febb918abeb0405bcf12aaf8543c')
+
+prepare() {
+  cd $pkgname
+  git cherry-pick -n 82806f5f92173b8cb4e1e9bee13a2d07a33fb69f # Fix improper use of NDEBUG
+}
+
+build() {
+  cmake -B build -S $pkgname \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=None \
+    -DZXING_EXAMPLES=ON \
+    -DZXING_UNIT_TESTS=ON \
+    -DZXING_C_API=ON
+  cmake --build build
+}
+
+check() {
+  ctest --test-dir build --output-on-failure
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  mv -v $pkgdir/usr/lib{64,}
+}

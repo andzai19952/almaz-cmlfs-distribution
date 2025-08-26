@@ -1,0 +1,22 @@
+diff -ruN a/src/libappimage/libappimage.c b/src/libappimage/libappimage.c
+--- a/src/libappimage/libappimage.c	2025-08-22 00:11:55.298428967 +0300
++++ b/src/libappimage/libappimage.c	2025-08-22 00:12:14.239519514 +0300
+@@ -30,6 +30,7 @@
+ #include <string.h>
+ #include <stdlib.h>
+ #include <dirent.h>
++#include <limits.h>
+ 
+ #include "xdg-basedir.h"
+ 
+diff -ruN a/src/libappimage/utils/light_elf.h b/src/libappimage/utils/light_elf.h
+--- a/src/libappimage/utils/light_elf.h	2025-08-22 13:07:39.073330600 +0300
++++ b/src/libappimage/utils/light_elf.h	2025-08-22 13:08:01.920783419 +0300
+@@ -25,6 +25,7 @@
+ #define LIGHT_ELF_H
+ 
+ #include <inttypes.h>
++#include <sys/cdefs.h>
+ 
+ __BEGIN_DECLS
+ 

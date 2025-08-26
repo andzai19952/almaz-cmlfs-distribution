@@ -1,0 +1,15 @@
+pkgname=go
+pkgver=1.24.0
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://repo.chimera-linux.org/distfiles/go-bootstrap-1.24.0-amd64.tar.zst)
+
+package() {
+    cd $pkgname-bootstrap-$pkgver-amd64
+    mkdir -pv $pkgdir/usr/lib/go-bootstrap
+    cp -Rfv ./* $pkgdir/usr/lib/go-bootstrap/
+}

@@ -1,0 +1,10 @@
+diff -ruN appstream.orig/meson.build appstream/meson.build
+--- appstream.orig/meson.build	2025-08-16 01:27:03.171762109 +0300
++++ appstream/meson.build	2025-08-16 01:27:33.725544705 +0300
+@@ -1,6 +1,5 @@
+ project('AppStream', 'c',
+   meson_version: '>=0.62',
+-  default_options: ['c_std=gnu17', 'cpp_std=c++20'],
+ 
+   license: 'LGPL-2.1-or-later',
+   version: '1.0.5',

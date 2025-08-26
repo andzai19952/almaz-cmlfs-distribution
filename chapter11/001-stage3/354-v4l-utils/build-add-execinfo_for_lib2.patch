@@ -1,0 +1,12 @@
+diff -ruN build.orig/build.ninja build/build.ninja
+--- build.orig/build.ninja	2025-08-16 23:19:50.171059376 +0300
++++ build/build.ninja	2025-08-16 23:22:37.855921405 +0300
+@@ -770,7 +770,7 @@
+  ARGS = -Iutils/dvb/dvbv5-daemon.p -Iutils/dvb -I../v4l-utils-1.30.1/utils/dvb -I../v4l-utils-1.30.1/lib/include -I../v4l-utils-1.30.1/include -I/usr/include -fdiagnostics-color=always -D_FILE_OFFSET_BITS=64 -Wall -Winvalid-pch -std=gnu99 -O3 -Wpointer-arith -Wno-psabi -D_GNU_SOURCE -DPROMOTED_MODE_T=int -DENABLE_NLS -DGETSUBOPT_IGNORE_COMMA_IN_BRACKET -include /sources/build/v4l-utils/src/build/config.h -pthread -DHAVE_DVBV5_REMOTE
+ 
+ build utils/dvb/dvbv5-daemon: c_LINKER utils/dvb/dvbv5-daemon.p/dvbv5-daemon.c.o | /usr/lib/libargp.a /usr/lib/libudev.so lib/libdvbv5/libdvbv5.so.0.0.0.p/libdvbv5.so.0.0.0.symbols
+- LINK_ARGS = -L/usr/lib -Wl,--as-needed -Wl,--no-undefined -Wl,-O1 '-Wl,-rpath,$$ORIGIN/../../lib/libdvbv5' -Wl,--start-group lib/libdvbv5/libdvbv5.so.0.0.0 -largp /usr/lib/libudev.so -Wl,--end-group -pthread
++ LINK_ARGS = -L/usr/lib -Wl,--as-needed -Wl,--no-undefined -Wl,-O1 '-Wl,-rpath,$$ORIGIN/../../lib/libdvbv5' -Wl,--start-group lib/libdvbv5/libdvbv5.so.0.0.0 -largp -lexecinfo /usr/lib/libudev.so -Wl,--end-group -pthread
+ 
+ build utils/edid-decode/edid-decode.p/calc-gtf-cvt.cpp.o: cpp_COMPILER ../v4l-utils-1.30.1/utils/edid-decode/calc-gtf-cvt.cpp
+  DEPFILE = utils/edid-decode/edid-decode.p/calc-gtf-cvt.cpp.o.d

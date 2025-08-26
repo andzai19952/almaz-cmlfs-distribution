@@ -1,0 +1,26 @@
+pkgname=utfcpp
+pkgver=4.0.6
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://github.com/nemtrif/utfcpp/archive/v$pkgver/$pkgname-$pkgver.tar.gz)
+prepare() {
+    cd $pkgname-$pkgver
+}
+
+build() {
+    cd $pkgname-$pkgver
+    mkdir build && continue
+    cd build
+    cmake -G Ninja -D CMAKE_INSTALL_PREFIX=/usr  \
+      .. 
+    ninja
+}
+
+package() {
+    cd $pkgname-$pkgver
+    DESTDIR=$pkgdir ninja -C build install
+}

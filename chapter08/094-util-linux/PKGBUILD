@@ -38,7 +38,6 @@ build() {
             --disable-runuser     \
             --disable-pylibmount  \
             --disable-liblastlog2 \
-            --disable-static      \
             --without-python      \
             --without-systemd     \
             --without-systemdsystemunitdir        \

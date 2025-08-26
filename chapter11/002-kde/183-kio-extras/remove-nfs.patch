@@ -1,0 +1,11 @@
+diff -ruN kio-extras-25.08.0.orig/CMakeLists.txt kio-extras-25.08.0/CMakeLists.txt
+--- kio-extras-25.08.0.orig/CMakeLists.txt	2025-08-25 00:26:08.645024639 +0300
++++ kio-extras-25.08.0/CMakeLists.txt	2025-08-25 00:26:44.491720819 +0300
+@@ -232,7 +232,6 @@
+      add_subdirectory( man )
+    endif()
+    if(TIRPC_FOUND)
+-     add_subdirectory( nfs )
+    endif()
+ endif()
+ 

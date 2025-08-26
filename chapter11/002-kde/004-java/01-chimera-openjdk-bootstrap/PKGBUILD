@@ -1,0 +1,16 @@
+pkgname=openjdk-bootstrap
+pkgver=21.0.3.p9
+_pkgver=21.0.3_p9
+pkgrel=1
+pkgdesc=""
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://repo.chimera-linux.org/distfiles/openjdk-bootstrap-21.0.3_p9-x86_64.tar.xz)
+
+package() {
+    cd $pkgname-$_pkgver-$arch
+    mkdir -pv $pkgdir/usr/lib/jvm/java-21-openjdk
+    cp -Rfv ./* ${pkgdir}/usr/lib/jvm/java-21-openjdk/
+}

@@ -1,0 +1,32 @@
+# Maintainer: Frederik Schwan <freswa at archlinux dot org>
+# Contributor: Marco Cilloni <krnlpk@gmail.com>
+
+pkgname=exfatprogs
+pkgver=1.2.9
+pkgrel=1
+pkgdesc='exFAT filesystem userspace utilities for the Linux Kernel exfat driver'
+arch=('x86_64')
+url='https://github.com/exfatprogs/exfatprogs'
+license=('GPL2')
+depends=('musl-libc')
+provides=('exfat-utils')
+conflicts=('exfat-utils')
+source=("https://github.com/exfatprogs/exfatprogs/archive/${pkgver}/${pkgname}-${pkgver}.tar.gz")
+b2sums=('863786f487cbd90583379428d3089ae1746f3906f720230d6b9391469236e3d07c74cae7f48c6177797696705380fb5acc55af9256818c0db6c1d3ab4b302296')
+
+prepare() {
+  cd exfatprogs-${pkgver}
+  ./autogen.sh
+}
+
+build() {
+  cd exfatprogs-${pkgver}
+  ./configure --prefix=/usr --sbindir=/usr/bin
+  make
+}
+
+package() {
+  cd exfatprogs-${pkgver}
+  make DESTDIR="${pkgdir}" install
+  install -Dm644 -t "${pkgdir}"/usr/share/man/man8 */*.8
+}

@@ -1,0 +1,159 @@
+# Maintainer: Antonio Rojas <arojas@archlinux.org>
+# Contributor: Ray Rashif <schiv@archlinux.org>
+# Contributor: Tobias Powalowski <tpowa@archlinux.org>
+
+pkgbase=opencv
+pkgname=(opencv
+#         opencv-samples
+#         python-opencv
+#         opencv-cuda
+#         python-opencv-cuda
+)
+pkgver=4.12.0
+pkgrel=3
+pkgdesc='Open Source Computer Vision Library'
+arch=(x86_64)
+license=(Apache-2.0)
+url='https://opencv.org/'
+#depends=(abseil-cpp
+#         cblas
+#         ffmpeg
+#         freetype
+#         glib
+#         musl-libc
+#         gst-plugins-base
+         #gst-plugins-base-libs
+#         gstreamer
+#         harfbuzz
+#         lapack
+#         libdc1394
+#         libglvnd
+#         libjpeg-turbo
+#         libjxl
+#         libpng
+#         libtiff
+#         libwebp
+#         openexr
+#         openjpeg2
+#         verdict
+#         protobuf
+#         tbb
+#         zlib)
+#makedepends=(ant
+#             cmake
+#             cuda
+#             cudnn
+#             eigen
+#             fmt
+#             gcc14
+#             git
+#             glew
+#             hdf5
+#             java-environment
+#             lapacke
+#             mesa
+#             nlohmann-json
+#             openmpi
+#             pugixml
+#             python-numpy
+#             python-setuptools
+#             qt6-5compat
+#             vtk)
+optdepends=('opencv-samples: samples'
+            'vtk: for the viz module'
+            'glew: for the viz module'
+            'qt6-base: for the HighGUI module'
+            'hdf5: for the HDF5 module'
+            'opencl-icd-loader: For coding with OpenCL'
+            'java-runtime: Java interface')
+source=(#git+https://github.com/opencv/opencv#tag=$pkgver
+        #git+https://github.com/opencv/opencv_contrib#tag=$pkgver
+	https://github.com/opencv/opencv/archive/$pkgver/opencv-$pkgver.tar.gz
+	https://github.com/opencv/opencv_contrib/archive/$pkgver/opencv_contrib-$pkgver.tar.gz
+        https://gitlab.archlinux.org/archlinux/packaging/packages/opencv/-/raw/main/vtk9.patch
+        https://gitlab.archlinux.org/archlinux/packaging/packages/opencv/-/raw/main/fix-cuda-flags.patch)
+sha256sums=('84e35af82626500e922560ea7d04aeea1dfc86e0dc53445fe748325c76e511f8'
+            '97f1ee43d9177b2da4bcc5cccbb962cf5a8a0cab04c2a304cebefda6b8b34595'
+            'f35a2d4ea0d6212c7798659e59eda2cb0b5bc858360f7ce9c696c77d3029668e'
+            '95472ecfc2693c606f0dd50be2f012b4d683b7b0a313f51484da4537ab8b2bfe')
+options=(!lto) # https://gitlab.archlinux.org/archlinux/packaging/packages/kdenlive/-/issues/8
+
+prepare() {
+  pushd opencv-$pkgver
+  #git cherry-pick -n cb8030809e0278d02fa335cc1f5ec7c3c17548e0 # Fix configuring with CMake version 4
+  patch -p1 < ../vtk9.patch # Don't require all vtk optdepends
+  # https://github.com/opencv/opencv/issues/27223
+  # https://bugreports.qt.io/browse/QTBUG-134774
+  sed -i 's/add_definitions(${Qt${QT_VERSION_MAJOR}${dt_dep}_DEFINITIONS})/link_libraries(${Qt${QT_VERSION_MAJOR}${dt_dep}})/' modules/highgui/CMakeLists.txt
+  # OpenCV passes all CXXFLAGS to nvcc through -Xcompiler, which does not work for '-Wp,something' flags
+  # We remove the -Xcompiler and pass our CXXFLAGS through cmake's CUDAFLAGS
+  patch -p1 < ../fix-cuda-flags.patch
+  popd
+
+  pushd opencv_contrib-$pkgver
+}
+
+build() {
+  export JAVA_HOME="/usr/lib/jvm/default"
+  local cmake_options=(
+      -D CMAKE_INSTALL_PREFIX=/usr        
+      -D CMAKE_BUILD_TYPE=Release         
+      -D ENABLE_CXX11=ON                  
+      -D BUILD_PERF_TESTS=OFF             
+      -D WITH_XINE=ON                     
+      -D BUILD_TESTS=OFF                  
+      -D ENABLE_PRECOMPILED_HEADERS=OFF   
+      -D CMAKE_SKIP_INSTALL_RPATH=ON      
+      -D BUILD_WITH_DEBUG_INFO=OFF        
+      -D OPENCV_GENERATE_PKGCONFIG=ON     
+      -D CMAKE_POLICY_VERSION_MINIMUM=3.5 
+      -W no-dev                        
+  )
+
+  cmake -B build -S $pkgname-$pkgver "${cmake_options[@]}" \
+    -DBUILD_WITH_DEBUG_INFO=ON
+  cmake --build build
+
+  # In general, we want to list all real archs (sm_XX) and the latest virtual arch (compute_XX) for future PTX compatibility.
+  # Valid values can be discovered from nvcc --help
+  # NOTE: thrust v2.8.2 (bundled in CUDA 12.9) is broken for archs 50 and 52, although they are still only "deprecated"
+  #local cuda_archs="53;60;61;62;70;72;75;80;86;87;89;90;90a;100;100a;101;101a;120;120a;120-virtual"
+
+  # Avoid nvcc intercepting -Werror=format-security: Value 'format-security' is not defined for option 'Werror'
+  #CUDAFLAGS="${CXXFLAGS/-Werror=format-security/-Xcompiler -Werror=format-security} -fno-lto --threads 0" \
+  #CFLAGS="${CFLAGS} -fno-lto" CXXFLAGS="${CXXFLAGS} -fno-lto" LDFLAGS="${LDFLAGS} -fno-lto" \
+  #cmake -B build-cuda -S $pkgname "${cmake_options[@]}" \
+  #  -DBUILD_WITH_DEBUG_INFO=OFF \
+  #  -DWITH_CUDA=ON \
+  #  -DWITH_CUDNN=ON \
+  #  -DCMAKE_C_COMPILER=gcc-14 \
+  #  -DCMAKE_CXX_COMPILER=g++-14 \
+  #  -DENABLE_CUDA_FIRST_CLASS_LANGUAGE=ON \
+  #  -DCMAKE_CUDA_ARCHITECTURES="$cuda_archs"
+  #cmake --build build-cuda --verbose
+}
+
+package_opencv() {
+  DESTDIR="$pkgdir" cmake --install build
+
+  # separate samples package
+#  mv "$pkgdir"/usr/share/opencv4/samples "$srcdir"
+
+  # Add java symlinks expected by some binary blobs
+#  ln -sr "$pkgdir"/usr/share/java/{opencv4/opencv-${pkgver//./},opencv}.jar
+#  ln -sr "$pkgdir"/usr/lib/{libopencv_java${pkgver//./},libopencv_java}.so
+
+  # Split Python bindings
+#  rm -r "$pkgdir"/usr/lib/python3*
+  mv -v $pkgdir/usr/lib64/* $pkgdir/usr/lib/
+  rm -rfv $pkgdir/usr/lib64
+}
+
+#package_opencv-samples() {
+#  pkgdesc+=' (samples)'
+#  depends=(opencv)
+#  unset optdepends
+#
+#  mkdir -p "$pkgdir"/usr/share/opencv4
+#  mv samples "$pkgdir"/usr/share/opencv4
+#}

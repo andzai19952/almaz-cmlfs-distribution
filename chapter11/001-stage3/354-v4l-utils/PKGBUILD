@@ -1,0 +1,56 @@
+# Maintainer: Thomas Bächler <thomas@archlinux.org>
+pkgname=v4l-utils
+pkgver=1.30.1
+pkgrel=1
+pkgdesc="Userspace tools and conversion library for Video 4 Linux"
+arch=('x86_64')
+url="https://linuxtv.org/"
+provides=("libv4l=$pkgver")
+replaces=('libv4l')
+conflicts=('libv4l')
+backup=(etc/rc_maps.cfg)
+license=('LGPL')
+depends=('hicolor-icon-theme' 'libbpf' 'libjpeg-turbo' 'json-c')
+makedepends=('qt6-base' 'qt6-5compat' 'alsa-lib' 'meson' 'doxygen')
+optdepends=('qt6-base: for qv4l2 and qvidcap'
+            'qt6-5compat: for qv4l2'
+            'alsa-lib: for qv4l2')
+source=(https://linuxtv.org/downloads/v4l-utils/${pkgname}-${pkgver}.tar.xz{,.asc}
+	https://github.com/chimera-linux/cports/raw/master/main/v4l-utils/patches/dont-install-to-sbin.patch
+	https://github.com/chimera-linux/cports/raw/master/main/v4l-utils/patches/gsed.patch
+	https://github.com/chimera-linux/cports/raw/master/main/v4l-utils/patches/int-overflow.patch
+	fix-64bit-syscalls.patch
+	build-add-execinfo_for_lib{,2}.patch)
+sha256sums=('c1cf549c2ec3cf39eb5ec7bf15731349e61b26a21b5e963922db422333bae197'
+            'SKIP')
+validpgpkeys=('05D0169C26E41593418129DF199A64FADFB500FF') # Gregor Jasny <gjasny@googlemail.com>
+
+prepare() {
+  # HACK: inform upstream to make this configurable
+  cd "${pkgname}-${pkgver}"
+  patch -Np1 -i $srcdir/dont-install-to-sbin.patch
+  patch -Np1 -i $srcdir/int-overflow.patch
+  patch -Np1 -i $srcdir/fix-64bit-syscalls.patch
+  sed -i 's/sbin/bin/' utils/v4l2-dbg/meson.build
+  sed -i '/^ir_bpf_enabled/s/=.*/= false/' utils/keytable/meson.build
+}
+
+build() {
+#  arch-meson -Dgconv=disabled "${pkgname}-${pkgver}" -D doxygen-doc=disabled build
+  mkdir build && continue
+  cd    build 
+
+  HAVE_BACKTRACE=1 meson setup $srcdir/$pkgname-$pkgver            \
+      --prefix=/usr       \
+      --buildtype=release \
+      -D gconv=disabled   \
+      -D doxygen-doc=disabled 
+  cd ..
+  patch -Np0 -i $srcdir/build-add-execinfo_for_lib.patch
+  patch -Np0 -i $srcdir/build-add-execinfo_for_lib2.patch
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+}

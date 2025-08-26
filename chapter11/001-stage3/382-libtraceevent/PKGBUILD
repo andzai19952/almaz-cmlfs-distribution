@@ -1,0 +1,67 @@
+# Maintainer: David Runge <dvzrv@archlinux.org>
+
+pkgbase=libtraceevent
+pkgname=(
+  libtraceevent
+  #libtraceevent-docs
+)
+pkgver=1.8.4
+pkgrel=1
+epoch=1
+pkgdesc="Linux kernel trace event library"
+arch=(x86_64)
+url="https://git.kernel.org/pub/scm/libs/libtrace/libtraceevent.git/about/"
+license=(
+  GPL-2.0-only
+  LGPL-2.1-only
+)
+makedepends=(
+  #asciidoc
+  xmlto
+)
+source=(
+  https://git.kernel.org/pub/scm/libs/libtrace/$pkgname.git/snapshot/$pkgname-$pkgver.tar.gz
+  https://gitlab.archlinux.org/archlinux/packaging/packages/libtraceevent/-/raw/main/$pkgname-1.5.0-documentation.patch
+)
+sha512sums=('8db691d1d8e96c73a30a79aa498fead2d9df2b41fd7b39865a3299a603e8c73a3268930a42324cef38d79b0a87f4f13a43ebf146a8e31aee91ede459d8da7b84'
+            '74b34a722d3fb9d672826e0b6b137f94a7fcd41bb372f8944bb6a0c652c0e725aaef8e95284fc091c2e9954bcf1656b5428d7e0f121682d40c25623178ee4a1e')
+b2sums=('da8be57eba0003f0fde8dc19f7c6987b0cd3c79bf006093191a1884e535828661d0384309b7ac9cee7870f8e7de51ba4527a9e44ed70d44ad2c95819633443f9'
+        'f66f4f20dfe562407a0d4bb53785d1515c4b5f4be64dd96e06ea6c9e03c299b2f0f613901c30893a976b3874d13e768791632a7cb89be92f3788330e4f5ab97d')
+
+_pick() {
+  local p="$1" f d; shift
+  for f; do
+    d="$srcdir/$p/${f#$pkgdir/}"
+    mkdir -p "$(dirname "$d")"
+    mv "$f" "$d"
+    rmdir -p --ignore-fail-on-non-empty "$(dirname "$f")"
+  done
+}
+
+prepare() {
+  patch -d $pkgname-$pkgver -p1 -i ../$pkgname-1.5.0-documentation.patch
+}
+
+build() {
+  make -C $pkgname-$pkgver EXTRA_CFLAGS="$CFLAGS" -j1
+  #make -C $pkgname-$pkgver/Documentation
+}
+
+package_libtraceevent() {
+  depends=(musl-libc)
+  optdepends=('libtraceevent-docs: for documentation')
+  provides=(libtraceevent.so)
+
+  make libdir_relative=lib prefix=/usr DESTDIR="$pkgdir/" install -C $pkgname-$pkgver
+  #make libdir_relative=lib prefix=/usr DESTDIR="$pkgdir/" install -C $pkgname-$pkgver/Documentation
+  #(
+  #  cd "$pkgdir"
+  #  _pick libtraceevent-docs usr/share/doc
+  #)
+}
+
+#package_libtraceevent-docs() {
+#  pkgdesc+=" - documentation"
+#
+#  mv -v $pkgname/* "$pkgdir"
+#}
