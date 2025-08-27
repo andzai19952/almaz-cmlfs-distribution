@@ -1,0 +1,128 @@
+# Maintainer: Levente Polyak <anthraxx[at]archlinux[dot]org>
+# Contributor: Giovanni Scafora <giovanni@archlinux.org>
+# Contributor: Sarah Hay <sarahhay@mb.sympatico.ca>
+# Contributor: Martin Sandsmark <martin.sandsmark@kde.org>
+
+pkgbase=vlc
+pkgname=(
+  vlc
+)
+_vlcver=3.0.20
+# optional fixup version including hyphen
+_vlcfixupver=
+pkgver=$_vlcver${_vlcfixupver//-/.r}
+pkgrel=1
+pkgdesc='Free and open source cross-platform multimedia player and framework'
+url=https://www.videolan.org/vlc/
+arch=(x86_64)
+license=(
+  GPL-2.0-or-later
+  LGPL-2.1-or-later
+)
+makedepends=()
+options=(!emptydirs)
+_commit=e5fc9cc4be87e0f8c7e06e1cedd7e061a390c6ee
+source=(
+  #https://download.videolan.org/$pkgname/$_vlcver/$pkgname-$_vlcver$_vlcfixupver.tar.xz{,.asc}
+  git+https://code.videolan.org/videolan/vlc#commit=$_commit
+  #https://code.videolan.org/videolan/vlc/-/archive/${_commit}.tar.gz
+  https://gitlab.archlinux.org/archlinux/packaging/packages/vlc/-/raw/main/update-vlc-plugin-cache.hook
+  #https://gitlab.archlinux.org/archlinux/packaging/packages/vlc/-/raw/main/taglib-2.patch
+  #https://gitlab.archlinux.org/archlinux/packaging/packages/vlc/-/raw/main/libnfs6-mr-6527.patch
+  #https://github.com/videolan/vlc/commit/8befcbfa.patch # Fix build with recent live-media
+  #$pkgbase-3.0.21-fix-opus-crash.patch::https://code.videolan.org/videolan/vlc/-/commit/a761e1c202b632e7865d18fcf11a2b9e285ea9ae.patch  # Fix crash with opus: https://gitlab.archlinux.org/archlinux/packaging/packages/vlc/-/issues/9
+  https://github.com/chimera-linux/cports/raw/master/user/vlc/patches/const.patch
+  https://github.com/chimera-linux/cports/raw/master/user/vlc/patches/hang.patch
+  https://github.com/chimera-linux/cports/raw/master/user/vlc/patches/pkgconfver.patch
+  #https://www.linuxfromscratch.org/patches/blfs/svn/vlc-3.0.21-taglib-1.patch
+  #https://www.linuxfromscratch.org/patches/blfs/svn/vlc-3.0.21-fedora_ffmpeg7-1.patch
+  change-ioctl-decl.patch
+  bezier-power-fix.patch
+)
+sha512sums=('cb1af76c8056648c331d7e6e0680d161ed1849eb635987504f45eae02531e9b432651034317fa7e02b0722905dfb9f0f5dad67b5924cc62edcaf0d173ac36aee'
+            'SKIP'
+            'b247510ffeadfd439a5dadd170c91900b6cdb05b5ca00d38b1a17c720ffe5a9f75a32e0cb1af5ebefdf1c23c5acc53513ed983a736e8fa30dd8fad237ef49dd3'
+            'ea0d1e1dfed16dac8f9027eb55d987dee59630568b9744ceb42bfa134ea9295252d83574f3d793a76a5be3b02661c1731ed366003b6b55b2d7f02fde70586ff3'
+            'ea13dd8a1815af183064590d25eb9e652e81bd2d481d311bc4f841c32977205d1d3663d1c3e1c2fe642d546b5e6ab38d5fa6e3ea77808f76d138052900c19032'
+            'eae772959f3f48f6a8e0ccb27711cc3ce59314db49ad38ecb4e03f52782e6acabd1d5ab21a2a5c1b702d7e35218c305d2e8f3082c84000bd6d1c0e136d33178e'
+            '050196963f410a8d4e8a9977023c033ab54a6ada833374af07f2e8c332b5064ef837dba73185c31afad0c2362170656a0e8ac47ca5bf19751b75bb2437ff8ea6')
+validpgpkeys=(65F7C6B4206BD057A7EB73787180713BE58D1ADC) # VideoLAN Release Signing Key
+
+prepare() {
+  cd $pkgname
+  #sed -e 's:truetype/ttf-dejavu:TTF:g' -i modules/visualization/projectm.cpp
+  #sed 's|whoami|echo builduser|g' -i configure
+  #sed 's|hostname -f|echo arch|g' -i configure
+  local src
+  for src in "${source[@]}"; do
+    src="${src%%::*}"
+    src="${src##*/}"
+    [[ $src = *.patch ]] || continue
+    echo "Applying patch $src..."
+    patch -Np1 < "../$src"
+  done
+  autoreconf -vfi
+}
+
+build() {
+  local configure_options=(
+    --disable-libplacebo
+    --prefix=/usr
+    --sysconfdir=/etc
+    --with-kde-solid=/usr/share/solid/actions/
+    --disable-liba52
+    --enable-merge-ffmpeg
+    --enable-skins2
+  )
+
+  cd $pkgname
+
+#  export CFLAGS+=" -I/usr/include/samba-4.0 -ffat-lto-objects -Wno-incompatible-pointer-types"
+  export CPPFLAGS+=" -I/usr/include/samba-4.0"
+  export CXXFLAGS+=" -std=c++17"
+#  export PKG_CONFIG_PATH="/usr/lib/ffmpeg4.4/pkgconfig"
+  export LUAC=/usr/bin/luac
+  export LUA_LIBS="$(pkg-config --libs lua)"
+#  export RCC=/usr/bin/rcc-qt5
+#  export PKG_CONFIG_PATH="/usr/lib/ffmpeg4.4/pkgconfig/:$PKG_CONFIG_PATH"
+
+  BUILDCC=clang ./configure "${configure_options[@]}"
+
+  # prevent excessive overlinking due to libtool
+#  sed -i -e 's/ -shared / -Wl,-O1,--as-needed\0/g' libtool
+  make
+}
+
+package_vlc() {
+  depends=(
+    bash
+    hicolor-icon-theme
+  )
+  optdepends=()
+  conflicts=(vlc-plugin)
+  replaces=(vlc-plugin)
+
+  cd $pkgname
+
+  make DESTDIR="$pkgdir" install
+
+  # remove unneeded/unused static library
+  rm -v "$pkgdir/usr/lib/vlc/libcompat.a"
+
+  # remove utils script that is incompatible with gnome >= 3
+#  rm -v "$pkgdir/usr/share/vlc/utils/gnome-vlc-default.sh"
+
+  # remove developer example project for libvlc
+  rm -rv "$pkgdir/usr/share/doc/vlc/libvlc/"
+
+  # remove unneeded/compiled-in images
+  rm -v "$pkgdir/usr/share/vlc/vlc.ico"
+  find "$pkgdir/usr/share/icons/hicolor/" -type f ! -iname "vlc.png" -delete
+
+  # delete plugin registry, we will create it dynamically with an ALPM hook as part of the libvlc package
+  rm -v "$pkgdir/usr/lib/vlc/plugins/plugins.dat"
+
+  # delete leftover libtool stuff to properly empty plugin directories
+  find "$pkgdir/usr/lib/vlc/" -type f -iname "*.la" -delete
+}
+# vim: ts=2 sw=2 et:

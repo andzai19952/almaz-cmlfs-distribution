@@ -1,10 +1,18 @@
-# almaz-cmlfs-distribution
+# ALMAZ CMLFS Distribution 
 
 ***
-##  С чего начать?
-Для того, чтобы облегчить знакомство с сервисом GitFlic и первые шаги в нём, мы подготовили несколько рекомендаций.  
-Уже опытный пользователь? Отредактируйте данный **README** файл по своему усмотрению.  
-Не знаете что добавить в него? Перейдите в раздел `"Что должен содержать README файл"`, в котором описаны ключевые компоненты хорошего README файла. 
+##  What is this?
+This is repository of guidelines to build Almaz Linux, Arch Linux, Musl (libc library)-based, built with clang/llvm compiler infrastructure from A to Z, from scratch.
+This project is a variant of [Clang-built, Musl-based LFS by dslm4515](https://github.com/dslm4515/CMLFS).
+
+## What does this Almaz Linux consist of?
+
+1. Apple's Clang/LLVM compiler.
+2. Musl standard C library.
+3. GNU userland as much as possible (GNU Ncurses, GNU coreutils etc.).
+4. Pacman package manager.
+5. Various DE, familiar for common user (for now KDE only)
+6. Various init systems (for now, Sysvinit only)
 
 ## Добавьте свои файлы
 Если вы решили начать разработку проекта с создания репозитория в нашем сервисе, тогда клонируйте себе данный репозиторий следующим образом:

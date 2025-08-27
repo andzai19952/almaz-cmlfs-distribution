@@ -1,0 +1,24 @@
+diff -ruN vlc-e5fc9cc4be87e0f8c7e06e1cedd7e061a390c6ee.orig/modules/access/v4l2/lib.c vlc-e5fc9cc4be87e0f8c7e06e1cedd7e061a390c6ee/modules/access/v4l2/lib.c
+--- vlc-e5fc9cc4be87e0f8c7e06e1cedd7e061a390c6ee.orig/modules/access/v4l2/lib.c	2024-09-28 08:51:21.000000000 +0300
++++ vlc-e5fc9cc4be87e0f8c7e06e1cedd7e061a390c6ee/modules/access/v4l2/lib.c	2025-08-27 00:59:31.293986045 +0300
+@@ -49,7 +49,7 @@
+ //int (*v4l2_open) (const char *, int, ...) = open;
+ //int (*v4l2_dup) (const char *, int, ...) = dup;
+ int (*v4l2_close) (int) = close;
+-int (*v4l2_ioctl) (int, unsigned long int, ...) = ioctl;
++int (*v4l2_ioctl) (int, int, ...) = ioctl;
+ ssize_t (*v4l2_read) (int, void *, size_t) = read;
+ //ssize_t (*v4l2_write) (int, const void *, size_t) = write;
+ void * (*v4l2_mmap) (void *, size_t, int, int, int, int64_t) = mmap;
+diff -ruN vlc-e5fc9cc4be87e0f8c7e06e1cedd7e061a390c6ee.orig/modules/access/v4l2/v4l2.h vlc-e5fc9cc4be87e0f8c7e06e1cedd7e061a390c6ee/modules/access/v4l2/v4l2.h
+--- vlc-e5fc9cc4be87e0f8c7e06e1cedd7e061a390c6ee.orig/modules/access/v4l2/v4l2.h	2024-09-28 08:51:21.000000000 +0300
++++ vlc-e5fc9cc4be87e0f8c7e06e1cedd7e061a390c6ee/modules/access/v4l2/v4l2.h	2025-08-27 01:01:20.052071452 +0300
+@@ -28,7 +28,7 @@
+ /* libv4l2 functions */
+ extern int v4l2_fd_open(int, int);
+ extern int (*v4l2_close) (int);
+-extern int (*v4l2_ioctl) (int, unsigned long int, ...);
++extern int (*v4l2_ioctl) (int, int, ...);
+ extern ssize_t (*v4l2_read) (int, void *, size_t);
+ extern void * (*v4l2_mmap) (void *, size_t, int, int, int, int64_t);
+ extern int (*v4l2_munmap) (void *, size_t);
