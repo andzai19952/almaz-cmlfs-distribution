@@ -7,119 +7,33 @@ This project is a variant of [Clang-built, Musl-based LFS by dslm4515](https://g
 
 ## What does this Almaz Linux consist of?
 
-1. Apple's Clang/LLVM compiler.
-2. Musl standard C library.
-3. GNU userland as much as possible (GNU Ncurses, GNU coreutils etc.).
-4. Pacman package manager.
-5. Various DE, familiar for common user (for now KDE only)
-6. Various init systems (for now, Sysvinit only)
+<ol>
+<li>Apple's Clang/LLVM compiler </li>
+<li>Musl standard C library </li>
+<li>GNU userland as much as possible (GNU Ncurses, GNU coreutils etc.).</li>
+<li>Pacman package manager. </li>
+<li>Various DE, familiar for common user (for now KDE only) </li>
+<li>Various init systems (for now, Sysvinit only) </li>
+<li>X11Libre Xserver as main graphical server</li>
+</ol>
 
-## Добавьте свои файлы
-Если вы решили начать разработку проекта с создания репозитория в нашем сервисе, тогда клонируйте себе данный репозиторий следующим образом:
-
-
-```
-git clone https://gitflic.ru/project/andzai1995/almaz-cmlfs-distribution.git
-cd almaz-cmlfs-distribution
-**добавьте первые файлы вашего проекта**
-git add .
-git commit -m "Первый коммит"
-git push -u origin master
-```
-
-Уже что-то делали в проекте? В таком случае инициализируйте гит-репозиторий в корне проекта и добавьте текущий репозиторий как удалённый репозиторий:
-
-```
-cd existing_folder
-git init
-git remote add origin https://gitflic.ru/project/andzai1995/almaz-cmlfs-distribution.git
-git clone
-**добавьте новые файлы**
-git add .
-git commit -m "Новый коммит"
-git push -u origin master
-```
-***
-
-
-# Что должен содержать README файл
-
-
-Прежде всего, стоит понимать, что `README.md` — это краткая документация. Это первое, что видит человек, который открывает репозиторий. Поэтому здесь важно дать достаточно информации о проекте и рассказать, что он из себя представляет.
-Ключевая информация, которую должен содержать README файл:
-
-## Название и описание
-Название проекта должно быть простым и понятным (чаще всего это одно слово).
-Описание должно описывать основные функции проекта, включая его особенности и назначение. 
-Если у вашего проекта есть альтернативные проекты, то в описании можно перечислить ключевые отличия, которые выделяют ваш проект на фоне всех остальных.
-
-## Установка и настройка
-Также в `README` файле рекомендуется перечислить необходимые инструкции для установки, 
-будь то использование пакетных менеджеров (например, `Homebrew` на MacOS или `apt` на Linux), 
-зависимости, которые могут понадобиться в ходе использования, а также шаги по их настройке.
-
-## Совместная разработка
-Можно добавить информацию о том, как принять участие в разработке вашего проекта, как стать непосредственным участником, правила оформления pull-requests и т.д.
-
-## Контакты
-Ссылки на внешние ресурсы, такие как документация, блог, страница проекта в социальных сетях, сообщество проекта и т.д.
-
-## Статус проекта
-В данном разделе рекомендуется указывать, на какой стадии находится проект, активно разрабатывается или находится в стадии застоя.
-Если же проект готов и во всю используется, можно указывать актуальную версию, а также последние изменения, которые были сделаны с момента предыдущего релиза.
-
-***
-
-# Полезные ссылки
-
-***
-
-## Работа с проектом
-
-- [ ] [Как создать проект](https://docs.gitflic.ru/project/project_create)
-- [ ] [Как импортировать проект](https://docs.gitflic.ru/project/import_base)
-- [ ] [Запросы на слияние](https://docs.gitflic.ru/project/merge_request)
-- [ ] [Зеркалирование проекта](https://docs.gitflic.ru/project/mirror)
-- [ ] [Импортировать проект с GitLab](https://docs.gitflic.ru/project/import)
-
-## Команды
-- [ ] [Создание команды](https://docs.gitflic.ru/team/create)
-- [ ] [Обзор команды](https://docs.gitflic.ru/team/view)
-- [ ] [Настройка команды](https://docs.gitflic.ru/team/settings)
-
-## Реестр пакетов
-- [ ] [Реестр пакетов](https://docs.gitflic.ru/registry/package)
-- [ ] [PyPi](https://docs.gitflic.ru/registry/pypi_registry)
-- [ ] [Generic](https://docs.gitflic.ru/registry/generic_registry)
-- [ ] [Maven](https://docs.gitflic.ru/registry/maven_registry)
-- [ ] [Docker](https://docs.gitflic.ru/registry/docker)
-
-## Компании
-- [ ] [Создание компании](https://docs.gitflic.ru/company/create)
-- [ ] [Обзор компании](https://docs.gitflic.ru/company/view)
-- [ ] [Тарифы и оплата](https://docs.gitflic.ru/company/price)
-- [ ] [Запуск агента компании](https://docs.gitflic.ru/company/saas_runner_setup)
-
-## CI/CD
-- [ ] [Что такое GitFlic CI/CD](https://docs.gitflic.ru/cicd/introduction)
-- [ ] [Задача (Job)](https://docs.gitflic.ru/cicd/job)
-- [ ] [Конвейер (pipeline)](https://docs.gitflic.ru/cicd/pipeline)
-- [ ] [Агенты](https://docs.gitflic.ru/cicd/agent)
-- [ ] [Справочник для .yaml файла](https://docs.gitflic.ru/cicd/gitflic-ci-yaml)
-
-## API
-- [ ] [Введение в GitFlic API](https://docs.gitflic.ru/api/intro)
-- [ ] [Методы для администратора](https://docs.gitflic.ru/api/admin)
-- [ ] [Получение access токена](https://docs.gitflic.ru/api/access-token)
-
-
-## Панель администратора
-- [ ] [Панель администратора](https://docs.gitflic.ru/admin_panel/intro)
-- [ ] [Панель управления](https://docs.gitflic.ru/admin_panel/dashboard)
-- [ ] [Настройка LDAP](https://docs.gitflic.ru/admin_panel/ldap)
-- [ ] [Ключевые настройки](https://docs.gitflic.ru/admin_panel/settings)
-
-## Общая информация
-- [ ] [Глоссарий](https://docs.gitflic.ru/common/gloss)
-- [ ] [Права доступа ролей](https://docs.gitflic.ru/common/manage_roles)
-- [ ] [Вебхуки](https://docs.gitflic.ru/common/webhook)
+## Targets of this project
+<ul>
+<li>C Runtime Library (system libc): Musl </li>
+<li>Default C Compiler: clang (LLVM)</li>
+<li>Default C++ compiler: clang++ (LLVM)</li>
+<li>Default linker: lld (LLVM)</li>
+<li>Default binary tools: (LLVM)</li>
+<li>Secondary C Compiler: GCC</li>
+<li>Secondary C++ compiler: GCC</li>
+<li>Secondary binary tools: GNU Binutils</li>
+<li>Secondary linker(s): bfd, gold</li>
+<li>C++ standard library: libcxx (LLVM)</li>
+<li>C++ ABI library: libcxxabi (LLVM)</li>
+<li>Unwinding Library: libunwind (LLVM)</li>
+<li>Init system: skarnet's S6 & S6-rc</li>
+<li>Device manager: Udev </li>
+<li>TLS Implementaion: LibreSSL</li>
+<li>System Shell: Bash </li>
+<li>System Gettext: gettext-tiny</li>
+</ul>
