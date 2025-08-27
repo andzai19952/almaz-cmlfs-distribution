@@ -17,7 +17,7 @@ This project is a variant of [Clang-built, Musl-based LFS by dslm4515](https://g
 <li>X11Libre Xserver as main graphical server</li>
 </ol>
 
-## Targets of this project
+## CMLFS Specification, on which Almaz Linux is based
 <ul>
 <li>C Runtime Library (system libc): Musl </li>
 <li>Default C Compiler: clang (LLVM)</li>
@@ -36,4 +36,47 @@ This project is a variant of [Clang-built, Musl-based LFS by dslm4515](https://g
 <li>TLS Implementaion: LibreSSL</li>
 <li>System Shell: Bash </li>
 <li>System Gettext: gettext-tiny</li>
+</ul>
+
+## Almaz Linux Specification
+
+<ul>
+<li>C Runtime Library (system libc): Musl </li>
+<li>Default C Compiler: clang (LLVM)</li>
+<li>Default C++ compiler: clang++ (LLVM)</li>
+<li>Default linker: lld (LLVM)</li>
+<li>Default binary tools: (LLVM)</li>
+<li>Secondary C Compiler: none</li>
+<li>Secondary C++ compiler: none</li>
+<li>Secondary binary tools: none</li>
+<li>Secondary linker(s): none</li>
+<li>C++ standard library: libcxx (LLVM)</li>
+<li>C++ ABI library: libcxxabi (LLVM)</li>
+<li>Unwinding Library: libunwind (LLVM)</li>
+<li>Init system: Sysvinit</li>
+<li>Device manager: Systemd Udev </li>
+<li>TLS Implementaion: OpenSSL</li>
+<li>System Shell: Bash </li>
+<li>System Gettext: GNU Gettext</li>
+<li>System Ncurses: GNU Ncurses</li>
+<li>System DE: KDE6 on KF6 and Qt6</li>
+<li>System package manager: pacman</li>
+<li>System KRB5 Implementaion: heimdal</li>
+</ul>
+
+## Structure of this guideline
+
+<ul>
+<li>Chapter 1 - introduction to build process</li>
+<li>Chapter 2 - preparing the host system</li>
+<li>Chapter 3 - packages and patches for CMLFS</li>
+<li>Chapter 4 - final preparations</li>
+<li>Chapter 5 - compiling of cross-toolchain (CGNUTOOLS)</li>
+<li>Chapter 6 - compiling of GCC-free toolchain (LLVMTOOLS) and cross-compiling of temporary tools</li>
+<li>Chapter 7 - entering chroot and building additional temporary tools</li>
+<li>Chapter 8 - installing basic CMLFS system software</li>
+<li>Chapter 9 - system configuration</li>
+<li>Chapter 10 - making system bootable and prepare for beyond</li>
+<li>Chapter 11 - Beyond the CMLFS</li>
+<li>Chapter 12 - Guidelines for kernel configuration and other stuff</li>
 </ul>
