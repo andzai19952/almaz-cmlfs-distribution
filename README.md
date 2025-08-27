@@ -66,17 +66,15 @@ This project is a variant of [Clang-built, Musl-based LFS by dslm4515](https://g
 
 ## Structure of this guideline
 
-<ul>
-<li>Chapter 1 - introduction to build process</li>
-<li>Chapter 2 - preparing the host system</li>
-<li>Chapter 3 - packages and patches for CMLFS</li>
-<li>Chapter 4 - final preparations</li>
-<li>[ ][Chapter 5 - compiling of cross-toolchain (CGNUTOOLS)](chapter05/chapter05.md)</li>
-<li>Chapter 6 - compiling of GCC-free toolchain (LLVMTOOLS) and cross-compiling of temporary tools</li>
-<li>Chapter 7 - entering chroot and building additional temporary tools</li>
-<li>Chapter 8 - installing basic CMLFS system software</li>
-<li>Chapter 9 - system configuration</li>
-<li>Chapter 10 - making system bootable and prepare for beyond</li>
-<li>Chapter 11 - Beyond the CMLFS</li>
-<li>Chapter 12 - Guidelines for kernel configuration and other stuff</li>
-</ul>
+ - [ ] [Chapter 1 - introduction to build process] (./chapter01/chapter01.md)
+ - [ ] [Chapter 2 - preparing the host system] (./chapter02/chapter02.md)
+ - [ ] [Chapter 3 - packages and patches for CMLFS] (./chapter03/chapter03.md)
+ - [ ] [Chapter 4 - final preparations] (./chapter04/chapter04.md)
+ - [ ] [Chapter 5 - compiling of cross-toolchain (CGNUTOOLS)] (./chapter05/chapter05.md)
+ - [ ] [Chapter 6 - compiling of GCC-free toolchain (LLVMTOOLS) and cross-compiling of temporary tools] (./chapter06/chapter06.md)
+ - [ ] [Chapter 7 - entering chroot and building additional temporary tools] (./chapter07/chapter07.md)
+ - [ ] [Chapter 8 - installing basic CMLFS system software] (./chapter08/chapter08.md)
+ - [ ] [Chapter 9 - system configuration] (./chapter09/chapter09.md)
+ - [ ] [Chapter 10 - making system bootable and prepare for beyond] (./chapter10/chapter10.md)
+ - [ ] [Chapter 11 - Beyond the CMLFS] (./chapter11/chapter11.md)
+ - [ ] [Chapter 12 - Guidelines for kernel configuration and other stuff] (./chapter12/chapter12.md)
