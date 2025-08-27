@@ -71,7 +71,7 @@ This project is a variant of [Clang-built, Musl-based LFS by dslm4515](https://g
 <li>Chapter 2 - preparing the host system</li>
 <li>Chapter 3 - packages and patches for CMLFS</li>
 <li>Chapter 4 - final preparations</li>
-<li>Chapter 5 - compiling of cross-toolchain (CGNUTOOLS)</li>
+<li>[Chapter 5 - compiling of cross-toolchain (CGNUTOOLS)](chapter05)</li>
 <li>Chapter 6 - compiling of GCC-free toolchain (LLVMTOOLS) and cross-compiling of temporary tools</li>
 <li>Chapter 7 - entering chroot and building additional temporary tools</li>
 <li>Chapter 8 - installing basic CMLFS system software</li>
