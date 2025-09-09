@@ -1,0 +1,11 @@
+[Trigger]
+Type = Package
+Operation = Install
+Operation = Upgrade
+Operation = Remove
+Target = *
+
+[Action]
+Description = Обрабатываем триггеры для MAN-DB...
+When = PostTransaction
+Exec = /bin/mandb -q

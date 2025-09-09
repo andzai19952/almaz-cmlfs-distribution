@@ -6,7 +6,8 @@ arch=('x86_64')
 url="http://www.nongnu.org/man-db/"
 license=('GPL' 'LGPL')
 source=(${pkgname}-${pkgver}.tar.xz
-	ignore.patch)
+	ignore.patch
+	90-update-man-db.hook)
 
 prepare() {
     cd "${pkgname}-${pkgver}"
@@ -44,4 +45,6 @@ build() {
 package() {
     cd "${pkgname}-${pkgver}"
     cp -Rfv $(pwd)/almaz-pkg/* $pkgdir/
+    mkdir -pv $pkgdir/usr/share/libalpm/hooks
+    install -v -m755 $srcdir/90-update-man-db.hook $pkgdir/usr/share/libalpm/hooks/
 }

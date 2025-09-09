@@ -38,7 +38,8 @@ source=(${_pkgname}-${pkgver}.tar.gz
 	getent.c
 	getconf.c
 	iconv.c
-	__stack_chk_fail_local.c)
+	__stack_chk_fail_local.c
+	90-update-ldconfig.hook)
 
 prepare() {
     cd "${_pkgname}-${pkgver}"
@@ -101,4 +102,6 @@ package() {
     install -v -m755 ${srcdir}/getent ${pkgdir}/usr/bin/getent
     install -v -m755 ${srcdir}/getconf ${pkgdir}/usr/bin/getconf
     install -v -m755 ${srcdir}/iconv ${pkgdir}/usr/bin/iconv
+    mkdir -pv $pkgdir/usr/share/libalpm/hooks
+    install -v -m755 ${srcdir}/90-update-ldconfig.hook ${pkgdir}/usr/share/libalpm/hooks/
 }
