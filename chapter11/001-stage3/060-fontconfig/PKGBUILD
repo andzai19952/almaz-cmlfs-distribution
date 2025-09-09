@@ -8,7 +8,8 @@ license=('custom')
 backup=()
 source=(https://www.freedesktop.org/software/fontconfig/release/${pkgname}-${pkgver}.tar.xz
 	https://github.com/chimera-linux/cports/raw/master/main/fontconfig/patches/tests.patch
-	https://github.com/chimera-linux/cports/raw/master/main/fontconfig/files/70-no-nonscalable.conf)
+	https://github.com/chimera-linux/cports/raw/master/main/fontconfig/files/70-no-nonscalable.conf
+	90-update-fontconfig.hook)
 
 prepare() {
     cd $pkgname-$pkgver
@@ -33,4 +34,6 @@ package() {
     cp -v $srcdir/70-no-nonscalable.conf $pkgdir/usr/share/fontconfig/conf.avail/
     mkdir -pv $pkgdir/etc/fonts/conf.d
     ln -sv ../../../usr/share/fontconfig/conf.avail/70-no-nonscalable.conf $pkgdir/etc/fonts/conf.d/70-no-nonscalable.conf
+    mkdir -pv $pkgdir/usr/share/libalpm/hooks
+    cp -v $srcdir/90-update-fontconfig.hook $pkgdir/usr/share/libalpm/hooks/
 }
