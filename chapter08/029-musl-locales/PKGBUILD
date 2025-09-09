@@ -1,0 +1,31 @@
+pkgname=musl-locales
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Musl locales, without locale-gen"
+arch=('x86_64')
+url=""
+license=('custom')
+backup=()
+source=(https://git.adelielinux.org/-/project/252/uploads/7e855b894b18ca4bf4ecb11b5bcbc4c1/musl-locales-0.1.0.tar.xz
+    https://github.com/chimera-linux/cports/raw/master/main/musl-locales/patches/default-locpath.patch)
+
+prepare() {
+    cd $pkgname-$pkgver
+    patch -Np1 -i $srcdir/default-locpath.patch
+}
+
+build() {
+    cd $pkgname-$pkgver
+    mkdir build && continue
+    cd build
+    cmake -G Ninja -D CMAKE_INSTALL_PREFIX=/usr  \
+      -D CMAKE_BUILD_TYPE=Release   \
+      -DLOCALE_PROFILE=OFF -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+      .. 
+    ninja
+}
+
+package() {
+    cd $pkgname-$pkgver
+    DESTDIR=$pkgdir ninja -C build install
+}

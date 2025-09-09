@@ -75,6 +75,6 @@ This project is a variant of [Clang-built, Musl-based LFS by dslm4515](https://g
 - [ ] [Chapter 7 - entering chroot and building additional temporary tools](./chapter07/)
 - [ ] [Chapter 8 - installing basic CMLFS system software](./chapter08/)
 - [ ] [Chapter 9 - system configuration](./chapter09/)
-- [ ] [Chapter 10 - making system bootable and prepare for beyond](./chapter10/)
+- [ ] [Chapter 10 - making system bootable and preparing for beyond](./chapter10/)
 - [ ] [Chapter 11 - Beyond the CMLFS](./chapter11/)
 - [ ] [Chapter 12 - Guidelines for kernel configuration and other stuff](./chapter12/)
