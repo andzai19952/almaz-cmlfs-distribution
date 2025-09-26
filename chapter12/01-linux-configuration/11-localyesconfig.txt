@@ -1,0 +1,473 @@
+WARNING: RAID6_PQ is required, but nothing in the
+  current config selects it.
+WARNING: UVC_COMMON is required, but nothing in the
+  current config selects it.
+WARNING: BT_RTL is required, but nothing in the
+  current config selects it.
+WARNING: BT_BCM is required, but nothing in the
+  current config selects it.
+WARNING: DRM_GPUVM is required, but nothing in the
+  current config selects it.
+WARNING: XOR_BLOCKS is required, but nothing in the
+  current config selects it.
+WARNING: VHOST_IOTLB is required, but nothing in the
+  current config selects it.
+WARNING: KVM_XFER_TO_GUEST_WORK is required, but nothing in the
+  current config selects it.
+WARNING: CRYPTO_USER_API is required, but nothing in the
+  current config selects it.
+WARNING: VIDEOBUF2_V4L2 is required, but nothing in the
+  current config selects it.
+WARNING: DRM_EXEC is required, but nothing in the
+  current config selects it.
+WARNING: SLHC is required, but nothing in the
+  current config selects it.
+WARNING: DRM_TTM_HELPER is required, but nothing in the
+  current config selects it.
+WARNING: VHOST is required, but nothing in the
+  current config selects it.
+WARNING: VIDEOBUF2_CORE is required, but nothing in the
+  current config selects it.
+WARNING: DRM_SCHED is required, but nothing in the
+  current config selects it.
+WARNING: VIDEOBUF2_MEMOPS is required, but nothing in the
+  current config selects it.
+WARNING: INTEL_RAPL_CORE is required, but nothing in the
+  current config selects it.
+WARNING: IRQ_BYPASS_MANAGER is required, but nothing in the
+  current config selects it.
+WARNING: VIRTIO_VSOCKETS_COMMON is required, but nothing in the
+  current config selects it.
+WARNING: VIDEOBUF2_VMALLOC is required, but nothing in the
+  current config selects it.
+WARNING: TAP is required, but nothing in the
+  current config selects it.
+WARNING: RAID6_PQ is required, but nothing in the
+  current config selects it.
+WARNING: UVC_COMMON is required, but nothing in the
+  current config selects it.
+WARNING: BT_RTL is required, but nothing in the
+  current config selects it.
+WARNING: BT_BCM is required, but nothing in the
+  current config selects it.
+WARNING: DRM_GPUVM is required, but nothing in the
+  current config selects it.
+WARNING: XOR_BLOCKS is required, but nothing in the
+  current config selects it.
+WARNING: VHOST_IOTLB is required, but nothing in the
+  current config selects it.
+WARNING: KVM_XFER_TO_GUEST_WORK is required, but nothing in the
+  current config selects it.
+WARNING: CRYPTO_USER_API is required, but nothing in the
+  current config selects it.
+WARNING: VIDEOBUF2_V4L2 is required, but nothing in the
+  current config selects it.
+WARNING: DRM_EXEC is required, but nothing in the
+  current config selects it.
+WARNING: SLHC is required, but nothing in the
+  current config selects it.
+WARNING: DRM_TTM_HELPER is required, but nothing in the
+  current config selects it.
+WARNING: VHOST is required, but nothing in the
+  current config selects it.
+WARNING: VIDEOBUF2_CORE is required, but nothing in the
+  current config selects it.
+WARNING: DRM_SCHED is required, but nothing in the
+  current config selects it.
+WARNING: VIDEOBUF2_MEMOPS is required, but nothing in the
+  current config selects it.
+WARNING: INTEL_RAPL_CORE is required, but nothing in the
+  current config selects it.
+WARNING: IRQ_BYPASS_MANAGER is required, but nothing in the
+  current config selects it.
+WARNING: VIRTIO_VSOCKETS_COMMON is required, but nothing in the
+  current config selects it.
+WARNING: VIDEOBUF2_VMALLOC is required, but nothing in the
+  current config selects it.
+WARNING: TAP is required, but nothing in the
+  current config selects it.
+module cuse did not have configs CONFIG_CUSE
+module mei_pxp did not have configs CONFIG_INTEL_MEI_PXP
+module videobuf2_memops did not have configs CONFIG_VIDEOBUF2_MEMOPS
+module vhost_iotlb did not have configs CONFIG_VHOST_IOTLB
+module vsock did not have configs CONFIG_VSOCKETS
+module mxm_wmi did not have configs CONFIG_MXM_WMI
+module i2c_mux did not have configs CONFIG_I2C_MUX
+module dell_smm_hwmon did not have configs CONFIG_SENSORS_DELL_SMM
+module mei_hdcp did not have configs CONFIG_INTEL_MEI_HDCP
+module videodev did not have configs CONFIG_VIDEO_DEV
+module kvm_intel did not have configs CONFIG_KVM_INTEL
+module videobuf2_vmalloc did not have configs CONFIG_VIDEOBUF2_VMALLOC
+module algif_skcipher did not have configs CONFIG_CRYPTO_USER_API_SKCIPHER
+module coretemp did not have configs CONFIG_SENSORS_CORETEMP
+module uhid did not have configs CONFIG_UHID
+module uvc did not have configs CONFIG_UVC_COMMON
+module intel_rapl_msr did not have configs CONFIG_INTEL_RAPL
+module videobuf2_common did not have configs CONFIG_VIDEOBUF2_CORE
+module btrfs did not have configs CONFIG_BTRFS_FS
+module nouveau did not have configs CONFIG_DRM_NOUVEAU
+module ppp_generic did not have configs CONFIG_PPP
+module vhost_vsock did not have configs CONFIG_VHOST_VSOCK
+module vfio_iommu_type1 did not have configs CONFIG_VFIO_IOMMU_TYPE1
+module snd_hda_codec_idt did not have configs CONFIG_SND_HDA_CODEC_SIGMATEL
+module tun did not have configs CONFIG_TUN
+module vmw_vsock_virtio_transport_common did not have configs CONFIG_VIRTIO_VSOCKETS_COMMON
+module tap did not have configs CONFIG_TAP
+module videobuf2_v4l2 did not have configs CONFIG_VIDEOBUF2_V4L2
+module drm_exec did not have configs CONFIG_DRM_EXEC
+module pcspkr did not have configs CONFIG_INPUT_PCSPKR
+module gpu_sched did not have configs CONFIG_DRM_SCHED
+module joydev did not have configs CONFIG_INPUT_JOYDEV
+module at24 did not have configs CONFIG_EEPROM_AT24
+module irqbypass did not have configs CONFIG_IRQ_BYPASS_MANAGER
+module iTCO_wdt did not have configs CONFIG_ITCO_WDT
+module af_alg did not have configs CONFIG_CRYPTO_USER_API
+module hci_vhci did not have configs CONFIG_BT_HCIVHCI
+module sha1_ssse3 did not have configs CONFIG_CRYPTO_SHA1_SSSE3
+module aesni_intel did not have configs CONFIG_CRYPTO_AES_NI_INTEL
+module btbcm did not have configs CONFIG_BT_BCM
+module snd_hda_codec_hdmi did not have configs CONFIG_SND_HDA_CODEC_HDMI
+module slhc did not have configs CONFIG_SLHC
+module drm_gpuvm did not have configs CONFIG_DRM_GPUVM
+module intel_powerclamp did not have configs CONFIG_INTEL_POWERCLAMP
+module sha512_ssse3 did not have configs CONFIG_CRYPTO_SHA512_SSSE3
+module tiny_power_button did not have configs CONFIG_ACPI_TINY_POWER_BUTTON
+module vhost_net did not have configs CONFIG_VHOST_NET
+module iommufd did not have configs CONFIG_IOMMUFD
+module btusb did not have configs CONFIG_BT_HCIBTUSB
+module ums_realtek did not have configs CONFIG_USB_STORAGE_REALTEK
+module intel_pmc_bxt did not have configs CONFIG_MFD_INTEL_PMC_BXT
+module ghash_clmulni_intel did not have configs CONFIG_CRYPTO_GHASH_CLMUL_NI_INTEL
+module iTCO_vendor_support did not have configs CONFIG_ITCO_WDT
+module userio did not have configs CONFIG_USERIO
+module uinput did not have configs CONFIG_INPUT_UINPUT
+module vhost did not have configs CONFIG_VHOST
+module algif_hash did not have configs CONFIG_CRYPTO_USER_API_HASH
+module lpc_ich did not have configs CONFIG_LPC_ICH
+module drm_ttm_helper did not have configs CONFIG_DRM_TTM_HELPER
+module ath3k did not have configs CONFIG_BT_ATH3K
+module polyval_clmulni did not have configs CONFIG_CRYPTO_POLYVAL_CLMUL_NI
+module uvcvideo did not have configs CONFIG_USB_VIDEO_CLASS
+module serio_raw did not have configs CONFIG_SERIO_RAW
+module rc_core did not have configs CONFIG_RC_CORE
+module vfio did not have configs CONFIG_VFIO
+module mc did not have configs CONFIG_MEDIA_SUPPORT
+module qrtr did not have configs CONFIG_QRTR
+module xor did not have configs CONFIG_XOR_BLOCKS
+module btrtl did not have configs CONFIG_BT_RTL
+module uas did not have configs CONFIG_USB_UAS
+module cec did not have configs CONFIG_CEC_CORE CONFIG_RAS_CEC
+module raid6_pq did not have configs CONFIG_RAID6_PQ
+module i2c_dev did not have configs CONFIG_I2C_CHARDEV
+module intel_rapl_common did not have configs CONFIG_INTEL_RAPL_CORE
+
+
+spl config not found!!
+zfs config not found!!
+intel_oc_wdt config not found!!
+crc32c_cryptoapi config not found!!
+WARNING: SLHC is required, but nothing in the
+  current config selects it.
+WARNING: KVM_XFER_TO_GUEST_WORK is required, but nothing in the
+  current config selects it.
+WARNING: ATH_COMMON is required, but nothing in the
+  current config selects it.
+WARNING: IRQ_BYPASS_MANAGER is required, but nothing in the
+  current config selects it.
+WARNING: ATH9K_HW is required, but nothing in the
+  current config selects it.
+WARNING: XOR_BLOCKS is required, but nothing in the
+  current config selects it.
+WARNING: INTEL_RAPL_CORE is required, but nothing in the
+  current config selects it.
+WARNING: VHOST_IOTLB is required, but nothing in the
+  current config selects it.
+WARNING: BT_RTL is required, but nothing in the
+  current config selects it.
+WARNING: ATH9K_COMMON is required, but nothing in the
+  current config selects it.
+WARNING: DRM_EXEC is required, but nothing in the
+  current config selects it.
+WARNING: DRM_SCHED is required, but nothing in the
+  current config selects it.
+WARNING: VIDEOBUF2_VMALLOC is required, but nothing in the
+  current config selects it.
+WARNING: VIDEOBUF2_V4L2 is required, but nothing in the
+  current config selects it.
+WARNING: ACPI_PLATFORM_PROFILE is required, but nothing in the
+  current config selects it.
+WARNING: VIRTIO_VSOCKETS_COMMON is required, but nothing in the
+  current config selects it.
+WARNING: CRYPTO_USER_API is required, but nothing in the
+  current config selects it.
+WARNING: BT_MTK is required, but nothing in the
+  current config selects it.
+WARNING: VIDEOBUF2_CORE is required, but nothing in the
+  current config selects it.
+WARNING: BT_INTEL is required, but nothing in the
+  current config selects it.
+WARNING: RAID6_PQ is required, but nothing in the
+  current config selects it.
+WARNING: DRM_GPUVM is required, but nothing in the
+  current config selects it.
+WARNING: VIDEOBUF2_MEMOPS is required, but nothing in the
+  current config selects it.
+WARNING: TAP is required, but nothing in the
+  current config selects it.
+WARNING: DRM_TTM_HELPER is required, but nothing in the
+  current config selects it.
+WARNING: UVC_COMMON is required, but nothing in the
+  current config selects it.
+WARNING: BT_BCM is required, but nothing in the
+  current config selects it.
+WARNING: VHOST is required, but nothing in the
+  current config selects it.
+module vsock did not have configs CONFIG_VSOCKETS
+module ath3k did not have configs CONFIG_BT_ATH3K
+module videobuf2_memops did not have configs CONFIG_VIDEOBUF2_MEMOPS
+module dell_smm_hwmon did not have configs CONFIG_SENSORS_DELL_SMM
+module af_alg did not have configs CONFIG_CRYPTO_USER_API
+module ums_realtek did not have configs CONFIG_USB_STORAGE_REALTEK
+module vhost_vsock did not have configs CONFIG_VHOST_VSOCK
+module iTCO_vendor_support did not have configs CONFIG_ITCO_WDT
+module serio_raw did not have configs CONFIG_SERIO_RAW
+module dcdbas did not have configs CONFIG_DCDBAS
+module dell_wmi_descriptor did not have configs CONFIG_DELL_WMI_DESCRIPTOR
+module vhost_iotlb did not have configs CONFIG_VHOST_IOTLB
+module dell_laptop did not have configs CONFIG_DELL_LAPTOP
+module vhost_net did not have configs CONFIG_VHOST_NET
+module snd_hda_codec_idt did not have configs CONFIG_SND_HDA_CODEC_SIGMATEL
+module joydev did not have configs CONFIG_INPUT_JOYDEV
+module cec did not have configs CONFIG_CEC_CORE CONFIG_RAS_CEC
+module pcspkr did not have configs CONFIG_INPUT_PCSPKR
+module i2c_dev did not have configs CONFIG_I2C_CHARDEV
+module intel_rapl_msr did not have configs CONFIG_INTEL_RAPL
+module uhid did not have configs CONFIG_UHID
+module uvcvideo did not have configs CONFIG_USB_VIDEO_CLASS
+module vhost did not have configs CONFIG_VHOST
+module slhc did not have configs CONFIG_SLHC
+module tun did not have configs CONFIG_TUN
+module polyval_clmulni did not have configs CONFIG_CRYPTO_POLYVAL_CLMUL_NI
+module drm_gpuvm did not have configs CONFIG_DRM_GPUVM
+module bluetooth did not have configs CONFIG_BT
+module ath did not have configs CONFIG_ATH_COMMON
+module xor did not have configs CONFIG_XOR_BLOCKS
+module lpc_ich did not have configs CONFIG_LPC_ICH
+module mei_hdcp did not have configs CONFIG_INTEL_MEI_HDCP
+module algif_skcipher did not have configs CONFIG_CRYPTO_USER_API_SKCIPHER
+module snd_hda_codec_hdmi did not have configs CONFIG_SND_HDA_CODEC_HDMI
+module gpu_sched did not have configs CONFIG_DRM_SCHED
+module sha512_ssse3 did not have configs CONFIG_CRYPTO_SHA512_SSSE3
+module btusb did not have configs CONFIG_BT_HCIBTUSB
+module videobuf2_v4l2 did not have configs CONFIG_VIDEOBUF2_V4L2
+module btrtl did not have configs CONFIG_BT_RTL
+module ppp_generic did not have configs CONFIG_PPP
+module ecdh_generic did not have configs CONFIG_CRYPTO_ECDH
+module intel_powerclamp did not have configs CONFIG_INTEL_POWERCLAMP
+module raid6_pq did not have configs CONFIG_RAID6_PQ
+module coretemp did not have configs CONFIG_SENSORS_CORETEMP
+module ntfs3 did not have configs CONFIG_NTFS3_FS
+module nouveau did not have configs CONFIG_DRM_NOUVEAU
+module algif_hash did not have configs CONFIG_CRYPTO_USER_API_HASH
+module dell_wmi did not have configs CONFIG_DELL_WMI
+module btrfs did not have configs CONFIG_BTRFS_FS
+module uinput did not have configs CONFIG_INPUT_UINPUT
+module btintel did not have configs CONFIG_BT_INTEL CONFIG_BT_INTEL_PCIE
+module qrtr did not have configs CONFIG_QRTR
+module userio did not have configs CONFIG_USERIO
+module vfio did not have configs CONFIG_VFIO
+module ath9k did not have configs CONFIG_ATH9K
+module aesni_intel did not have configs CONFIG_CRYPTO_AES_NI_INTEL
+module kvm_intel did not have configs CONFIG_KVM_INTEL
+module tap did not have configs CONFIG_TAP
+module rfcomm did not have configs CONFIG_BT_RFCOMM
+module i2c_mux did not have configs CONFIG_I2C_MUX
+module iTCO_wdt did not have configs CONFIG_ITCO_WDT
+module ath9k_common did not have configs CONFIG_ATH9K_COMMON
+module intel_pmc_bxt did not have configs CONFIG_MFD_INTEL_PMC_BXT
+module mxm_wmi did not have configs CONFIG_MXM_WMI
+module tiny_power_button did not have configs CONFIG_ACPI_TINY_POWER_BUTTON
+module platform_profile did not have configs CONFIG_ACPI_PLATFORM_PROFILE
+module intel_rapl_common did not have configs CONFIG_INTEL_RAPL_CORE
+module ath9k_hw did not have configs CONFIG_ATH9K_HW
+module drm_ttm_helper did not have configs CONFIG_DRM_TTM_HELPER
+module videobuf2_vmalloc did not have configs CONFIG_VIDEOBUF2_VMALLOC
+module videodev did not have configs CONFIG_VIDEO_DEV
+module videobuf2_common did not have configs CONFIG_VIDEOBUF2_CORE
+module at24 did not have configs CONFIG_EEPROM_AT24
+module drm_exec did not have configs CONFIG_DRM_EXEC
+module ghash_clmulni_intel did not have configs CONFIG_CRYPTO_GHASH_CLMUL_NI_INTEL
+module rc_core did not have configs CONFIG_RC_CORE
+module uas did not have configs CONFIG_USB_UAS
+module bnep did not have configs CONFIG_BT_BNEP
+module irqbypass did not have configs CONFIG_IRQ_BYPASS_MANAGER
+module dell_smbios did not have configs CONFIG_DELL_SMBIOS
+module hci_vhci did not have configs CONFIG_BT_HCIVHCI
+module snd_hda_codec_generic did not have configs CONFIG_SND_HDA_GENERIC
+module vmw_vsock_virtio_transport_common did not have configs CONFIG_VIRTIO_VSOCKETS_COMMON
+module cuse did not have configs CONFIG_CUSE
+module mei_pxp did not have configs CONFIG_INTEL_MEI_PXP
+module btmtk did not have configs CONFIG_BT_MTK
+module iommufd did not have configs CONFIG_IOMMUFD
+module vfio_iommu_type1 did not have configs CONFIG_VFIO_IOMMU_TYPE1
+module btbcm did not have configs CONFIG_BT_BCM
+module drm_client_lib did not have configs CONFIG_DRM_CLIENT_LIB
+module mc did not have configs CONFIG_MEDIA_SUPPORT
+module fuse did not have configs CONFIG_FUSE_FS
+module sha1_ssse3 did not have configs CONFIG_CRYPTO_SHA1_SSSE3
+module uvc did not have configs CONFIG_UVC_COMMON
+
+crc32c_cryptoapi config not found!!
+intel_oc_wdt config not found!!
+zfs config not found!!
+spl config not found!!
+WARNING: ATH9K_HW is required, but nothing in the
+  current config selects it.
+WARNING: BT_RTL is required, but nothing in the
+  current config selects it.
+WARNING: ACPI_PLATFORM_PROFILE is required, but nothing in the
+  current config selects it.
+WARNING: ATH_COMMON is required, but nothing in the
+  current config selects it.
+WARNING: DRM_TTM_HELPER is required, but nothing in the
+  current config selects it.
+WARNING: DRM_SCHED is required, but nothing in the
+  current config selects it.
+WARNING: SLHC is required, but nothing in the
+  current config selects it.
+WARNING: VIRTIO_VSOCKETS_COMMON is required, but nothing in the
+  current config selects it.
+WARNING: KVM_XFER_TO_GUEST_WORK is required, but nothing in the
+  current config selects it.
+WARNING: VHOST is required, but nothing in the
+  current config selects it.
+WARNING: ATH9K_COMMON is required, but nothing in the
+  current config selects it.
+WARNING: DRM_EXEC is required, but nothing in the
+  current config selects it.
+WARNING: BT_BCM is required, but nothing in the
+  current config selects it.
+WARNING: TAP is required, but nothing in the
+  current config selects it.
+WARNING: INTEL_RAPL_CORE is required, but nothing in the
+  current config selects it.
+WARNING: RAID6_PQ is required, but nothing in the
+  current config selects it.
+WARNING: BT_MTK is required, but nothing in the
+  current config selects it.
+WARNING: VIDEOBUF2_VMALLOC is required, but nothing in the
+  current config selects it.
+WARNING: IRQ_BYPASS_MANAGER is required, but nothing in the
+  current config selects it.
+WARNING: UVC_COMMON is required, but nothing in the
+  current config selects it.
+WARNING: XOR_BLOCKS is required, but nothing in the
+  current config selects it.
+WARNING: CRYPTO_USER_API is required, but nothing in the
+  current config selects it.
+WARNING: BT_INTEL is required, but nothing in the
+  current config selects it.
+WARNING: VIDEOBUF2_MEMOPS is required, but nothing in the
+  current config selects it.
+WARNING: DRM_GPUVM is required, but nothing in the
+  current config selects it.
+WARNING: VIDEOBUF2_V4L2 is required, but nothing in the
+  current config selects it.
+WARNING: VIDEOBUF2_CORE is required, but nothing in the
+  current config selects it.
+WARNING: VHOST_IOTLB is required, but nothing in the
+  current config selects it.
+module vfio did not have configs CONFIG_VFIO
+module serio_raw did not have configs CONFIG_SERIO_RAW
+module snd_hda_codec_hdmi did not have configs CONFIG_SND_HDA_CODEC_HDMI
+module bnep did not have configs CONFIG_BT_BNEP
+module ntfs3 did not have configs CONFIG_NTFS3_FS
+module i2c_mux did not have configs CONFIG_I2C_MUX
+module xor did not have configs CONFIG_XOR_BLOCKS
+module videobuf2_memops did not have configs CONFIG_VIDEOBUF2_MEMOPS
+module vfio_iommu_type1 did not have configs CONFIG_VFIO_IOMMU_TYPE1
+module vsock did not have configs CONFIG_VSOCKETS
+module uas did not have configs CONFIG_USB_UAS
+module joydev did not have configs CONFIG_INPUT_JOYDEV
+module qrtr did not have configs CONFIG_QRTR
+module ath3k did not have configs CONFIG_BT_ATH3K
+module ghash_clmulni_intel did not have configs CONFIG_CRYPTO_GHASH_CLMUL_NI_INTEL
+module intel_pmc_bxt did not have configs CONFIG_MFD_INTEL_PMC_BXT
+module btbcm did not have configs CONFIG_BT_BCM
+module af_alg did not have configs CONFIG_CRYPTO_USER_API
+module i2c_dev did not have configs CONFIG_I2C_CHARDEV
+module tun did not have configs CONFIG_TUN
+module drm_gpuvm did not have configs CONFIG_DRM_GPUVM
+module nouveau did not have configs CONFIG_DRM_NOUVEAU
+module videobuf2_common did not have configs CONFIG_VIDEOBUF2_CORE
+module gpu_sched did not have configs CONFIG_DRM_SCHED
+module ums_realtek did not have configs CONFIG_USB_STORAGE_REALTEK
+module cuse did not have configs CONFIG_CUSE
+module iommufd did not have configs CONFIG_IOMMUFD
+module vhost_vsock did not have configs CONFIG_VHOST_VSOCK
+module mei_pxp did not have configs CONFIG_INTEL_MEI_PXP
+module iTCO_vendor_support did not have configs CONFIG_ITCO_WDT
+module irqbypass did not have configs CONFIG_IRQ_BYPASS_MANAGER
+module polyval_clmulni did not have configs CONFIG_CRYPTO_POLYVAL_CLMUL_NI
+module drm_ttm_helper did not have configs CONFIG_DRM_TTM_HELPER
+module uinput did not have configs CONFIG_INPUT_UINPUT
+module userio did not have configs CONFIG_USERIO
+module dell_smbios did not have configs CONFIG_DELL_SMBIOS
+module platform_profile did not have configs CONFIG_ACPI_PLATFORM_PROFILE
+module rc_core did not have configs CONFIG_RC_CORE
+module dcdbas did not have configs CONFIG_DCDBAS
+module kvm_intel did not have configs CONFIG_KVM_INTEL
+module ath did not have configs CONFIG_ATH_COMMON
+module vmw_vsock_virtio_transport_common did not have configs CONFIG_VIRTIO_VSOCKETS_COMMON
+module vhost_iotlb did not have configs CONFIG_VHOST_IOTLB
+module intel_rapl_msr did not have configs CONFIG_INTEL_RAPL
+module ecdh_generic did not have configs CONFIG_CRYPTO_ECDH
+module lpc_ich did not have configs CONFIG_LPC_ICH
+module coretemp did not have configs CONFIG_SENSORS_CORETEMP
+module videodev did not have configs CONFIG_VIDEO_DEV
+module btintel did not have configs CONFIG_BT_INTEL CONFIG_BT_INTEL_PCIE
+module ppp_generic did not have configs CONFIG_PPP
+module algif_hash did not have configs CONFIG_CRYPTO_USER_API_HASH
+module dell_wmi did not have configs CONFIG_DELL_WMI
+module sha1_ssse3 did not have configs CONFIG_CRYPTO_SHA1_SSSE3
+module btusb did not have configs CONFIG_BT_HCIBTUSB
+module videobuf2_vmalloc did not have configs CONFIG_VIDEOBUF2_VMALLOC
+module dell_wmi_descriptor did not have configs CONFIG_DELL_WMI_DESCRIPTOR
+module intel_powerclamp did not have configs CONFIG_INTEL_POWERCLAMP
+module cec did not have configs CONFIG_CEC_CORE CONFIG_RAS_CEC
+module slhc did not have configs CONFIG_SLHC
+module drm_exec did not have configs CONFIG_DRM_EXEC
+module mei_hdcp did not have configs CONFIG_INTEL_MEI_HDCP
+module drm_client_lib did not have configs CONFIG_DRM_CLIENT_LIB
+module videobuf2_v4l2 did not have configs CONFIG_VIDEOBUF2_V4L2
+module btrtl did not have configs CONFIG_BT_RTL
+module fuse did not have configs CONFIG_FUSE_FS
+module btrfs did not have configs CONFIG_BTRFS_FS
+module tap did not have configs CONFIG_TAP
+module btmtk did not have configs CONFIG_BT_MTK
+module rfcomm did not have configs CONFIG_BT_RFCOMM
+module uvcvideo did not have configs CONFIG_USB_VIDEO_CLASS
+module ath9k did not have configs CONFIG_ATH9K
+module algif_skcipher did not have configs CONFIG_CRYPTO_USER_API_SKCIPHER
+module at24 did not have configs CONFIG_EEPROM_AT24
+module snd_hda_codec_generic did not have configs CONFIG_SND_HDA_GENERIC
+module snd_hda_codec_idt did not have configs CONFIG_SND_HDA_CODEC_SIGMATEL
+module sha512_ssse3 did not have configs CONFIG_CRYPTO_SHA512_SSSE3
+module hci_vhci did not have configs CONFIG_BT_HCIVHCI
+module tiny_power_button did not have configs CONFIG_ACPI_TINY_POWER_BUTTON
+module iTCO_wdt did not have configs CONFIG_ITCO_WDT
+module mxm_wmi did not have configs CONFIG_MXM_WMI
+module uvc did not have configs CONFIG_UVC_COMMON
+module ath9k_hw did not have configs CONFIG_ATH9K_HW
+module pcspkr did not have configs CONFIG_INPUT_PCSPKR
+module aesni_intel did not have configs CONFIG_CRYPTO_AES_NI_INTEL
+module raid6_pq did not have configs CONFIG_RAID6_PQ
+module bluetooth did not have configs CONFIG_BT
+module vhost_net did not have configs CONFIG_VHOST_NET
+module uhid did not have configs CONFIG_UHID
+module mc did not have configs CONFIG_MEDIA_SUPPORT
+module dell_smm_hwmon did not have configs CONFIG_SENSORS_DELL_SMM
+module ath9k_common did not have configs CONFIG_ATH9K_COMMON
+module intel_rapl_common did not have configs CONFIG_INTEL_RAPL_CORE
+module dell_laptop did not have configs CONFIG_DELL_LAPTOP
+module vhost did not have configs CONFIG_VHOST

@@ -52,8 +52,8 @@ General setup --->
   [*] Control Group support --->                                       [CGROUPS]
     [*]   Memory controller                                              [MEMCG]
     [ /*] CPU controller --->                                     [CGROUP_SCHED]
-      # This may cause some systemd features malfunction:
-      [ ] Group scheduling for SCHED_RR/FIFO                    [RT_GROUP_SCHED]
+#      # This may cause some systemd features malfunction:
+#      [ ] Group scheduling for SCHED_RR/FIFO                    [RT_GROUP_SCHED]
   [ ] Configure standard kernel features (expert users) --->            [EXPERT]
 
 Processor type and features --->
@@ -80,7 +80,7 @@ Device Drivers --->
       [ ]     Enable the firmware sysfs fallback mechanism
                                                     ...  [FW_LOADER_USER_HELPER]
   Firmware Drivers --->
-    [*] Export DMI identification via sysfs to userspace                 [DMIID]
+#    [*] Export DMI identification via sysfs to userspace                 [DMIID]
     [*] Mark VGA/VBE/EFI FB as generic system framebuffer       [SYSFB_SIMPLEFB]
   Graphics support --->
     <*> Direct Rendering Manager (XFree86 4.1.0 and higher DRI support) --->
@@ -95,11 +95,11 @@ Device Drivers --->
     Console display driver support --->
       [*] Framebuffer Console support                      [FRAMEBUFFER_CONSOLE]
 
-File systems --->
-  [*] Inotify support for userspace                               [INOTIFY_USER]
-  Pseudo filesystems --->
-    [*] Tmpfs virtual memory file system support (former shm fs)         [TMPFS]
-    [*]   Tmpfs POSIX Access Control Lists                     [TMPFS_POSIX_ACL]
+#File systems --->
+#  [*] Inotify support for userspace                               [INOTIFY_USER]
+#  Pseudo filesystems --->
+#    [*] Tmpfs virtual memory file system support (former shm fs)         [TMPFS]
+#    [*]   Tmpfs POSIX Access Control Lists                     [TMPFS_POSIX_ACL]
 ```
 
 Enable some additional features if you are building a 64-bit system. If you are using menuconfig, enable them in the order of CONFIG_PCI_MSI first, then CONFIG_IRQ_REMAP, at last CONFIG_X86_X2APIC because an option only shows up after its dependencies are selected. 
